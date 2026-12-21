@@ -5,6 +5,8 @@
 // reuse "kit" and need nothing). See docs/COURSE_KIT.md.
 import type { GenContext, GeneratorParams, Question } from "../generators/types";
 import type { RNG } from "../rng";
+import { generateCheckers, planCheckersLesson } from "../checkers/planner";
+import { checkersSessionParams } from "../checkers/sessionParams";
 import { generateChess, planChessLesson } from "../chess/planner";
 import { chessSessionParams } from "../chess/sessionParams";
 import { codeSessionParams, generateCode, planCodeLesson } from "../code/planner";
@@ -37,6 +39,7 @@ function planner<P>(plan: Plan<P>, single: Single<P>, sessionParams: CoursePlann
 export const COURSE_PLANNERS = {
   tour: planner(planTourLesson, generateTour, tourSessionParams),
   chess: planner(planChessLesson, generateChess, chessSessionParams),
+  checkers: planner(planCheckersLesson, generateCheckers, checkersSessionParams),
   kit: planner(planKitLesson, generateKit, kitSessionParams),
   code: planner(planCodeLesson, generateCode, codeSessionParams),
   tick: planner(planTickLesson, generateTick, tickSessionParams),

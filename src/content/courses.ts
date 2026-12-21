@@ -1,6 +1,7 @@
 // Registry of Pogo's courses + the lookups the path screen, the lesson player,
 // the hub and the save state share. Add a course here and it gets a path, a
 // lesson player, chests and parent controls.
+import { CHECKERS_COURSE } from "./checkers/units";
 import { CHESS_UNITS, CHESS_WORLD, CHESS_WORLD_ID } from "./chess/units";
 import { CODE_COURSE } from "./code/units";
 import { TICK_COURSE } from "./tick/units";
@@ -24,6 +25,7 @@ export const COURSES: Course[] = [
     tagline: "Learn chess with Pogo!", path: "/chess", hue: "#ffd166", subject: "think",
     units: CHESS_UNITS, world: CHESS_WORLD,
   },
+  CHECKERS_COURSE,
   CODE_COURSE,
   TICK_COURSE,
   ...LANG_COURSES,

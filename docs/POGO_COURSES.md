@@ -1,4 +1,4 @@
-# Pogo's courses — World Tour, Chess Camp, Code Lab, Tick Tock, Yalla Arabic, Bonjour French
+# Pogo's courses — World Tour, Chess Camp, Checkers Club, Code Lab, Tick Tock, Yalla Arabic, Bonjour French
 
 Duolingo-style lesson paths that sit next to the existing worlds (nothing was removed).
 **Pogo**, a small alien from Sam's base, is the mascot of all of them:
@@ -6,6 +6,8 @@ Duolingo-style lesson paths that sit next to the existing worlds (nothing was re
 - **World Tour** (`/tour`) — countries, flags and maps; Sam is the guide showing Pogo Earth.
 - **Chess Camp** (`/chess`) — chess from zero for ages 6–10: one unit per piece, then piece
   points and home squares, check, and checkmate.
+- **Checkers Club** (`/checkers`) — checkers (English draughts) from zero: stepping on the
+  dark squares, jumping, double jumps, crowning a king, then "if you can jump, you must".
 - **Code Lab** (`/code`) — thinking like a programmer: steering Pogo on a grid with code
   blocks, reading and debugging programs, loops; plus Course Kit cards (steps in order,
   if-then rules, patterns).
@@ -55,6 +57,7 @@ code. A widget never judges: it serialises what the child did with the helpers i
 | Course Kit (data-only courses, cards) | contract + planner `src/engine/kit/`, `defineKitCourse` in `src/content/kitCourse.ts`, widgets `src/modules/tour/kit/`, reference course `src/content/_template/course.ts`, guide `docs/COURSE_KIT.md` |
 | Geography planner + payload contract | `src/engine/tour/` (`types.ts`, `planner.ts`) |
 | Chess rules, judge, puzzle planner | `src/engine/chess/` (`rules.ts`, `judge.ts`, `types.ts`, `planner.ts`) |
+| Checkers rules, judge, solver, planner | `src/engine/checkers/` (`rules.ts`, `judge.ts`, `solver.ts`, `types.ts`, `planner.ts`); curriculum + demos `src/content/checkers/`; widgets `src/modules/tour/checkers/`; board and drawn checkers `src/ui/checkers/` |
 | Code Lab puzzles, solver, planner; kit bank | `src/engine/code/`, `src/content/code/bank.ts` |
 | Tick Tock clock maths, planner; kit bank | `src/engine/tick/` (`clock.ts`, `planner.ts`), `src/content/tick/bank.ts` |
 | Icons (names → drawn art), clock face | `src/content/iconNames.ts`, `src/ui/icons/`, `src/ui/clock/ClockFace.tsx` |
@@ -66,13 +69,40 @@ code. A widget never judges: it serialises what the child did with the helpers i
 | Path, passport, chess set, chests | `src/modules/tour/TourPath.tsx`, `src/modules/tour/path/` |
 | Lesson player | `src/modules/tour/TourLesson.tsx`, `src/modules/tour/lesson/` |
 | Exercise widgets and teach cards | `src/modules/tour/exercises/`, `src/modules/tour/{kit,chess,code,tick}/` |
-| Strings | `src/strings/tour.ts`, `src/strings/chess.ts`, … |
-| Audits (run inside `bun run check`) | `scripts/audit-tour.ts`, `scripts/audit-chess.ts`, `scripts/audit-code.ts`, `scripts/audit-kit.ts`, … via `scripts/audit-questions.ts` |
+| Strings | `src/strings/tour.ts`, `src/strings/chess.ts`, `src/strings/checkers.ts`, … |
+| Audits (run inside `bun run check`) | `scripts/audit-tour.ts`, `scripts/audit-chess.ts`, `scripts/audit-checkers.ts`, `scripts/audit-code.ts`, `scripts/audit-kit.ts`, … via `scripts/audit-questions.ts` |
 
 Chess specifics: boards are 4–6 squares wide so every square stays a comfortable tap
 target on a phone; the child always plays White from the bottom; Black never moves inside
 a puzzle; no castling or en passant yet; every mission's move budget is the fewest moves
 that solve it (the audit re-solves each one).
+
+## Checkers Club
+
+Modelled on Chess Camp (a custom-mechanic course: its own planner entry `checkers` in
+`src/engine/courses/planners.ts`, payload kinds `checkers-spot` / `checkers-mission`).
+
+- **Rules taught** (English draughts, simplified): checkers live on the dark squares; a
+  checker steps one square diagonally forward; it jumps an enemy checker onto the empty
+  square behind it; after a jump the same checker must keep jumping while it can (a chain
+  is ONE move); reaching the far row crowns it a king (that ends the move), and a king
+  steps and jumps both ways. "If you can jump, you must jump" is on only in the last unit
+  (`mustJump` in the lesson params) and in "clear the board" missions. No draws, no
+  "most captures" rule, and the other side never moves inside a puzzle.
+- **Board**: always 6 × 6, so every square is ≥ 48 px on a phone (the bot checks it).
+  Only the dark squares are buttons. The child's checkers are coral and move up the board;
+  the other side is indigo. Checkers and the king's crown are drawn SVG (`CheckerPiece`).
+- **Tasks**: `spot-steps`, `spot-jumps`, `spot-movers` (tap the answers, then CHECK) and the
+  missions `stars`, `capture`, `double` (all targets in one move), `crown`, `clear`
+  (several of your checkers, must-jump on). A mission's budget is the fewest moves that do
+  it (`solver.ts` searches whole moves, chains included, through the judge's own
+  simulator); the audit replays every solution and proves no shorter one exists.
+- **Units** (`src/content/checkers/units.ts`, stage ids `checkers-uNN-lM`): First Steps,
+  Jump!, Double Jumps, Crown a King, Clear the Board — 4 lessons each, a chest and a
+  keepsake (drawn icons) per unit. `jumps` / `chains` / `mustJump` per unit keep puzzles
+  inside what has been taught (no enemy checkers before jumping, no chains before
+  "Double Jumps"). Each new idea opens with a free-play demo (`intros.ts`).
+- **Prefix**: every class is `ckr-` (`ck-` belongs to Code Lab).
 
 ## The language courses
 
@@ -190,6 +220,10 @@ Shared by every course — a new course gets all of it for free.
 ## Extending it
 
 - **More geography**: append a unit to `SEEDS` in `tour/units.ts` (12 country codes).
+- **More checkers**: append a unit to `SEEDS` in `checkers/units.ts`; a new puzzle idea is a
+  `CheckersTask` + a recipe in `engine/checkers/` + rules in `scripts/audit-checkers-payload.ts`
+  + a solver in `scripts/lesson-bot.mjs` if it is a new payload kind. Natural next steps: an
+  8 × 8 board on tablets, games against Pogo.
 - **More chess**: append a unit to `SEEDS` in `chess/units.ts`; new puzzle ideas are a
   `ChessTask` + a generator in `engine/chess/` + audit rules. Natural next steps: a
   full 8×8 board on tablets, mini-games against Pogo, forks and pins.

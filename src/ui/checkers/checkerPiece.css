@@ -1,0 +1,31 @@
+/* Checkers — the drawn checker. Not scoped under `.tour` so the art works
+   anywhere (goal chips, teach cards). Yours are warm coral with a deep red
+   outline; theirs deep indigo with a pale outline: both read on the green
+   squares and on the navy UI. Prefix `ckr-`. */
+.ckr-piece {
+  --ck-fill: #ff7059;
+  --ck-side: #d1452f;
+  --ck-ring: #e9553f;
+  --ck-line: #5c1408;
+  --ck-shine: #ffd2c4;
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.ckr-piece-b {
+  --ck-fill: #4b4498;
+  --ck-side: #2a2566;
+  --ck-ring: #3b3583;
+  --ck-line: #d6d0ff;
+  --ck-shine: #9b93ef;
+}
+.ckr-piece-fit { width: 100%; height: 100%; }
+.ckr-piece .ckr-ground { fill: rgba(6, 10, 38, 0.24); }
+.ckr-piece .ckr-side { fill: var(--ck-side); stroke: var(--ck-line); stroke-width: 4.5; stroke-linejoin: round; }
+.ckr-piece .ckr-face { fill: var(--ck-fill); stroke: var(--ck-line); stroke-width: 4.5; }
+.ckr-piece .ckr-ring { fill: none; stroke: var(--ck-ring); stroke-width: 5; }
+.ckr-piece .ckr-shine { fill: none; stroke: var(--ck-shine); stroke-width: 4.5; stroke-linecap: round; opacity: 0.9; }
+.ckr-crown-body { fill: #ffd166; stroke: #6b4300; stroke-width: 4.5; stroke-linejoin: round; }
+.ckr-crown-band { fill: none; stroke: #f2a93b; stroke-width: 5; stroke-linecap: round; }
+.ckr-crown-gem { fill: #ff5d73; stroke: #6b4300; stroke-width: 3; }
+.ckr-crown-tip { fill: #ffd166; stroke: #6b4300; stroke-width: 3; }
