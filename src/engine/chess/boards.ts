@@ -90,10 +90,12 @@ export function aimSquares(position: Position, type: PieceType, target: number):
   return freeSquares(position).filter((sq) => attacks(position, black(type, sq)).includes(target));
 }
 
-/** Compact identity of a board: size, then every piece (black in lower case) with its square. */
+/** Compact identity of a board: size, every piece (black in lower case) with its square, then any castling / en passant rights. */
 export function fingerprint(position: Position): string {
   const marks = position.pieces.map((piece) => `${piece.side === "w" ? piece.type : piece.type.toLowerCase()}${piece.sq}`);
-  return `${position.size}${marks.sort((a, b) => a.localeCompare(b)).join("")}`;
+  const castle = position.castle ? `c${[...position.castle].sort((a, b) => a - b).join(".")}` : "";
+  const ep = position.ep === undefined ? "" : `e${position.ep}`;
+  return `${position.size}${marks.sort((a, b) => a.localeCompare(b)).join("")}${castle}${ep}`;
 }
 
 export function chessQuestion(prompt: string, answer: string, hint: string, payload: ChessPayload, print: string): Question {

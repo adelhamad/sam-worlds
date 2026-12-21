@@ -180,6 +180,8 @@ const SOLVERS = {
       const armed = await page.evaluate((to) => Boolean(document.querySelector(`[data-sq="${to}"][data-go]`)), move.to);
       if (!armed) { await tid(`sq-${move.from}`); await sleep(250); }
       await tid(`sq-${move.to}`); await sleep(650);
+      // A pawn at the top of a "pick a piece" mission waits for the picker (castling is just the king's two-square drag).
+      if (move.promo) { await tid(`promo-${move.promo}`); await sleep(650); }
     }
     await sleep(1400);
   },

@@ -5,7 +5,8 @@ Duolingo-style lesson paths that sit next to the existing worlds (nothing was re
 
 - **World Tour** (`/tour`) — countries, flags and maps; Sam is the guide showing Pogo Earth.
 - **Chess Camp** (`/chess`) — chess from zero for ages 6–10: one unit per piece, then piece
-  points and home squares, check, and checkmate.
+  points and home squares, check, checkmate, and the special moves (castling, en passant,
+  picking the piece a pawn becomes).
 - **Code Lab** (`/code`) — thinking like a programmer: steering Pogo on a grid with code
   blocks, reading and debugging programs, loops; plus Course Kit cards (steps in order,
   if-then rules, patterns).
@@ -71,8 +72,35 @@ code. A widget never judges: it serialises what the child did with the helpers i
 
 Chess specifics: boards are 4–6 squares wide so every square stays a comfortable tap
 target on a phone; the child always plays White from the bottom; Black never moves inside
-a puzzle; no castling or en passant yet; every mission's move budget is the fewest moves
-that solve it (the audit re-solves each one).
+a puzzle; every mission's move budget is the fewest moves that solve it (the audit
+re-solves each one).
+
+**Special Moves** (unit 10, `chess-u10-l1..l4`, specials in `src/engine/chess/specialPuzzles.ts`):
+
+- **Rules are opt-in per board**, so every older puzzle plays exactly as before:
+  `Position.castle` lists the rooks that may still castle (king and rook unmoved),
+  `Position.ep` is the square a pawn just skipped with its two-square step, and
+  `Move.promo` names what a pawn becomes (a queen by default; a mission only honours it
+  when `MissionPayload.choose` is set). `movePiece` moves the rook when the king castles,
+  removes the pawn taken en passant and updates the rights; `legalMoves` adds castling
+  (not out of, through or into check, nothing between king and rook).
+- **6-wide boards showing one real half of a back row.** Castling on both sides needs 8
+  files, and 8 squares across a phone are under 48 px. So a castling board is the king's
+  half (files c–h: king on the 3rd square, rook in the right corner, king lands on the
+  5th) or the queen's half (files a–f: king on the 5th square, rook in the left corner,
+  king lands on the 3rd). The king always stands on his real e-file square. En passant
+  and pick-a-piece boards are 6 wide as well (the audit allows 6 for these tasks even in a
+  smaller lesson).
+- **Tasks**: `spot-castle` (tap every square the king can go, castling included; about a
+  third of the boards have a black piece guarding his path, so castling is off — look
+  first), `castle` (castle in 1, or move your own knight / bishop out of the way first, or
+  deal with a guard), `en-passant` (Black's two-square jump is drawn as an arrow; taking
+  the jumper en passant is the only way, with ordinary captures and a pawn that did not
+  jump as decoys), `promote-pick` (the pawn reaches the top, a picker offers queen, rook,
+  bishop, knight; the new piece must give check — on hard boards only a knight does).
+- **Castling is the king's two-square drag**; the rook glides over him (`playKeys` in
+  `src/ui/chess/boardTypes.ts`). The opening demos `castle`, `passant` (a lead move: Black
+  jumps first) and `pick` are in `content/chess/intros.ts`.
 
 ## The language courses
 

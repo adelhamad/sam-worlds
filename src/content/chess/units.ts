@@ -1,5 +1,5 @@
 // Chess Camp curriculum — units and lessons are DATA. One unit per piece, then
-// piece values and home squares, check, and checkmate. Each unit has three
+// piece values and home squares, check, checkmate, and the special moves. Each unit has three
 // lessons and a champion lesson, then a treasure chest holding a keepsake for
 // Sam's chess set. Stage ids are permanent (saves reference them): only ever
 // APPEND units or lessons.
@@ -119,6 +119,18 @@ const SEEDS: UnitSeed[] = [
       { name: "Grand Champion", tasks: ["mate", "check", "escape", "capture", "stars"] },
     ],
     souvenir: { icon: iconRef("crown"), name: "Champion Crown" },
+  },
+  // Appended after the first nine (ids are permanent). 6-wide boards: one real half of a back row.
+  {
+    name: "Special Moves", icon: iconRef("castle"), hue: "#4fd1c5", blurb: "Castling, en passant and a new piece!",
+    pieces: ["K", "R", "P"], size: 6,
+    lessons: [
+      { name: "Castle the King", tasks: ["spot-castle", "castle"], intro: "castle", pieces: ["K"] },
+      { name: "En Passant", tasks: ["en-passant", "capture", "spot-moves"], intro: "passant", pieces: ["P"] },
+      { name: "Pick a Piece", tasks: ["promote-pick", "promote"], intro: "pick", pieces: ["P"] },
+      { name: "Special Champion", tasks: ["spot-castle", "castle", "en-passant", "promote-pick", "capture"] },
+    ],
+    souvenir: { icon: iconRef("castle"), name: "Castle Keep" },
   },
 ];
 

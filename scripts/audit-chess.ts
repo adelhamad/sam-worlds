@@ -175,7 +175,7 @@ function checkStrings(failures: string[]): void {
   const E = CHESS.engine;
   const made = [
     E.spotMoves("knight"), E.spotCaptures("bishop"), E.stars(1, 1), E.stars(3, 4), E.captureOne("knight", 1), E.captureOne("bishop", 3),
-    E.captureAll(3), E.promote(4), E.placeOne("queen"), E.placeTwo("knight"), E.hintCount(["rook 5", "knight 3"]),
+    E.captureAll(3), E.promote(4), E.castle(1), E.castle(2), E.placeOne("queen"), E.placeTwo("knight"), E.hintCount(["rook 5", "knight 3"]),
   ];
   const samples = [...made, ...Object.values(E).flatMap((entry) => {
     if (typeof entry === "string") return [entry];

@@ -6,7 +6,7 @@ import {
   placeAnswer, spotAnswer, spotSolution, type MissionState,
 } from "../src/engine/chess/judge";
 import {
-  attackersOf, attacks, inCheck, isSanePosition, isStalemate, pieceAt, pseudoMoves, rowOf, squareName,
+  attackersOf, attacks, colOf, inCheck, isAttacked, isSanePosition, isStalemate, pieceAt, pseudoMoves, rowOf, squareName,
 } from "../src/engine/chess/rules";
 import {
   chessPayload, type ChessParams, type ChessPayload, type CountPayload, type MissionPayload, type Move, type Piece,
@@ -22,14 +22,20 @@ const KIND_OF: Record<string, ChessPayload["tour"]> = {
   "spot-moves": "chess-spot", "spot-captures": "chess-spot", "spot-attackers": "chess-spot", "spot-safe": "chess-spot",
   stars: "chess-mission", capture: "chess-mission", promote: "chess-mission", check: "chess-mission",
   escape: "chess-mission", mate: "chess-mission", count: "chess-count", place: "chess-place",
+  "spot-castle": "chess-spot", castle: "chess-mission", "en-passant": "chess-mission", "promote-pick": "chess-mission",
 };
 const ASK_OF: Record<string, SpotPayload["ask"]> = {
   "spot-moves": "moves", "spot-captures": "captures", "spot-attackers": "attackers", "spot-safe": "safe",
+  "spot-castle": "castle",
 };
 /** Fewest / most moves each mission may ask for. */
 const BUDGET: Record<MissionPayload["goal"], [number, number]> = {
   stars: [1, 4], capture: [1, 3], promote: [2, 4], check: [1, 1], escape: [1, 1], mate: [1, 1],
+  castle: [1, 2], "en-passant": [1, 1], "promote-pick": [1, 1],
 };
+/** The special-move boards are always 6 wide (one real half of a back row). */
+const SPECIAL = ["spot-castle", "castle", "en-passant", "promote-pick"];
+const PROMOS: PieceType[] = ["Q", "R", "B", "N"];
 
 const whites = (position: Position) => position.pieces.filter((piece) => piece.side === "w");
 const blacks = (position: Position) => position.pieces.filter((piece) => piece.side === "b");
@@ -90,7 +96,36 @@ function checkSafeSpot(p: SpotPayload, hero: Piece, right: number[], report: Rep
   if (spotAnswer(really) !== spotAnswer(right)) report("safe squares differ from the rules");
 }
 
-const SPOT_CHECKS = { moves: checkMovesSpot, captures: checkCapturesSpot, attackers: checkAttackersSpot, safe: checkSafeSpot };
+/** Castling recomputed by hand: unmoved rook on the back row, nothing between, king not in check, no attacked square on his way. */
+function castleLandings(position: Position, king: Piece): number[] {
+  const { size } = position;
+  if (rowOf(king.sq, size) !== size - 1 || inCheck(position, "w")) return [];
+  return (position.castle ?? []).flatMap((rook) => {
+    const piece = pieceAt(position, rook);
+    if (piece?.type !== "R" || piece.side !== "w" || rowOf(rook, size) !== size - 1) return [];
+    const dir = Math.sign(colOf(rook, size) - colOf(king.sq, size));
+    if (Math.abs(colOf(rook, size) - colOf(king.sq, size)) < 3) return [];
+    const gap = Math.abs(rook - king.sq);
+    if (Array.from({ length: gap - 1 }, (_, i) => king.sq + dir * (i + 1)).some((sq) => pieceAt(position, sq))) return [];
+    const path = [king.sq + dir, king.sq + 2 * dir];
+    return path.some((sq) => isAttacked(position, sq, "b")) ? [] : [king.sq + 2 * dir];
+  });
+}
+
+function checkCastleSpot(p: SpotPayload, hero: Piece, right: number[], report: Report): void {
+  if (hero.type !== "K" || !p.position.castle?.length) report("castle spot needs a king with castling rights");
+  if (p.position.size !== 6) report("castle spot is not on a 6-wide board");
+  if (right.length < 2 || right.length > 6) report(`castle spot has ${right.length} squares`);
+  const steps = attacks(p.position, hero).filter((sq) => {
+    const rest = p.position.pieces.filter((piece) => piece.sq !== sq && piece.sq !== p.focus);
+    return pieceAt(p.position, sq)?.side !== "w" && !inCheck({ size: p.position.size, pieces: [...rest, { ...hero, sq }] }, "w");
+  });
+  if (spotAnswer([...steps, ...castleLandings(p.position, hero)]) !== spotAnswer(right)) report("castle spot squares differ from the rules");
+}
+
+const SPOT_CHECKS = {
+  moves: checkMovesSpot, captures: checkCapturesSpot, attackers: checkAttackersSpot, safe: checkSafeSpot, castle: checkCastleSpot,
+};
 
 function checkSpot(q: Question, p: SpotPayload, report: Report): void {
   const hero = pieceAt(p.position, p.focus);
@@ -107,11 +142,15 @@ function checkSpot(q: Question, p: SpotPayload, report: Report): void {
 
 function stateKey(state: MissionState): string {
   const pieces = state.position.pieces.map((piece) => `${piece.side}${piece.type}${piece.sq}`).sort((a, b) => a.localeCompare(b));
-  return JSON.stringify([pieces, state.starsLeft, state.targetsLeft]);
+  return JSON.stringify([pieces, state.starsLeft, state.targetsLeft, state.position.castle ?? null, state.position.ep ?? null]);
 }
 
+/** Every move White may play; a pawn reaching the top of a "choose" mission tries all four pieces. */
 function movesOf(p: MissionPayload, state: MissionState): Move[] {
-  return whites(state.position).flatMap((piece) => missionDestinations(p, state, piece.sq).map((to) => ({ from: piece.sq, to })));
+  return whites(state.position).flatMap((piece) => missionDestinations(p, state, piece.sq).flatMap((to): Move[] => {
+    const top = piece.type === "P" && rowOf(to, state.position.size) === 0;
+    return p.choose && top ? PROMOS.map((promo) => ({ from: piece.sq, to, promo: promo as Move["promo"] })) : [{ from: piece.sq, to }];
+  }));
 }
 
 /** Independent breadth-first search: the fewest moves that reach the goal within the budget. */
@@ -214,6 +253,49 @@ function checkMate(p: MissionPayload, params: ChessParams, report: Report): void
   if (wins < 1 || wins > 2) report(`mate: ${wins} mating moves`);
 }
 
+function checkCastle(p: MissionPayload, report: Report): void {
+  const army = whites(p.position);
+  const king = army.find((piece) => piece.type === "K");
+  if (p.position.size !== 6 || !p.position.castle?.length) report("castle needs a 6-wide board with castling rights");
+  if (!isSanePosition(p.position) || inCheck(p.position, "w")) report("castle: position not sane or White in check");
+  if (!king || army.filter((piece) => piece.type === "R").length !== 1) report(`castle army ${typesOf(army)}`);
+  if (army.some((piece) => !"KRPNB".includes(piece.type)) || army.length > 6) report(`castle army ${typesOf(army)}`);
+  const last = p.solution[p.solution.length - 1];
+  if (!last || pieceAt(p.position, p.solution[0].from) === undefined) report("castle solution missing");
+  if (last && Math.abs(colOf(last.to, 6) - colOf(last.from, 6)) !== 2) report("castle solution does not end with castling");
+  if (king && p.budget === 1 && !castleLandings(p.position, king).length) report("one-move castle but castling is not allowed");
+}
+
+function checkPassant(p: MissionPayload, report: Report): void {
+  const { ep, size } = p.position;
+  if (ep === undefined || size !== 6) return report("en passant needs a 6-wide board with an en passant square");
+  const victim = pieceAt(p.position, ep + size);
+  if (victim?.type !== "P" || victim.side !== "b" || rowOf(ep, size) !== 2) report("en passant square is not behind a black pawn that jumped");
+  if (pieceAt(p.position, ep) || pieceAt(p.position, ep - size)) report("the jumped-over squares are not empty");
+  if (p.targets.length !== 1 || p.targets[0] !== ep + size) report("en passant target is not the jumper");
+  if (whites(p.position).filter((piece) => piece.type === "P").length < 1) report("en passant has no white pawn");
+  if (p.solution[0]?.to !== ep) report("en passant solution does not land on the skipped square");
+  const start = missionStart(p);
+  const wins = movesOf(p, start).filter((move) => missionApply(p, start, move).won);
+  if (wins.some((move) => move.to !== ep)) report("the jumper can be taken without en passant");
+  const [, all] = firstMoveWins(p);
+  if (wins.length >= all) report("every move takes the jumper");
+}
+
+function checkPick(p: MissionPayload, report: Report): void {
+  const army = whites(p.position);
+  if (p.choose !== true) report("promote-pick must offer the choice");
+  if (!["KP", "P"].includes(typesOf(army))) report(`promote-pick army ${typesOf(army)}`);
+  if (!isSanePosition(p.position) || inCheck(p.position, "w")) report("promote-pick: position not sane or White in check");
+  if (!p.solution[0]?.promo) report("promote-pick solution names no piece");
+  const start = missionStart(p);
+  const moves = movesOf(p, start);
+  const wins = moves.filter((move) => missionApply(p, start, move).won);
+  if (!wins.length || wins.some((move) => !move.promo)) report("promote-pick: a win without promoting");
+  const losing = moves.filter((move) => move.promo && wins.some((win) => win.to === move.to) && !wins.includes(move));
+  if (!losing.length) report("promote-pick: every piece works — the choice does not matter");
+}
+
 function checkMission(q: Question, p: MissionPayload, params: ChessParams, report: Report): void {
   if (p.goal !== p.task) report(`goal ${p.goal} for task ${p.task}`);
   if (q.answer !== MISSION_DONE) report("mission answer is not MISSION_DONE");
@@ -223,16 +305,31 @@ function checkMission(q: Question, p: MissionPayload, params: ChessParams, repor
   if (missionVerdict(p, p.solution) !== MISSION_DONE) report("solution does not reach the goal");
   const fewest = fewestMoves(p);
   if (fewest !== p.budget) report(`goal is reachable in ${fewest ?? "no"} moves, budget is ${p.budget}`);
-  if (p.goal !== "stars" && p.stars.length) report("stars outside a star hunt");
-  if (p.goal !== "capture" && p.targets.length) report("targets outside a capture mission");
-  if (p.goal !== "escape" && p.guessable) report(`${p.goal} marked guessable`);
-  if (p.goal === "stars") checkStars(p, report);
-  if (p.goal === "capture") checkCapture(q, p, params, report);
-  if (p.goal === "promote") checkPromote(p, report);
-  if (p.goal === "check") checkCheck(p, params, report);
-  if (p.goal === "escape") checkEscape(p, report);
-  if (p.goal === "mate") checkMate(p, params, report);
+  checkMissionFields(p, report);
+  GOAL_CHECKS[p.goal](q, p, params, report);
 }
+
+/** Fields that belong to one goal only. */
+function checkMissionFields(p: MissionPayload, report: Report): void {
+  if (p.goal !== "stars" && p.stars.length) report("stars outside a star hunt");
+  if (p.goal !== "capture" && p.goal !== "en-passant" && p.targets.length) report("targets outside a capture mission");
+  if (p.goal !== "promote-pick" && p.choose) report(`${p.goal} offers a promotion choice`);
+  if (p.goal !== "en-passant" && p.position.ep !== undefined) report(`${p.goal} starts with an en passant square`);
+  if (p.goal !== "castle" && p.position.castle) report(`${p.goal} has castling rights`);
+  if (p.goal !== "escape" && p.guessable) report(`${p.goal} marked guessable`);
+}
+
+const GOAL_CHECKS: Record<MissionPayload["goal"], (q: Question, p: MissionPayload, params: ChessParams, report: Report) => void> = {
+  stars: (_q, p, _params, report) => checkStars(p, report),
+  capture: checkCapture,
+  promote: (_q, p, _params, report) => checkPromote(p, report),
+  check: (_q, p, params, report) => checkCheck(p, params, report),
+  escape: (_q, p, _params, report) => checkEscape(p, report),
+  mate: (_q, p, params, report) => checkMate(p, params, report),
+  castle: (_q, p, _params, report) => checkCastle(p, report),
+  "en-passant": (_q, p, _params, report) => checkPassant(p, report),
+  "promote-pick": (_q, p, _params, report) => checkPick(p, report),
+};
 
 // ---------- count / place ----------
 
@@ -270,6 +367,11 @@ function checkText(q: Question, p: ChessPayload, report: Report): void {
   if (q.hint.split(/[^a-z0-9]+/i).some((word) => named.includes(word))) report(`hint names a square: "${q.hint}"`);
 }
 
+function maxSizeFor(task: string, params: ChessParams): number {
+  if (SPECIAL.includes(task)) return Math.max(6, params.size);
+  return task === "promote" ? Math.max(5, params.size) : params.size;
+}
+
 /** Checks one question against the contract; returns its payload, or null when it is not a chess question at all. */
 export function checkChessQuestion(q: Question, params: ChessParams, label: string, failures: string[]): ChessPayload | null {
   const report: Report = (message) => failures.push(`${label} [${q.dedupeKey}]: ${message}`);
@@ -283,7 +385,7 @@ export function checkChessQuestion(q: Question, params: ChessParams, label: stri
   checkText(q, p, report);
   if (p.tour === "chess-count") checkCount(q, p, report);
   else if (p.tour === "chess-place") checkPlace(q, p, report);
-  else if (checkPosition(p.position, p.task === "promote" ? Math.max(5, params.size) : params.size, report)) {
+  else if (checkPosition(p.position, maxSizeFor(p.task, params), report)) {
     if (p.tour === "chess-spot") checkSpot(q, p, report);
     else checkMission(q, p, params, report);
   }

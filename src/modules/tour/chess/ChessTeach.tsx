@@ -9,7 +9,7 @@ import {
   chessPayload, type CountPayload, type MissionPayload, type PieceType, type PlacePayload, type SpotPayload,
 } from "../../../engine/chess/types";
 import { CHESS } from "../../../strings/chess";
-import { moveKeys, startKeys, type BoardArrow, type MarkTone, type PieceKeys } from "../../../ui/chess/boardTypes";
+import { playKeys, startKeys, type BoardArrow, type MarkTone, type PieceKeys } from "../../../ui/chess/boardTypes";
 import { ChessBoard } from "../../../ui/chess/ChessBoard";
 import { ChessPiece } from "../../../ui/chess/ChessPiece";
 import type { TeachProps } from "../exercises/contract";
@@ -44,6 +44,7 @@ function SpotTeach({ payload, submitted }: { payload: SpotPayload; submitted?: s
   let rule = S.rule[pieceAt(payload.position, payload.focus)?.type ?? payload.piece];
   if (payload.ask === "attackers") rule = S.teachAttackers;
   if (payload.ask === "safe") rule = S.teachSafe;
+  if (payload.ask === "castle") rule = S.teachCastle;
   return (
     <div className="ct-split">
       <ChessBoard position={payload.position} focus={payload.focus} marks={marks} className="ct-board" />
@@ -71,7 +72,7 @@ function solutionFrames(payload: MissionPayload): Frame[] {
   const frames: Frame[] = [{ state: missionStart(payload), keys: startKeys(payload.position) }];
   for (const move of payload.solution) {
     const before = frames[frames.length - 1];
-    frames.push({ state: missionApply(payload, before.state, move), keys: moveKeys(before.keys, move) });
+    frames.push({ state: missionApply(payload, before.state, move), keys: playKeys(before.state.position, before.keys, move) });
   }
   return frames;
 }
@@ -100,15 +101,17 @@ function MissionTeach({ payload }: { payload: MissionPayload }) {
   const look = missionLook(payload.goal, state, null);
   const marks = payload.goal === "mate" && state.won ? trappedMarks(state.position, "b") : undefined;
   const goalLine = payload.goal === "stars" || payload.goal === "capture" ? null : S.teachGoal[payload.goal];
+  // A picked piece: tell how the new piece moves.
+  const note = payload.goal === "castle" ? S.teachCastle : S.rule[payload.solution.find((move) => move.promo)?.promo ?? mover];
   return (
     <div className="ct-split">
       <ChessBoard
         position={state.position} pieceKeys={keys} stars={state.starsLeft} targets={look.targets}
-        tints={look.tints} marks={marks} arrows={arrows} className="ct-board"
+        tints={look.tints} marks={marks} arrows={[...look.arrows, ...arrows]} className="ct-board"
       />
       <div className="ct-text">
-        <strong className="ct-rule">{goalLine ?? S.rule[mover]}</strong>
-        {goalLine && <span className="ct-note">{S.rule[mover]}</span>}
+        <strong className="ct-rule">{goalLine ?? note}</strong>
+        {goalLine && <span className="ct-note">{note}</span>}
       </div>
     </div>
   );

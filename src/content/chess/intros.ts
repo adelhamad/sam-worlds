@@ -2,7 +2,7 @@
 // Pogo says, the demo position and what to animate. The screen that plays it
 // is modules/tour/chess/ChessMeet.tsx; the words live in strings/chess.ts.
 import { HOME_ROW } from "../../engine/chess/judge";
-import type { ChessIntroKey, PieceType, Position } from "../../engine/chess/types";
+import type { ChessIntroKey, Move, PieceType, Position, PromoType } from "../../engine/chess/types";
 import { CHESS } from "../../strings/chess";
 
 interface IntroText {
@@ -17,7 +17,7 @@ interface IntroText {
  * `script` on a loop, and the child can tap any dot to move it (free play).
  */
 export interface BoardIntro extends IntroText {
-  kind: "piece" | "check" | "mate";
+  kind: "piece" | "check" | "mate" | "castle" | "passant" | "pick";
   position: Position;
   /** Start square of the piece that moves. */
   hero: number;
@@ -25,6 +25,10 @@ export interface BoardIntro extends IntroText {
   script: number[];
   /** "ring": the script ends where it began · "reset": start over from the first position. */
   loop: "ring" | "reset";
+  /** A move another piece plays first, on its own (Black's pawn jumping two squares). */
+  lead?: Move;
+  /** What the hero becomes when it reaches the far row (a queen otherwise). */
+  promo?: PromoType;
 }
 
 /** The pieces lined up, their points appearing one by one. */
@@ -48,6 +52,11 @@ const T = CHESS.meet.intro;
 // 5×5 boards: square = row * 5 + col, row 0 at the top (a5 = 0, e1 = 24).
 function board(pieces: Position["pieces"]): Position {
   return { size: 5, pieces };
+}
+
+// The special moves play on 6×6 boards (square = row * 6 + col; the back row is 30–35).
+function wide(pieces: Position["pieces"], extra: Omit<Position, "size" | "pieces"> = {}): Position {
+  return { size: 6, pieces, ...extra };
 }
 
 export const CHESS_INTROS: Record<ChessIntroKey, ChessIntro> = {
@@ -82,5 +91,23 @@ export const CHESS_INTROS: Record<ChessIntroKey, ChessIntro> = {
   mate: {
     ...T.mate, kind: "mate", hero: 24, script: [4], loop: "reset",
     position: board([{ type: "K", side: "b", sq: 0 }, { type: "K", side: "w", sq: 11 }, { type: "R", side: "w", sq: 24 }]),
+  },
+  // The king's half of a real back row (files c–h): the king steps two squares right, the rook hops over him.
+  castle: {
+    ...T.castle, kind: "castle", hero: 32, script: [34], loop: "reset",
+    position: wide([
+      { type: "K", side: "w", sq: 32 }, { type: "R", side: "w", sq: 35 },
+      { type: "P", side: "w", sq: 27 }, { type: "P", side: "w", sq: 28 }, { type: "P", side: "w", sq: 29 },
+    ], { castle: [35] }),
+  },
+  // Black's pawn jumps two squares to land beside White's; White catches it on the square it skipped.
+  passant: {
+    ...T.passant, kind: "passant", hero: 20, script: [15], loop: "reset", lead: { from: 9, to: 21 },
+    position: wide([{ type: "P", side: "w", sq: 20 }, { type: "P", side: "b", sq: 9 }]),
+  },
+  // The pawn reaches the top and becomes a knight: check! (A queen there would not reach the king.)
+  pick: {
+    ...T.pick, kind: "pick", hero: 8, script: [2], loop: "reset", promo: "N",
+    position: wide([{ type: "P", side: "w", sq: 8 }, { type: "K", side: "b", sq: 15 }, { type: "K", side: "w", sq: 33 }]),
   },
 };

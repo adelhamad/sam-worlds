@@ -5,21 +5,26 @@ import type { RNG } from "../rng";
 import { ALL_PIECES, buildWithFallback, clamp, type PuzzleEnv, type Recipe } from "./boards";
 import { KING_RECIPES } from "./kingPuzzles";
 import { MISSION_RECIPES } from "./missionPuzzles";
+import { SPECIAL_RECIPES } from "./specialPuzzles";
 import { SPOT_RECIPES } from "./spotPuzzles";
 import { TABLE_RECIPES } from "./tablePuzzles";
 import type { ChessParams, ChessTask, PieceType } from "./types";
 
 /** Every task, gentlest first: a lesson opens with the first of these it has. */
 export const CHESS_TASKS: ChessTask[] = [
-  "spot-moves", "count", "spot-captures", "spot-attackers", "spot-safe", "place",
-  "stars", "capture", "promote", "check", "escape", "mate",
+  "spot-moves", "count", "spot-captures", "spot-attackers", "spot-safe", "spot-castle", "place",
+  "stars", "capture", "promote", "check", "escape", "mate", "castle", "en-passant", "promote-pick",
 ];
 /** Tasks played on the board with a move budget — a lesson ends on one. */
-export const MISSION_TASKS: ChessTask[] = ["stars", "capture", "promote", "check", "escape", "mate"];
+export const MISSION_TASKS: ChessTask[] = [
+  "stars", "capture", "promote", "check", "escape", "mate", "castle", "en-passant", "promote-pick",
+];
 /** Tasks that can be about a piece from an earlier unit (spaced review). */
 export const REVIEW_TASKS: ChessTask[] = ["spot-moves", "spot-captures", "stars", "capture"];
 
-const RECIPES: Record<ChessTask, Recipe> = { ...SPOT_RECIPES, ...MISSION_RECIPES, ...KING_RECIPES, ...TABLE_RECIPES };
+const RECIPES: Record<ChessTask, Recipe> = {
+  ...SPOT_RECIPES, ...MISSION_RECIPES, ...KING_RECIPES, ...TABLE_RECIPES, ...SPECIAL_RECIPES,
+};
 
 /** The pieces a task can be about (null = any). */
 const HEROES: Partial<Record<ChessTask, PieceType[]>> = {
@@ -31,9 +36,15 @@ const HEROES: Partial<Record<ChessTask, PieceType[]>> = {
   check: ["Q", "R", "B", "N"],
   escape: ["K"],
   mate: ["Q", "R"],
+  "spot-castle": ["K"],
+  castle: ["K"],
+  "en-passant": ["P"],
+  "promote-pick": ["P"],
 };
 /** Tasks whose piece is fixed by the task itself, whatever the lesson teaches. */
-const FIXED: ChessTask[] = ["spot-attackers", "spot-safe", "promote", "escape"];
+const FIXED: ChessTask[] = [
+  "spot-attackers", "spot-safe", "promote", "escape", "spot-castle", "castle", "en-passant", "promote-pick",
+];
 
 /** A lesson's params, cleaned up. */
 export interface LessonSpec {

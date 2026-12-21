@@ -3,8 +3,11 @@
 // child did, so the shared answer engine judges with plain equality. A mission
 // has many right move orders, so its verdict is computed here (pure), never in
 // a component.
-import { attackersOf, inCheck, isCheckmate, legalMoves, movePiece, pieceAt, pseudoMoves, rowOf, kingSquare } from "./rules";
-import type { MissionPayload, Move, Piece, PieceType, Position, SpotPayload } from "./types";
+import {
+  attackersOf, capturedSquare, colOf, inCheck, isCheckmate, isPromotion, kingSquare, legalMoves, movePiece, pieceAt,
+  pseudoMoves, rowOf,
+} from "./rules";
+import type { MissionPayload, Move, Piece, PieceType, Position, PromoType, SpotPayload } from "./types";
 
 /** What a finished mission reports — `question.answer` of every mission. */
 export const MISSION_DONE = "goal";
@@ -30,7 +33,8 @@ export function spotSolution(payload: Pick<SpotPayload, "ask" | "position" | "fo
     return attackersOf(position, focus, piece.side === "w" ? "b" : "w").map((attacker) => attacker.sq);
   }
   if (payload.ask === "captures") return pseudoMoves(position, piece).filter((sq) => pieceAt(position, sq));
-  if (payload.ask === "safe") return legalMoves(position, piece);
+  // "castle": every square the king may really go to — castling included.
+  if (payload.ask === "safe" || payload.ask === "castle") return legalMoves(position, piece);
   return pseudoMoves(position, piece);
 }
 
@@ -78,14 +82,33 @@ export function missionDestinations(payload: MissionPayload, state: MissionState
   return strict ? legalMoves(state.position, piece) : pseudoMoves(state.position, piece);
 }
 
-function goalReached(payload: MissionPayload, next: MissionState, mover: Piece, to: number): boolean {
+/** What a pawn may become when the mission lets the child choose (best first). */
+export const PROMO_CHOICES: PromoType[] = ["Q", "R", "B", "N"];
+
+/** Every move White may play now; with a promotion choice, one move per piece the pawn may become. */
+export function missionMoves(payload: MissionPayload, state: MissionState): Move[] {
+  return state.position.pieces
+    .filter((piece) => piece.side === "w")
+    .flatMap((piece) => missionDestinations(payload, state, piece.sq).flatMap((to): Move[] => {
+      const move = { from: piece.sq, to };
+      return payload.choose && isPromotion(state.position, move) ? PROMO_CHOICES.map((promo) => ({ ...move, promo })) : [move];
+    }));
+}
+
+function goalReached(payload: MissionPayload, next: MissionState, mover: Piece, move: Move): boolean {
+  const reachedTop = mover.type === "P" && rowOf(move.to, next.position.size) === 0;
   switch (payload.goal) {
     case "stars":
       return next.starsLeft.length === 0;
     case "capture":
+    case "en-passant":
       return next.targetsLeft.length === 0;
     case "promote":
-      return mover.type === "P" && rowOf(to, next.position.size) === 0;
+      return reachedTop;
+    case "promote-pick":
+      return reachedTop && inCheck(next.position, "b");
+    case "castle":
+      return mover.type === "K" && Math.abs(colOf(move.to, next.position.size) - colOf(move.from, next.position.size)) === 2;
     case "check":
       return inCheck(next.position, "b");
     case "mate":
@@ -95,18 +118,23 @@ function goalReached(payload: MissionPayload, next: MissionState, mover: Piece, 
   }
 }
 
-/** Apply one move. Illegal moves leave the state untouched. */
+/**
+ * Apply one move. Illegal moves leave the state untouched. The pawn's choice
+ * (`move.promo`) only counts in a mission that offers one; elsewhere it is a queen.
+ */
 export function missionApply(payload: MissionPayload, state: MissionState, move: Move): MissionState {
   const mover = pieceAt(state.position, move.from);
   if (!mover || !missionDestinations(payload, state, move.from).includes(move.to)) return state;
+  const played: Move = payload.choose && move.promo ? move : { from: move.from, to: move.to };
+  const taken = capturedSquare(state.position, played);
   const next: MissionState = {
-    position: movePiece(state.position, move),
+    position: movePiece(state.position, played),
     starsLeft: state.starsLeft.filter((sq) => sq !== move.to),
-    targetsLeft: state.targetsLeft.filter((sq) => sq !== move.to),
+    targetsLeft: state.targetsLeft.filter((sq) => sq !== taken),
     used: state.used + 1,
     won: false,
   };
-  return { ...next, won: goalReached(payload, next, mover, move.to) };
+  return { ...next, won: goalReached(payload, next, mover, played) };
 }
 
 /** The child can still move: the goal is not reached and moves remain. */
@@ -119,6 +147,6 @@ export function missionVerdict(payload: MissionPayload, moves: Move[]): string {
   let state = missionStart(payload);
   for (const move of moves) state = missionApply(payload, state, move);
   if (state.won) return MISSION_DONE;
-  const trail = moves.map((move) => [move.from, move.to].join("-")).join(" ");
+  const trail = moves.map((move) => `${move.from}-${move.to}${move.promo ?? ""}`).join(" ");
   return `miss:${trail}`;
 }

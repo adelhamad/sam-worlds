@@ -3,8 +3,9 @@
 // or tap it (auto-picked when only one can move) and then tap a dot.
 // Self-submitting: the verdict comes from useMission.
 import { useRef, useState, type CSSProperties } from "react";
+import { PROMO_CHOICES } from "../../../engine/chess/judge";
 import { pieceAt } from "../../../engine/chess/rules";
-import type { MissionPayload } from "../../../engine/chess/types";
+import type { MissionPayload, PromoType } from "../../../engine/chess/types";
 import { CHESS } from "../../../strings/chess";
 import { ChessBoard } from "../../../ui/chess/ChessBoard";
 import { ChessPiece } from "../../../ui/chess/ChessPiece";
@@ -46,6 +47,7 @@ function GoalChip({ payload, mission }: { payload: MissionPayload; mission: Miss
       </>
     );
   }
+  if (goal === "castle" || goal === "en-passant" || goal === "promote-pick") return <SpecialChip goal={goal} />;
   return (
     <>
       {goal === "escape" && <ShieldGlyph size={26} />}
@@ -53,6 +55,37 @@ function GoalChip({ payload, mission }: { payload: MissionPayload; mission: Miss
       {(goal === "check" || goal === "mate") && <AimGlyph size={24} />}
       <span className="cx-sr">{S.goal[goal]}</span>
     </>
+  );
+}
+
+/** The special moves: castle (king and rook), catch the jumping pawn, pick a piece that checks. */
+function SpecialChip({ goal }: { goal: "castle" | "en-passant" | "promote-pick" }) {
+  return (
+    <>
+      {goal === "castle" && <><ChessPiece type="K" size={30} /><ChessPiece type="R" size={28} /></>}
+      {goal === "en-passant" && <><AimGlyph size={26} /><ChessPiece type="P" side="b" size={28} /></>}
+      {goal === "promote-pick" && <><ChessPiece type="N" size={30} /><AimGlyph size={22} /><ChessPiece type="K" side="b" size={26} /></>}
+      <span className="cx-sr">{S.goal[goal]}</span>
+    </>
+  );
+}
+
+/** Which piece the pawn becomes: four big drawn pieces. */
+function PromoPicker({ onPick }: { onPick: (promo: PromoType) => void }) {
+  return (
+    <div className="cx-promo" role="group" aria-label={S.pickTitle} data-testid="promo-picker">
+      <p className="cx-promo-title">{S.pickTitle}</p>
+      <div className="cx-promo-row">
+        {PROMO_CHOICES.map((type) => (
+          <button
+            key={type} type="button" className="cx-promo-btn" data-testid={`promo-${type}`}
+            aria-label={S.pickPiece(CHESS.piece[type])} onClick={() => onPick(type)}
+          >
+            <ChessPiece type={type} fit />
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -88,6 +121,7 @@ export function MissionExercise({ payload, disabled, onSubmit }: WidgetProps<Mis
   const mission = useMission(payload, disabled, onSubmit, flyStar);
   const { state, phase } = mission;
   const look = missionLook(payload.goal, state, mission.last);
+  const tints = mission.pending ? { ...look.tints, [mission.pending.to]: "hit" as const } : look.tints;
   const left = payload.budget - state.used;
 
   return (
@@ -105,10 +139,11 @@ export function MissionExercise({ payload, disabled, onSubmit }: WidgetProps<Mis
       </div>
       <ChessBoard
         position={state.position} pieceKeys={mission.keys} selected={mission.active} hints={mission.hints} dots={mission.dots}
-        stars={state.starsLeft} targets={look.targets} tints={look.tints} bursts={mission.bursts}
+        stars={state.starsLeft} targets={look.targets} tints={tints} arrows={look.arrows} bursts={mission.bursts}
         wobble={mission.wobble} onSquare={mission.tap} draggable={mission.movable} onGrab={mission.grab}
         onDrop={mission.drop} disabled={disabled || phase !== "play"}
       />
+      {mission.pending && <PromoPicker onPick={mission.promote} />}
       {flights.map((flight) => (
         <span
           key={flight.id} className="cx-fly" aria-hidden="true"

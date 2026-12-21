@@ -20,11 +20,26 @@ export interface Piece {
 export interface Position {
   size: number;
   pieces: Piece[];
+  /**
+   * Squares of the rooks that may still castle with their king (neither has
+   * moved yet). Absent on every board that does not teach castling.
+   */
+  castle?: number[];
+  /**
+   * En passant: the square a pawn just skipped with its two-square first step.
+   * An enemy pawn beside it may capture onto this square on the very next move.
+   */
+  ep?: number;
 }
+
+/** Pieces a pawn may become at the far row. */
+export type PromoType = "Q" | "R" | "B" | "N";
 
 export interface Move {
   from: number;
   to: number;
+  /** What a pawn reaching the far row becomes (default: a queen). */
+  promo?: PromoType;
 }
 
 export type ChessKind = "chess-spot" | "chess-mission" | "chess-count" | "chess-place";
@@ -42,10 +57,14 @@ export type ChessTask =
   | "escape" // get your king out of check in one move
   | "mate" // checkmate in one move
   | "count" // add up piece values
-  | "place"; // put pieces on their home squares
+  | "place" // put pieces on their home squares
+  | "spot-castle" // tap every square the king can go to, castling included
+  | "castle" // castle the king (clear the way first when needed)
+  | "en-passant" // capture the pawn that just jumped two squares
+  | "promote-pick"; // promote and pick the piece that gives check
 
 /** What the lesson's opening demo teaches (content/chess/intros.ts). */
-export type ChessIntroKey = PieceType | "values" | "home" | "check" | "mate";
+export type ChessIntroKey = PieceType | "values" | "home" | "check" | "mate" | "castle" | "passant" | "pick";
 
 /** Stage params for a chess lesson (StageDef.params). */
 export interface ChessParams {
@@ -73,13 +92,14 @@ interface ChessBase {
 /** Tap a set of squares, then CHECK. answer = spotAnswer(squares). */
 export interface SpotPayload extends ChessBase {
   tour: "chess-spot";
-  ask: "moves" | "captures" | "attackers" | "safe";
+  ask: "moves" | "captures" | "attackers" | "safe" | "castle";
   position: Position;
   /** Square of the piece the question is about (drawn highlighted). */
   focus: number;
 }
 
-export type MissionGoal = "stars" | "capture" | "promote" | "check" | "escape" | "mate";
+export type MissionGoal =
+  | "stars" | "capture" | "promote" | "check" | "escape" | "mate" | "castle" | "en-passant" | "promote-pick";
 
 /**
  * Move White's pieces to reach a goal within `budget` moves. Black never moves.
@@ -98,6 +118,8 @@ export interface MissionPayload extends ChessBase {
   budget: number;
   /** One shortest solution, for the teach card. */
   solution: Move[];
+  /** A pawn reaching the far row asks which piece to become (otherwise it is a queen). */
+  choose?: boolean;
 }
 
 /** Add up the points of the pieces shown; typed on a number pad. answer = countAnswer(pieces). */

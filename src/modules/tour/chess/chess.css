@@ -303,3 +303,50 @@
 .tour .cx-tray-piece.is-selected { transform: translateY(-9px); box-shadow: 0 9px 0 -3px rgba(34, 211, 238, 0.3); }
 .tour .cx-tray-piece.is-placed { opacity: 0.3; border-style: dashed; background: transparent; }
 .tour .cx-tray-piece.is-placed .chess-piece { visibility: hidden; }
+
+/* ---------- promotion picker (Special Moves) ---------- */
+.tour .cx-promo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 12;
+  box-sizing: border-box;
+  width: min(92%, 360px);
+  padding: 12px 12px 14px;
+  border-radius: 20px;
+  background: var(--t-surface);
+  border: 3px solid var(--t-go);
+  border-bottom-width: 6px;
+  box-shadow: 0 14px 30px rgba(2, 6, 18, 0.45);
+  transform: translate(-50%, -40%);
+  animation: cx-promo-in 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes cx-promo-in {
+  from { opacity: 0; transform: translate(-50%, -40%) scale(0.8); }
+  to { opacity: 1; transform: translate(-50%, -40%) scale(1); }
+}
+.tour .cx-promo-title {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--t-ink);
+}
+.tour .cx-promo-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tour .cx-promo-btn {
+  min-width: 56px;
+  min-height: 64px;
+  aspect-ratio: 1;
+  padding: 6px;
+  border-radius: 16px;
+  border: 2px solid var(--t-line);
+  border-bottom-width: 5px;
+  background: #eef1ff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tour .cx-promo-btn:active { transform: translateY(2px); border-bottom-width: 3px; }
+.tour .cx-promo-btn:focus-visible { outline: 3px solid var(--t-go); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .tour .cx-promo { animation: none; }
+}
