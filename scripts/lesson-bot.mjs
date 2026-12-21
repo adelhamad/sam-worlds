@@ -180,6 +180,18 @@ const SOLVERS = {
       const armed = await page.evaluate((to) => Boolean(document.querySelector(`[data-sq="${to}"][data-go]`)), move.to);
       if (!armed) { await tid(`sq-${move.from}`); await sleep(250); }
       await tid(`sq-${move.to}`); await sleep(650);
+      // A pawn at the top of a "pick a piece" mission waits for the picker (castling is just the king's two-square drag).
+      if (move.promo) { await tid(`promo-${move.promo}`); await sleep(650); }
+    }
+    await sleep(1400);
+  },
+  // ---- checkers
+  "checkers-spot": async (q) => { for (const sq of q.answer.split(",")) { await tid(`sq-${sq}`); await sleep(120); } },
+  "checkers-mission": async (q, p) => {
+    for (const step of p.solution.flat()) {
+      const armed = await page.evaluate((to) => Boolean(document.querySelector(`[data-sq="${to}"][data-go]`)), step.to);
+      if (!armed) { await tid(`sq-${step.from}`); await sleep(250); }
+      await tid(`sq-${step.to}`); await sleep(700);
     }
     await sleep(1400);
   },
@@ -287,7 +299,7 @@ async function waitForRun() {
 
 /** CONTINUE / GOT IT on the feedback sheet (never an answer card that happens to say "continue"). */
 const SHEET_BUTTON = ".tl-sheet .tl-main-btn:not(:disabled)";
-const SELF_SUBMITTING = new Set(["pairs", "kit-pairs", "chess-mission", "code-run", "code-debug", "lang-pairs", "lang-trace", "lang-give", "lang-memory"]);
+const SELF_SUBMITTING = new Set(["pairs", "kit-pairs", "chess-mission", "checkers-mission", "code-run", "code-debug", "lang-pairs", "lang-trace", "lang-give", "lang-memory"]);
 
 /** Tap through a gift or a cheer if one is showing. */
 async function passInterludes() {
@@ -309,7 +321,7 @@ async function passOpening() {
     const s = await session();
     const widget = await page.evaluate(() => Boolean(document.querySelector(".tl-exercise")));
     if (!s || widget) return;
-    const started = (await tid("kit-meet-skip")) || (await tid("lang-meet-skip")) || (await tid("code-meet-start")) || (await tid("tick-meet-start")) || (await tid("chess-meet-start"));
+    const started = (await tid("kit-meet-skip")) || (await tid("lang-meet-skip")) || (await tid("code-meet-start")) || (await tid("tick-meet-start")) || (await tid("chess-meet-start")) || (await tid("checkers-meet-start"));
     if (!started) await tapText("let's go");
     await sleep(700);
   }
@@ -365,6 +377,28 @@ async function checkChessAlign(when) {
   for (const message of bad) unsolved.push(`chess misaligned ${when}: ${message}`);
 }
 
+/** Checkers missions: every star / target ring / dot sits dead centre in its square (tolerance 2 px). */
+async function checkCheckersAlign(when) {
+  const bad = await page.evaluate(() => {
+    const out = [];
+    const still = [...document.querySelectorAll(".ckr-sq > *")];
+    for (const el of still) el.style.animation = "none";
+    const centre = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+    for (const sq of document.querySelectorAll(".ckr-sq.is-dark")) {
+      for (const el of sq.querySelectorAll(":scope > .ckr-star, :scope > .ckr-target, :scope > .ckr-dot, :scope > .ckr-mark")) {
+        const [ax, ay] = centre(sq.getBoundingClientRect());
+        const [bx, by] = centre(el.getBoundingClientRect());
+        if (Math.hypot(ax - bx, ay - by) > 2) out.push(`${el.getAttribute("class")} in square ${sq.dataset.sq} is ${Math.round(bx - ax)},${Math.round(by - ay)}px off centre`);
+      }
+      const box = sq.getBoundingClientRect();
+      if (box.width < 47.5) out.push(`square ${sq.dataset.sq} is only ${Math.round(box.width)}px wide`);
+    }
+    for (const el of still) el.style.animation = "";
+    return out;
+  });
+  for (const message of bad) unsolved.push(`checkers misaligned ${when}: ${message}`);
+}
+
 // ------------------------------------------------------------------ run
 
 const base = `http://localhost:${server.port}/#`;
@@ -405,6 +439,7 @@ try {
     kindsSeen.add(kind);
     await sleep(350);
     if (kind === "chess-mission") { await sleep(1300); await checkChessAlign(`on mission #${answers}`); }
+    if (kind.startsWith("checkers-")) { await sleep(kind === "checkers-mission" ? 1300 : 600); await checkCheckersAlign(`on ${kind} #${answers}`); }
     if (missAt.has(answers)) {
       await page.evaluate(() => window.__tourLesson.submit("bot-miss"));
       await sleep(900);

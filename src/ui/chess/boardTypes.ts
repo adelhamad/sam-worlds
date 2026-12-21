@@ -1,6 +1,6 @@
 // Types and small pure helpers for <ChessBoard> (kept out of the .tsx so the
 // component file exports components only).
-import { colOf, rowOf } from "../../engine/chess/rules";
+import { capturedSquare, castleRookMove, colOf, rowOf } from "../../engine/chess/rules";
 import type { Move, PieceType, Position, Side } from "../../engine/chess/types";
 
 /**
@@ -55,6 +55,21 @@ export function moveKeys(keys: PieceKeys, move: Move): PieceKeys {
   delete next[move.from];
   if (mover) next[move.to] = mover;
   return next;
+}
+
+/**
+ * The keys after a move played on `position`: like moveKeys, plus the rook's
+ * hop when the king castles (so it glides too) and the pawn taken en passant.
+ */
+export function playKeys(position: Position, keys: PieceKeys, move: Move): PieceKeys {
+  const taken = capturedSquare(position, move);
+  const rook = castleRookMove(position, move);
+  let next = moveKeys(keys, move);
+  if (taken !== null && taken !== move.to) {
+    next = { ...next };
+    delete next[taken];
+  }
+  return rook ? moveKeys(next, rook) : next;
 }
 
 /** Squares strictly between two squares on one straight or diagonal line ([] otherwise). */

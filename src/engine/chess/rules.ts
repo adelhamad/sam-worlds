@@ -1,7 +1,9 @@
 // Chess rules on a square mini-board. Pure and small: movement, attacks,
-// check and checkmate. No castling or en passant (not taught yet); a pawn that
-// reaches the far row becomes a queen.
-import type { Move, Piece, PieceType, Position, Side } from "./types";
+// check and checkmate, plus the special moves of the "Special Moves" unit.
+// Castling and en passant only exist on boards that say so (Position.castle /
+// Position.ep), so every other puzzle plays exactly as before; a pawn that
+// reaches the far row becomes a queen unless the move names another piece.
+import type { Move, Piece, PieceType, Position, PromoType, Side } from "./types";
 
 type Step = readonly [number, number];
 
@@ -103,9 +105,76 @@ function pawnMoves(pos: Position, piece: Piece): number[] {
   }
   for (const sq of pawnDiagonals(pos, piece)) {
     const target = pieceAt(pos, sq);
-    if (target && target.side !== piece.side) out.push(sq);
+    if ((target && target.side !== piece.side) || passantVictim(pos, piece, sq) !== null) out.push(sq);
   }
   return out;
+}
+
+/** The enemy pawn a pawn takes by stepping diagonally onto the en passant square, or null. */
+function passantVictim(pos: Position, pawn: Piece, to: number): number | null {
+  if (pos.ep !== to || pawn.type !== "P" || pieceAt(pos, to)) return null;
+  const victim = to - pawnStep(pawn.side) * pos.size;
+  const target = pieceAt(pos, victim);
+  return target?.type === "P" && target.side !== pawn.side ? victim : null;
+}
+
+/** The square whose piece a move takes (en passant takes beside, not on, the landing square), or null. */
+export function capturedSquare(pos: Position, move: Move): number | null {
+  const mover = pieceAt(pos, move.from);
+  if (!mover) return null;
+  const target = pieceAt(pos, move.to);
+  if (target) return target.side === mover.side ? null : move.to;
+  return passantVictim(pos, mover, move.to);
+}
+
+function backRow(side: Side, size: number): number {
+  return side === "w" ? size - 1 : 0;
+}
+
+/** A rook the king may castle with, as seen from the king. */
+interface CastleRook {
+  rook: number;
+  /** -1 toward the left, +1 toward the right. */
+  dir: number;
+}
+
+function castleRooks(pos: Position, king: Piece): CastleRook[] {
+  if (!pos.castle?.length || king.type !== "K" || rowOf(king.sq, pos.size) !== backRow(king.side, pos.size)) return [];
+  return pos.castle.flatMap((rook) => {
+    const piece = pieceAt(pos, rook);
+    const gap = colOf(rook, pos.size) - colOf(king.sq, pos.size);
+    const sameRow = rowOf(rook, pos.size) === rowOf(king.sq, pos.size);
+    return piece?.type === "R" && piece.side === king.side && sameRow && Math.abs(gap) >= 3 ? [{ rook, dir: Math.sign(gap) }] : [];
+  });
+}
+
+/**
+ * Where the king lands by castling: two squares toward a rook that may still
+ * castle, when every square between them is empty, the king is not in check
+ * and neither the square he crosses nor the one he lands on is attacked.
+ */
+export function castleMoves(pos: Position, king: Piece): number[] {
+  const rooks = castleRooks(pos, king);
+  if (!rooks.length || inCheck(pos, king.side)) return [];
+  const enemy = other(king.side);
+  return rooks.flatMap(({ rook, dir }) => {
+    const between = Array.from({ length: Math.abs(rook - king.sq) - 1 }, (_, i) => king.sq + dir * (i + 1));
+    const cross = king.sq + dir;
+    const land = king.sq + 2 * dir;
+    const clear = between.every((sq) => !pieceAt(pos, sq));
+    return clear && !isAttacked(pos, cross, enemy) && !isAttacked(pos, land, enemy) ? [land] : [];
+  });
+}
+
+/** The rook's half of a castling move ({from, to}), or null when the move is not castling. */
+export function castleRookMove(pos: Position, move: Move): Move | null {
+  const king = pieceAt(pos, move.from);
+  if (!king || king.type !== "K" || rowOf(move.to, pos.size) !== rowOf(move.from, pos.size)) return null;
+  const step = move.to - move.from;
+  if (Math.abs(step) !== 2) return null;
+  const dir = Math.sign(step);
+  const found = castleRooks(pos, king).find((entry) => entry.dir === dir);
+  return found ? { from: found.rook, to: move.from + dir } : null;
 }
 
 /** Where the piece may go if king safety is ignored. */
@@ -133,22 +202,63 @@ export function inCheck(pos: Position, side: Side): boolean {
   return king !== null && isAttacked(pos, king, other(side));
 }
 
-/** The position after a move: captures what stands on `to`; pawns promote to a queen. */
+const PROMOS: PromoType[] = ["Q", "R", "B", "N"];
+
+/** True when this move takes a pawn to its far row. */
+export function isPromotion(pos: Position, move: Move): boolean {
+  const mover = pieceAt(pos, move.from);
+  return mover?.type === "P" && rowOf(move.to, pos.size) === backRow(other(mover.side), pos.size);
+}
+
+/** Castling rights after a move: a king that moves gives up both, a rook that moves or is taken gives up its own. */
+function rightsAfter(pos: Position, mover: Piece, move: Move, taken: number | null): number[] | undefined {
+  if (!pos.castle) return undefined;
+  return pos.castle.filter((sq) => {
+    if (sq === move.from || sq === taken) return false;
+    return !(mover.type === "K" && pieceAt(pos, sq)?.side === mover.side);
+  });
+}
+
+/** A two-square pawn step past an enemy pawn opens en passant for one move. */
+function passantAfter(pos: Position, mover: Piece, move: Move): number | null {
+  if (mover.type !== "P" || Math.abs(rowOf(move.to, pos.size) - rowOf(move.from, pos.size)) !== 2) return null;
+  const row = rowOf(move.to, pos.size);
+  const col = colOf(move.to, pos.size);
+  const beside = [squareAt(row, col - 1, pos.size), squareAt(row, col + 1, pos.size)];
+  const catcher = beside.some((sq) => {
+    const piece = sq === null ? undefined : pieceAt(pos, sq);
+    return piece?.type === "P" && piece.side !== mover.side;
+  });
+  return catcher ? (move.from + move.to) / 2 : null;
+}
+
+/**
+ * The position after a move: captures what stands on `to` (or the pawn taken
+ * en passant), moves the rook when the king castles, and turns a pawn on the
+ * far row into `move.promo` (a queen by default).
+ */
 export function movePiece(pos: Position, move: Move): Position {
   const mover = pieceAt(pos, move.from);
   if (!mover) return pos;
-  const lastRow = mover.side === "w" ? 0 : pos.size - 1;
-  const promoted = mover.type === "P" && rowOf(move.to, pos.size) === lastRow;
-  const moved: Piece = { ...mover, sq: move.to, type: promoted ? "Q" : mover.type };
-  return {
-    size: pos.size,
-    pieces: pos.pieces.filter((piece) => piece.sq !== move.from && piece.sq !== move.to).concat(moved),
-  };
+  const promo = move.promo && PROMOS.includes(move.promo) ? move.promo : "Q";
+  const moved: Piece = { ...mover, sq: move.to, type: isPromotion(pos, move) ? promo : mover.type };
+  const taken = capturedSquare(pos, move);
+  const rook = castleRookMove(pos, move);
+  const pieces = pos.pieces
+    .filter((piece) => piece.sq !== move.from && piece.sq !== move.to && piece.sq !== taken)
+    .map((piece) => (rook && piece.sq === rook.from ? { ...piece, sq: rook.to } : piece));
+  const next: Position = { size: pos.size, pieces: pieces.concat(moved) };
+  const castle = rightsAfter(pos, mover, move, taken);
+  if (castle) next.castle = castle;
+  const ep = passantAfter(pos, mover, move);
+  if (ep !== null) next.ep = ep;
+  return next;
 }
 
-/** Real chess moves: pseudo moves that do not leave the mover's own king attacked. */
+/** Real chess moves: pseudo moves that do not leave the mover's own king attacked (plus castling). */
 export function legalMoves(pos: Position, piece: Piece): number[] {
-  return pseudoMoves(pos, piece).filter((to) => !inCheck(movePiece(pos, { from: piece.sq, to }), piece.side));
+  const moves = pseudoMoves(pos, piece).filter((to) => !inCheck(movePiece(pos, { from: piece.sq, to }), piece.side));
+  return piece.type === "K" ? moves.concat(castleMoves(pos, piece)) : moves;
 }
 
 export function allLegalMoves(pos: Position, side: Side): Move[] {

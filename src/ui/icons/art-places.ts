@@ -140,4 +140,12 @@ export const PLACE_ART: Record<string, IconArt> = {
     { b: circ(16, 8.4, 4.8), f: C.cream },
     { s: "M13.4 7.8Q13.8 5.8 15.6 5.2", w: 1.8 },
   ],
+  // A red checker seen from the side: its rim, then the top face with a ring.
+  checker: [
+    { b: "M3 14.5V19.5A13 6.6 0 0 0 29 19.5V14.5Z", f: LANTERN_RIB },
+    { a: "M5 20.4Q16 26.4 27 20.4V22Q16 27.6 5 22Z", f: "#a62a3f", o: 0.8 },
+    { b: ell(16, 14.5, 13, 6.6), f: C.red },
+    { i: ell(16, 14.5, 8.4, 4.1), w: 1.6, f: LANTERN_RIB, m: 1.4 },
+    { s: "M7.4 12.6Q9.4 9.8 13.6 9.2", w: 1.8 },
+  ],
 };

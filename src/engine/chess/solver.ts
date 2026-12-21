@@ -3,7 +3,7 @@
 // reports can never disagree.
 import type { Question } from "../generators/types";
 import { chessQuestion, fingerprint } from "./boards";
-import { MISSION_DONE, missionApply, missionDestinations, missionStart, type MissionState } from "./judge";
+import { MISSION_DONE, missionApply, missionMoves, missionStart, type MissionState } from "./judge";
 import type { MissionPayload, Move } from "./types";
 
 /** A mission before its budget is known. */
@@ -21,12 +21,6 @@ function stateKey(state: MissionState): string {
   return `${fingerprint(state.position)}|${state.starsLeft.join(",")}|${state.targetsLeft.join(",")}`;
 }
 
-function movesFrom(probe: MissionPayload, state: MissionState): Move[] {
-  return state.position.pieces
-    .filter((piece) => piece.side === "w")
-    .flatMap((piece) => missionDestinations(probe, state, piece.sq).map((to) => ({ from: piece.sq, to })));
-}
-
 /** One shortest winning line of at most `maxDepth` moves, or null. */
 export function solveMission(base: MissionBase, maxDepth: number, allow?: MoveFilter): Move[] | null {
   const probe: MissionPayload = { ...base, budget: maxDepth, solution: [] };
@@ -36,7 +30,7 @@ export function solveMission(base: MissionBase, maxDepth: number, allow?: MoveFi
   for (let depth = 0; depth < maxDepth; depth++) {
     const next: Node[] = [];
     for (const node of frontier) {
-      for (const move of movesFrom(probe, node.state)) {
+      for (const move of missionMoves(probe, node.state)) {
         if (allow && !allow(node.state, move)) continue;
         const state = missionApply(probe, node.state, move);
         const path = [...node.path, move];
@@ -62,7 +56,7 @@ export interface FirstMove {
 export function firstMoves(base: MissionBase): FirstMove[] {
   const probe: MissionPayload = { ...base, budget: 1, solution: [] };
   const start = missionStart(probe);
-  return movesFrom(probe, start).map((move) => ({ move, won: missionApply(probe, start, move).won }));
+  return missionMoves(probe, start).map((move) => ({ move, won: missionApply(probe, start, move).won }));
 }
 
 /** A finished mission question: the budget is the length of its shortest solution. */

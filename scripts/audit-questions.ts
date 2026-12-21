@@ -6,6 +6,7 @@ import { STATS_BY_CODE, areaLabel, countryLabel, populationLabel, rankedCountry 
 import { auditTraits } from "./audit-traits";
 import { auditTour } from "./audit-tour";
 import { auditChess } from "./audit-chess";
+import { auditCheckers } from "./audit-checkers";
 import { auditMotivators } from "./audit-motivators";
 import { auditKit } from "./audit-kit";
 import { auditLang } from "./audit-lang";
@@ -18,7 +19,7 @@ import { auditVoices } from "./audit-voices";
 
 const SEEDS = [1, 3, 7, 37, 101, 509, 1009, 12345, 54321, 99991];
 const failures: string[] = [
-  ...auditTraits(), ...auditTour(), ...auditChess(), ...auditKit(), ...auditCode(), ...auditTick(), ...auditLang(),
+  ...auditTraits(), ...auditTour(), ...auditChess(), ...auditCheckers(), ...auditKit(), ...auditCode(), ...auditTick(), ...auditLang(),
   ...auditMotivators(), ...auditIcons(), ...auditWrite(), ...auditVoices(),
 ];
 failures.push(...(await auditPush()));

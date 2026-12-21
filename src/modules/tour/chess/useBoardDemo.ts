@@ -2,12 +2,14 @@
 // the child can pick it up and carry it to any dot (or tap a dot) — free play.
 // After a few idle seconds the loop takes over again.
 import { useEffect, useState } from "react";
-import { inCheck, movePiece, pieceAt, pseudoMoves } from "../../../engine/chess/rules";
-import type { Position } from "../../../engine/chess/types";
+import { capturedSquare, inCheck, movePiece, pieceAt, pseudoMoves } from "../../../engine/chess/rules";
+import type { Move, Position } from "../../../engine/chess/types";
 import type { BoardIntro } from "../../../content/chess/intros";
-import { moveKeys, tintAll, type BoardBurst, type MarkTone, type PieceKeys, type SquareTint } from "../../../ui/chess/boardTypes";
+import {
+  playKeys, tintAll, type BoardArrow, type BoardBurst, type MarkTone, type PieceKeys, type SquareTint,
+} from "../../../ui/chess/boardTypes";
 import { chessSound } from "./chessSound";
-import { fireLines, trappedMarks } from "./missionLook";
+import { fireLines, jumpArrows, trappedMarks } from "./missionLook";
 
 const STEP_MS = 1150;
 const HOLD_MS = 2600; // linger on the last picture of a "reset" script
@@ -23,6 +25,8 @@ interface Demo {
   gen: number;
   from: number | null;
   bursts: BoardBurst[];
+  /** The intro's lead move (another piece's) has been played. */
+  led: boolean;
 }
 
 function fresh(intro: BoardIntro, gen: number): Demo {
@@ -30,20 +34,26 @@ function fresh(intro: BoardIntro, gen: number): Demo {
   intro.position.pieces.forEach((piece, i) => {
     keys[piece.sq] = `g${gen}p${i}`;
   });
-  return { position: intro.position, keys, hero: intro.hero, step: 0, gen, from: null, bursts: [] };
+  return { position: intro.position, keys, hero: intro.hero, step: 0, gen, from: null, bursts: [], led: !intro.lead };
 }
 
-function moveHero(demo: Demo, to: number, step: number): Demo {
-  const move = { from: demo.hero, to };
+/** The lead move: another piece moves first (the hero keeps its square). */
+function playLead(demo: Demo, lead: Move): Demo {
+  return { ...demo, position: movePiece(demo.position, lead), keys: playKeys(demo.position, demo.keys, lead), from: lead.from, led: true };
+}
+
+function moveHero(demo: Demo, to: number, step: number, intro: BoardIntro): Demo {
+  const move: Move = { from: demo.hero, to, ...(intro.promo ? { promo: intro.promo } : {}) };
   const mover = pieceAt(demo.position, demo.hero);
-  const victim = pieceAt(demo.position, to);
+  const taken = capturedSquare(demo.position, move);
+  const victim = taken === null ? undefined : pieceAt(demo.position, taken);
   const position = movePiece(demo.position, move);
   const crowned = mover?.type !== pieceAt(position, to)?.type;
   const id = demo.gen * 100 + demo.bursts.length;
   const bursts = [...demo.bursts];
-  if (victim) bursts.push({ id, sq: to, kind: "puff", piece: { type: victim.type, side: victim.side } });
+  if (victim && taken !== null) bursts.push({ id, sq: taken, kind: "puff", piece: { type: victim.type, side: victim.side } });
   else if (crowned) bursts.push({ id, sq: to, kind: "crown" });
-  return { ...demo, position, keys: moveKeys(demo.keys, move), hero: to, step, from: demo.hero, bursts };
+  return { ...demo, position, keys: playKeys(demo.position, demo.keys, move), hero: to, step, from: demo.hero, bursts };
 }
 
 export interface BoardDemo {
@@ -53,6 +63,8 @@ export interface BoardDemo {
   tints: Record<number, SquareTint>;
   marks: Record<number, MarkTone>;
   bursts: BoardBurst[];
+  /** Black's last move, while it can still be answered (en passant). */
+  arrows: BoardArrow[];
   /** True once the child has moved the piece. */
   played: boolean;
   /** Square of the piece the child can carry (null when it has nowhere to go). */
@@ -74,7 +86,7 @@ export function useBoardDemo(intro: BoardIntro): BoardDemo {
   const spent = hero?.type !== pieceAt(intro.position, intro.hero)?.type;
   let dots: number[] = [];
   if (freePlay && hero && !spent) dots = pseudoMoves(demo.position, hero);
-  else if (!freePlay && demo.step < intro.script.length) dots = [intro.script[demo.step]];
+  else if (!freePlay && demo.led && demo.step < intro.script.length) dots = [intro.script[demo.step]];
 
   const scriptDone = demo.step >= intro.script.length;
   const stuck = dots.length === 0;
@@ -86,9 +98,12 @@ export function useBoardDemo(intro: BoardIntro): BoardDemo {
     let wait = STEP_MS;
     let then = () => setDemo((now) => {
       const next = now.step + 1;
-      return moveHero(now, intro.script[now.step], intro.loop === "ring" ? next % intro.script.length : next);
+      return moveHero(now, intro.script[now.step], intro.loop === "ring" ? next % intro.script.length : next, intro);
     });
-    if (!auto) {
+    const { lead } = intro;
+    if (!demo.led && lead) {
+      then = () => setDemo((now) => playLead(now, lead));
+    } else if (!auto) {
       wait = stuck ? HOLD_MS : IDLE_MS; // stuck: nothing left to try (a pawn at the top, the check given)
       then = restart;
     } else if (scriptDone) {
@@ -103,10 +118,10 @@ export function useBoardDemo(intro: BoardIntro): BoardDemo {
     if (!dots.includes(sq)) return;
     if (hero?.type === "N") chessSound.hop();
     else chessSound.slide();
-    if (pieceAt(demo.position, sq)) chessSound.capture();
+    if (capturedSquare(demo.position, { from: demo.hero, to: sq }) !== null) chessSound.capture();
     setPlayed(true);
     setAuto(false);
-    setDemo(moveHero(demo, sq, freePlay ? demo.step : demo.step + 1));
+    setDemo(moveHero(demo, sq, freePlay ? demo.step : demo.step + 1, intro));
   };
   const grab = () => {
     setAuto(false);
@@ -120,7 +135,7 @@ export function useBoardDemo(intro: BoardIntro): BoardDemo {
   if (checked && king) tints[king.sq] = "danger";
 
   return {
-    position: demo.position, keys: demo.keys, dots, tints, bursts: demo.bursts, played, tap, grab,
+    position: demo.position, keys: demo.keys, dots, tints, bursts: demo.bursts, played, tap, grab, arrows: jumpArrows(demo.position),
     hero: dots.length > 0 ? demo.hero : null,
     marks: intro.kind === "mate" ? trappedMarks(demo.position, "b") : {},
   };

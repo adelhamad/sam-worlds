@@ -3,12 +3,24 @@
 import type { MissionState } from "../../../engine/chess/judge";
 import { attackersOf, inCheck, kingSquare, pieceAt, pseudoMoves, isAttacked } from "../../../engine/chess/rules";
 import type { MissionGoal, Move, Position, Side } from "../../../engine/chess/types";
-import { lineBetween, type MarkTone, type SquareTint } from "../../../ui/chess/boardTypes";
+import { lineBetween, type BoardArrow, type MarkTone, type SquareTint } from "../../../ui/chess/boardTypes";
 
 export interface MissionLook {
   tints: Record<number, SquareTint>;
   /** Pieces to ring: capture targets, or the king to attack. */
   targets: number[];
+  /** The two-square pawn jump that can be answered en passant right now. */
+  arrows: BoardArrow[];
+}
+
+/** An arrow along the pawn jump that opened en passant (none when there is no such jump). */
+export function jumpArrows(position: Position): BoardArrow[] {
+  const { ep, size } = position;
+  if (ep === undefined) return [];
+  const down = pieceAt(position, ep + size);
+  if (down?.type === "P" && down.side === "b") return [{ from: ep - size, to: ep + size }];
+  const up = pieceAt(position, ep - size);
+  return up?.type === "P" && up.side === "w" ? [{ from: ep + size, to: ep - size }] : [];
 }
 
 /** The squares on each attacker's line to the king of `side` (empty for knights and neighbours). */
@@ -36,11 +48,13 @@ export function missionLook(goal: MissionGoal, state: MissionState, last: Move |
   const tints: Record<number, SquareTint> = {};
   let targets = state.targetsLeft;
   if (last) tints[last.from] = "trail";
+  // Only the en passant lesson points at Black's jump (other boards never open one that matters).
+  const arrows = goal === "en-passant" ? jumpArrows(position) : [];
 
-  if (goal === "promote" && !state.won) {
+  if ((goal === "promote" || goal === "promote-pick") && !state.won) {
     for (let col = 0; col < position.size; col++) if (!pieceAt(position, col)) tints[col] = "goal";
   }
-  if (goal === "check" || goal === "mate") {
+  if (goal === "check" || goal === "mate" || goal === "promote-pick") {
     const king = kingSquare(position, "b");
     if (king !== null && state.won) {
       for (const sq of fireLines(position, "b")) tints[sq] = "hit";
@@ -56,5 +70,5 @@ export function missionLook(goal: MissionGoal, state: MissionState, last: Move |
       tints[king] = "danger";
     }
   }
-  return { tints, targets };
+  return { tints, targets, arrows };
 }
