@@ -1,0 +1,268 @@
+/* The checkers board. Scoped under `.tour` (uses its tokens), prefixed `ckr-`.
+   A chunky wooden tray; buff and green squares (the tournament colours) so the
+   coral and indigo checkers both pop. Only the green (dark) squares are played
+   on. Motion is transform/opacity only. */
+.tour .ckr-board {
+  --ckr-light: #f4e6c4;
+  --ckr-dark: #4f9b70;
+  --ckr-frame: #a35a24;
+  --ckr-frame-deep: #66330f;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--ckr-max, 520px);
+  margin: 0 auto;
+  padding: 5px;
+  border-radius: 20px;
+  background: var(--ckr-frame);
+  border-bottom: 7px solid var(--ckr-frame-deep);
+  box-shadow: 0 10px 22px rgba(2, 6, 18, 0.35);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tour .ckr-field { position: relative; }
+.tour .ckr-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  border-radius: 15px;
+  overflow: hidden;
+  background: var(--ckr-dark);
+}
+
+/* ---------- squares ---------- */
+.tour .ckr-sq {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--ckr-light);
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+.tour .ckr-sq.is-dark { background: var(--ckr-dark); cursor: pointer; }
+.tour .ckr-board.is-carry .ckr-sq { touch-action: none; -webkit-touch-callout: none; }
+.tour .ckr-sq:disabled { cursor: default; }
+.tour .ckr-sq:focus-visible { outline: 3px solid var(--t-go); outline-offset: -3px; z-index: 1; }
+.tour .ckr-sq::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.tour .ckr-sq.is-dark:active:not(:disabled)::before { opacity: 1; background: rgba(34, 211, 238, 0.3); }
+.tour .ckr-sq > * { position: absolute; inset: 0; margin: auto; pointer-events: none; }
+.tour .ckr-sq.is-selected::before { opacity: 1; background: rgba(34, 211, 238, 0.55); }
+.tour .ckr-sq.is-focus::before {
+  opacity: 1;
+  background: radial-gradient(circle, #ffd166 0 38%, #ffe9b0 82%);
+  animation: ckr-glow 1.5s ease-in-out infinite;
+}
+.tour .ckr-sq.tint-trail::before { opacity: 1; background: rgba(255, 209, 102, 0.42); }
+.tour .ckr-sq.tint-goal::before {
+  opacity: 1;
+  background: linear-gradient(180deg, #ffd166, #ffeab5);
+  animation: ckr-glow 1.3s ease-in-out infinite;
+}
+.tour .ckr-sq.tint-hit::before { background: linear-gradient(180deg, #fff3b8, #ffd166); animation: ckr-hit 0.9s ease-out both; }
+@keyframes ckr-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+@keyframes ckr-hit {
+  0% { opacity: 0; }
+  18% { opacity: 1; }
+  40% { opacity: 0.55; }
+  100% { opacity: 0.95; }
+}
+
+/* ---------- destination dots ---------- */
+.tour .ckr-dot {
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  background: var(--t-go);
+  box-shadow: inset 0 -3px 0 var(--t-go-deep), 0 0 0 3px rgba(9, 24, 68, 0.72);
+  animation: ckr-pop-in 0.22s cubic-bezier(0.3, 1.6, 0.5, 1) both, ckr-pulse 1.3s ease-in-out 0.22s infinite;
+}
+.tour .ckr-dot.is-ring {
+  width: 90%;
+  height: 90%;
+  box-sizing: border-box;
+  background: none;
+  border: 5px solid var(--t-go);
+  box-shadow: 0 0 0 2.5px rgba(9, 24, 68, 0.72), inset 0 0 0 2.5px rgba(9, 24, 68, 0.72);
+}
+@keyframes ckr-pop-in {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+@keyframes ckr-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(0.84); }
+}
+
+/* ---------- marks ---------- */
+.tour .ckr-mark {
+  --m: var(--t-go);
+  --m-deep: var(--t-go-deep);
+  --m-ink: var(--t-go-ink);
+  width: 54%;
+  height: 54%;
+  border-radius: 50%;
+  background: var(--m);
+  color: var(--m-ink);
+  box-shadow: inset 0 -4px 0 var(--m-deep), 0 0 0 3px rgba(9, 24, 68, 0.72);
+  display: grid;
+  place-items: center;
+  animation: ckr-pop-in 0.24s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+.tour .ckr-mark .ckg { width: 70%; height: 70%; }
+.tour .ckr-mark.is-ring {
+  width: 94%;
+  height: 94%;
+  box-sizing: border-box;
+  background: none;
+  border: 6px solid var(--m);
+  box-shadow: 0 0 0 2.5px rgba(9, 24, 68, 0.72), inset 0 0 0 2.5px rgba(9, 24, 68, 0.72);
+}
+.tour .ckr-mark.is-good { --m: var(--t-yes); --m-deep: var(--t-yes-deep); --m-ink: var(--t-yes-ink); }
+.tour .ckr-mark.is-missed {
+  box-sizing: border-box;
+  background: rgba(255, 190, 100, 0.62);
+  border: 5px dashed #e8860c;
+  box-shadow: 0 0 0 2.5px rgba(46, 26, 2, 0.6);
+  animation: ckr-pop-in 0.24s cubic-bezier(0.3, 1.7, 0.5, 1) both, ckr-pulse 1.1s ease-in-out 0.3s infinite;
+}
+.tour .ckr-mark.is-missed.is-ring { border-style: dashed; background: none; }
+.tour .ckr-mark.is-extra { --m: #b9c0e6; --m-deep: #7d86b8; --m-ink: #2b3564; opacity: 0.92; }
+.tour .ckr-mark.is-extra.is-ring { border-style: dotted; }
+
+/* ---------- stars + targets ---------- */
+.tour .ckr-star { width: 66%; height: 66%; animation: ckr-star-bob 1.6s ease-in-out infinite; }
+@keyframes ckr-star-bob {
+  0%, 100% { transform: translateY(2%) rotate(-5deg) scale(1); }
+  50% { transform: translateY(-5%) rotate(5deg) scale(1.07); }
+}
+.tour .ckr-target {
+  width: 94%;
+  height: 94%;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 5px dashed var(--t-gold);
+  box-shadow: 0 0 0 2.5px rgba(60, 40, 0, 0.5), inset 0 0 0 2.5px rgba(60, 40, 0, 0.35);
+  animation: ckr-target 2.6s linear infinite;
+}
+@keyframes ckr-target {
+  0% { transform: rotate(0) scale(1); }
+  50% { transform: rotate(60deg) scale(0.92); }
+  100% { transform: rotate(120deg) scale(1); }
+}
+
+/* ---------- glyphs ---------- */
+.tour .ckg { display: block; flex: none; overflow: visible; }
+.tour .ckg-stroke { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.tour .ckg-star-body { fill: var(--t-gold); stroke: #8a5a00; stroke-width: 3.6; stroke-linejoin: round; paint-order: stroke; }
+.tour .ckg-star-shine { fill: none; stroke: #fff7d6; stroke-width: 3; stroke-linecap: round; }
+
+/* ---------- checkers ---------- */
+.tour .ckr-men { position: absolute; inset: 0; pointer-events: none; }
+.tour .ckr-man,
+.tour .ckr-burst {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(100% / var(--n));
+  height: calc(100% / var(--n));
+  /* --dx / --dy: the offset while a checker is carried (usePieceDrag) */
+  transform: translate(calc(var(--c) * 100% + var(--dx, 0px)), calc(var(--r) * 100% + var(--dy, 0px)));
+  display: grid;
+  place-items: center;
+}
+.tour .ckr-man { z-index: 1; transition: transform 0.3s cubic-bezier(0.3, 1.2, 0.45, 1); }
+.tour .ckr-man-art {
+  width: 88%;
+  height: 88%;
+  transform-origin: 50% 80%;
+  transition: transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.tour .ckr-man.is-selected { z-index: 3; }
+.tour .ckr-man.is-selected .ckr-man-art { transform: translateY(-8%) scale(1.13); }
+.tour .ckr-man.is-focus .ckr-man-art,
+.tour .ckr-man.is-hint .ckr-man-art { animation: ckr-bob 1.2s ease-in-out infinite; }
+.tour .ckr-man.is-hint:nth-child(even) .ckr-man-art { animation-delay: 0.6s; }
+@keyframes ckr-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-7%) scale(1.06); }
+  70% { transform: translateY(0) scale(1.03, 0.96); }
+}
+.tour .ckr-man[data-dragging] { z-index: 10; }
+.tour .ckr-man[data-dragging] .ckr-man-art {
+  transform: scale(1.18);
+  animation: none;
+  filter: drop-shadow(0 12px 7px rgba(4, 8, 30, 0.45));
+}
+.tour .ckr-sq[data-over]::before {
+  opacity: 1;
+  background: var(--t-go);
+  box-shadow: inset 0 0 0 5px #eafcff;
+  animation: none;
+}
+.tour .ckr-sq[data-over] .ckr-dot:not(.is-ring) { animation: none; transform: scale(1.4); background: #eafcff; }
+.tour .ckr-sq[data-over] .ckr-dot.is-ring { animation: none; border-color: #eafcff; }
+
+/* ---------- one-shot bursts ---------- */
+.tour .ckr-burst { z-index: 6; pointer-events: none; }
+.tour .ckr-burst > * { position: absolute; }
+.tour .ckr-burst-ghost { inset: 6%; animation: ckr-ghost 0.42s ease-in 0.18s both; }
+@keyframes ckr-ghost {
+  0% { transform: scale(1) rotate(0); opacity: 1; }
+  35% { transform: scale(1.15) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(0.1) rotate(40deg); opacity: 0; }
+}
+.tour .ckr-burst-ring {
+  inset: 8%;
+  border-radius: 50%;
+  border: 5px solid var(--burst, #fff);
+  opacity: 0;
+  animation: ckr-ring 0.55s ease-out 0.24s both;
+}
+@keyframes ckr-ring {
+  0% { transform: scale(0.3); opacity: 0.95; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.tour .ckr-burst i {
+  left: 50%;
+  top: 50%;
+  width: 18%;
+  height: 18%;
+  margin: -9%;
+  border-radius: 50%;
+  background: var(--burst, #fff);
+  opacity: 0;
+  animation: ckr-ray 0.6s cubic-bezier(0.2, 0.8, 0.4, 1) 0.24s both;
+}
+@keyframes ckr-ray {
+  0% { transform: rotate(var(--a)) translateY(0) scale(0.6); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-420%) scale(0.2); opacity: 0; }
+}
+.tour .ckr-burst-puff { --burst: #e6e9ff; }
+.tour .ckr-burst-sparkle { --burst: var(--t-gold); }
+.tour .ckr-burst-sparkle i { box-shadow: 0 0 0 2px #8a5a00; }
+.tour .ckr-burst-crown { --burst: var(--t-gold); }
+.tour .ckr-burst-crown .ckr-burst-ring { border-width: 7px; animation-duration: 0.8s; animation-delay: 0.3s; }
+.tour .ckr-burst-crown i { border-radius: 2px; animation-duration: 0.85s; animation-delay: 0.3s; }
+
+/* ---------- arrows ---------- */
+.tour .ckr-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tour .ckr-arrow-edge { fill: #5c3200; stroke: #5c3200; stroke-width: 26; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.tour polyline.ckr-arrow-edge { fill: none; }
+.tour .ckr-arrow-line { fill: none; stroke: var(--t-almost); stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+.tour .ckr-arrow-head { fill: var(--t-almost); stroke: var(--t-almost); stroke-width: 6; stroke-linejoin: round; }
+.tour .ckr-arrow-badge { fill: #2e1a02; stroke: var(--t-almost); stroke-width: 4.5; }
+.tour .ckr-arrow-num { fill: #ffe9c4; font-size: 27px; font-weight: 900; text-anchor: middle; }

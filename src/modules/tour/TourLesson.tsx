@@ -1,4 +1,4 @@
-// The course lesson player (/tour/lesson/:stageId, /chess/lesson/:stageId) — the
+// The course lesson player (/tour/lesson/:stageId, /chess/lesson/:stageId, …) — the
 // Duolingo-style sibling of PlayStage. Course lessons are ordinary stages, so
 // the session, judging, regenerate-on-miss, payouts and restore all come from
 // the store; this screen adds the rhythm: Pogo asks → CHECK → feedback sheet →
@@ -8,6 +8,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from "react-route
 import { useGame, type Session } from "../../state/store";
 import { COURSES, courseOfStage, lessonPlayable, type Course } from "../../content/courses";
 import type { StageDef } from "../../content/types";
+import { checkersParams } from "../../content/checkers/units";
 import { chessParams } from "../../content/chess/units";
 import { codeParams } from "../../content/code/units";
 import { kitParams } from "../../content/kitCourse";
@@ -15,6 +16,7 @@ import { langParams } from "../../content/langCourse";
 import { tickParams } from "../../content/tick/units";
 import { tourParams } from "../../content/tour/units";
 import { missedDoneSlots, runningPayout } from "../../engine/answers/lessonRewards";
+import type { CheckersIntroKey } from "../../engine/checkers/types";
 import type { ChessIntroKey } from "../../engine/chess/types";
 import type { CodeIntroKey } from "../../engine/code/types";
 import type { KitSlide } from "../../engine/kit/types";
@@ -25,6 +27,7 @@ import { releaseMic } from "../../engine/feedback/recorder";
 import { LockedScreen } from "../../ui/LockedScreen";
 import { Pogo, type PogoMood } from "../../ui/tour/Pogo";
 import { TOUR } from "../../strings/tour";
+import { CheckersMeet } from "./checkers/CheckersMeet";
 import { ChessMeet } from "./chess/ChessMeet";
 import { CodeMeet } from "./code/CodeMeet";
 import { KitMeet } from "./kit/KitMeet";
@@ -59,6 +62,7 @@ function isPristine(s: Session): boolean {
 type Opening =
   | { kind: "countries"; codes: string[] }
   | { kind: "chess"; intro: ChessIntroKey }
+  | { kind: "checkers"; intro: CheckersIntroKey }
   | { kind: "code"; intro: CodeIntroKey }
   | { kind: "tick"; intro: TickIntroKey }
   | { kind: "kit"; slides: KitSlide[] }
@@ -81,6 +85,10 @@ function openingOf(course: Course, stage: StageDef): Opening {
   if (stage.generator === "tick") {
     const intro = tickParams(stage).intro;
     return intro ? { kind: "tick", intro } : null;
+  }
+  if (stage.generator === "checkers") {
+    const intro = checkersParams(stage).intro;
+    return intro ? { kind: "checkers", intro } : null;
   }
   if (course.id === "tour") {
     const codes = tourParams(stage).focus;
@@ -226,6 +234,7 @@ function OpeningView({ opening, onStart }: { opening: NonNullable<Opening>; onSt
   if (opening.kind === "lang") return <LangMeet params={opening.params} onStart={start} />;
   if (opening.kind === "code") return <CodeMeet intro={opening.intro} onStart={start} />;
   if (opening.kind === "tick") return <TickMeet intro={opening.intro} onStart={start} />;
+  if (opening.kind === "checkers") return <CheckersMeet intro={opening.intro} onStart={start} />;
   return <ChessMeet intro={opening.intro} onStart={start} />;
 }
 

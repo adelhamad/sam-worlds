@@ -18,7 +18,7 @@ export const ICON_NAMES = [
   "tree", "flower", "apple", "car", "bike", "ball", "shoe", "cup", "bed", "bus", "school", "toothbrush",
   "plate", "shirt", "umbrella", "cloud", "rain", "snow", "fish", "cat", "dog", "bird", "robot",
   // places, animals and keepsakes (course units and souvenirs)
-  "castle", "cactus", "lamp", "mountain", "parrot", "lantern", "dragon", "lion", "drum", "crystal", "shell", "pawn",
+  "castle", "cactus", "lamp", "mountain", "parrot", "lantern", "dragon", "lion", "drum", "crystal", "shell", "pawn", "checker",
   // classic world planets (one picture per world on the home page)
   "anvil", "scales", "tower", "coin", "ruler", "lighthouse", "pizza", "beads", "croc", "chart", "columns",
   "podium", "butterfly", "dice", "set-square", "pencil",
