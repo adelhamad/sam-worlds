@@ -35,7 +35,9 @@
 .tour-path .tsc-marks { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .tour-path .tsc-mark { position: absolute; opacity: 0.88; transform: translate(-50%, -50%); }
 .tour-path .tsc-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.tour-path .tsc-mark.is-ahead { opacity: 0.45; }
+/* Units still locked: in shadow and asleep (so the filter is painted once). */
+.tour-path .tsc-mark.is-ahead { opacity: 1; filter: brightness(0.5) saturate(0.75); }
+.tour-path .tsc-mark.is-ahead .tsc-mover { animation: none; }
 
 /* ---------- movers ---------- */
 .tour-path .tsc-mover {

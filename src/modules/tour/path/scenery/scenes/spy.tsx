@@ -104,7 +104,7 @@ const landmarks: Scene["landmarks"] = [
         <path d="M38 72l62-46 62 46z" fill="#ff8a6e" {...outline} />
         <path d="M88 146v-40a12 12 0 0 1 24 0v40z" fill="#2b2a66" {...outline} />
         <path d="M62 84h16v18H62zM122 84h16v18h-16z" fill={LIT} {...thin} />
-        <path d="M94 50h12M100 46v18" {...thin} />
+        <path d="M84 54q16-14 32 0-16 14-32 0z" fill="#fff4d8" {...thin} /><circle cx="100" cy="54" r="4" fill={INK} />
       </>
     ),
     movers: <Mover x={122} y={84} w={16} h={18} move="blink" secs={8}><path d="M1 1h14v16H1z" fill="#2b2a66" {...thin} /></Mover>,

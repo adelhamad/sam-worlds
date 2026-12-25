@@ -22,7 +22,7 @@
   margin: 0 calc(-1 * max(16px, env(safe-area-inset-left)));
   padding: max(10px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
   /* no backdrop blur: it would be redone on every frame the scenery moves */
-  background: rgba(10, 23, 48, 0.95);
+  background: rgba(10, 23, 48, 0.98);
   border-bottom: 2px solid var(--t-line-deep);
 }
 .tour-path .tp-back {
