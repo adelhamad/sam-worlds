@@ -43,7 +43,7 @@ function check(puzzle: MechPuzzle<SpySuspectPayload>, level: number): string[] {
   const { payload, answer } = puzzle;
   const { suspects, clues } = payload;
   const problems = checkShape(level, payload);
-  // Re-solved from the payload alone, reading "next to" both ways.
+  // Re-solved from the payload alone, reading the places both ways.
   for (const wide of [false, true]) {
     const found = solve(payload, clues, wide);
     if (suspectAnswer(found) !== answer) problems.push(`clues${wide ? " (wide)" : ""} leave ${found.length} friends, answer ${answer}`);

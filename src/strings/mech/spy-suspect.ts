@@ -20,8 +20,8 @@ function clue(c: Clue): string {
     case "two": return "Has just two of these";
     case "same": return `Same ${c.f} colour as a neighbour`;
     case "next": return `Next to someone with ${TRAITS[c.a]}`;
-    case "above": return `Just above someone with ${TRAITS[c.a]}`;
-    case "below": return `Just below someone with ${TRAITS[c.a]}`;
+    case "above": return `Above someone with ${TRAITS[c.a]}`;
+    case "below": return `Below someone with ${TRAITS[c.a]}`;
     case "row": return `In the ${c.v} row`;
     case "corner": return c.yes ? "In a corner" : "Not in a corner";
   }

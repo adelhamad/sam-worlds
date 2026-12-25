@@ -66,12 +66,19 @@ interface NotesProps {
   onRead: (i: number) => void;
 }
 
+/** A thread hanging from pin to pin (`n` notes side by side). */
+function thread(n: number): string {
+  const pins = Array.from({ length: n }, (_, i) => ((i + 0.5) * 100) / n);
+  const sag = pins.slice(1).map((x, i) => `Q${(x + pins[i]) / 2} 22 ${x} 5`).join(" ");
+  return `M-2 2 Q${pins[0] / 2} 14 ${pins[0]} 5 ${sag} Q${100 - pins[0] / 2} 14 102 2`;
+}
+
 /** The clue notes; tapping one reads it aloud. */
 export function Notes({ clues, cols, rows, active, onRead }: NotesProps) {
   return (
     <div className="spy-suspect-notes" role="group" aria-label={SPYSUSPECT.clues} style={{ "--n": clues.length } as CSSProperties}>
       <svg className="spy-suspect-string" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M-2 2 Q8 14 16 5 Q33 22 50 5 Q67 22 84 5 Q92 14 102 2" fill="none" stroke="#e23c6b" strokeWidth="3" vectorEffect="non-scaling-stroke" />
+        <path d={thread(clues.length)} fill="none" stroke="#e23c6b" strokeWidth="3" vectorEffect="non-scaling-stroke" />
       </svg>
       {clues.map((clue, i) => (
         <button key={i} type="button" className={`spy-suspect-note note-${i} ${active === i ? "is-active" : ""}`}

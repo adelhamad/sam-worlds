@@ -80,7 +80,6 @@ export function ScarfArt() {
   );
 }
 
-/** `strap`: worn across the chest; without it the bag alone, for a clue picture. */
 export function BagArt() {
   return (
     <g>
@@ -196,9 +195,11 @@ export function Friend({ who, wave = false, className = "" }: FriendProps) {
   const skin = who.alien ? ALIEN_SKIN[who.skin % ALIEN_SKIN.length] : SKIN[who.skin % SKIN.length];
   const hair = HAIR_COLOUR[who.hair];
   const has = (extra: Extra) => who.extras.includes(extra);
+  // Without a hat the hair (curls are tall enough) stands up a little more.
+  const puff = who.hat || who.style === 2 ? undefined : "translate(0 -9.5) scale(1 1.17)";
   return (
-    <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false">
-      <HairBack style={who.style} fill={hair} />
+    <svg viewBox="0 -6 100 106" preserveAspectRatio="xMidYMax meet" className={className} aria-hidden="true" focusable="false">
+      <g transform={puff}><HairBack style={who.style} fill={hair} /></g>
       {who.alien && <Feelers skin={skin} />}
       {wave && (
         <g className="spy-suspect-arm">
@@ -213,7 +214,7 @@ export function Friend({ who, wave = false, className = "" }: FriendProps) {
       {has("scarf") && <ScarfArt />}
       <ellipse cx="50" cy="48" rx={who.alien ? 24 : 22} ry="21" fill={skin} {...LINE} />
       <Face alien={who.alien} moustache={has("moustache")} />
-      <path d={FRINGE[who.style % FRINGE.length]} fill={hair} {...LINE} strokeWidth={2.6} />
+      <path d={FRINGE[who.style % FRINGE.length]} transform={puff && "translate(0 -10) scale(1 1.22)"} fill={hair} {...LINE} strokeWidth={2.6} />
       {has("moustache") && <MoustacheArt />}
       {has("glasses") && <GlassesArt />}
       {who.hat && <HatArt hat={who.hat} />}
