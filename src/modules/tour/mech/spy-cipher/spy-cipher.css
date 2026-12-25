@@ -98,7 +98,7 @@
 .tour .spy-cipher-back-cell { display: grid; place-items: center; width: var(--sc-cell); }
 .tour .spy-cipher-back-way { display: flex; align-items: center; height: 18px; margin-bottom: 3px; color: var(--sc-amber); }
 .tour .spy-cipher-back-way svg { flex: none; width: 24px; height: 16px; margin-right: -2px; }
-.tour .spy-cipher-back-way path, .tour .spy-cipher-link path, .tour .spy-cipher-reads path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.tour .spy-cipher-back-way path, .tour .spy-cipher-link > svg path, .tour .spy-cipher-reads path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 .tour .spy-cipher-back-way i { flex: 1; height: 3.4px; border-radius: 3px; background: currentColor; }
 .tour .spy-cipher-back-way b { margin-left: 5px; padding: 1px 8px; border-radius: 99px; background: var(--sc-amber); color: var(--sc-ink); font-size: 14px; font-weight: 900; }
 
