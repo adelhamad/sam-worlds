@@ -40,7 +40,7 @@ export function UniverseDoor() {
   const arriving = Boolean((location.state as { worlds?: boolean } | null)?.worlds);
   useEffect(() => {
     if (arriving) ref.current?.scrollIntoView({ block: "start" });
-  }, [arriving]);
+  }, [arriving, ref]);
   if (count === 0) return null;
   return (
     <section ref={ref} data-anim="" id="universe" className="uni-section home-rise" style={{ "--i": 10 } as React.CSSProperties} data-testid="universe">
