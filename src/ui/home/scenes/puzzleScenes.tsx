@@ -43,8 +43,8 @@ export function CheckersScene() {
   return (
     <>
       <Still><BoardFloor light="#ffe9c4" dark="#3f9d6b" /></Still>
-      <Prop box={[62, 50, 38, 38]} cls="hs-squash"><CheckerPiece kind="M" side="b" fit /></Prop>
-      <Prop box={[14, 44, 46, 46]} cls="hs-leap"><CheckerPiece kind="K" fit /></Prop>
+      <Prop box={[60, 42, 50, 50]} cls="hs-squash"><CheckerPiece kind="M" side="b" fit /></Prop>
+      <Prop box={[0, 32, 60, 60]} cls="hs-leap"><CheckerPiece kind="K" fit /></Prop>
     </>
   );
 }
@@ -61,15 +61,15 @@ export function CodeScene() {
           <path key={i} d={`M${10 + i * 36} 78h30a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-30a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3Z`} fill={i >= 0 && i <= 3 ? "#d8ffe6" : "#54c586"} stroke={LINE} strokeWidth="2.6" />
         ))}
         {STEPS.map((i) => (
-          <g key={i} transform={`translate(${32 + i * 34} 6)`}>
+          <g key={i} transform={`translate(${48 + i * 34} 10)`}>
             <path d="M3 0H25a4 4 0 0 1 4 4V16a4 4 0 0 1-4 4H3a4 4 0 0 1-4-4V4A4 4 0 0 1 3 0Z" fill="#3a9d68" stroke={LINE} strokeWidth="2.8" />
             <path d="M7 10H20M15 5L20 10L15 15" fill="none" stroke={LINE} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </g>
         ))}
       </Still>
       {STEPS.map((i) => (
-        <Layer key={i} box={[28 + i * 34, 2, 36, 28]} cls={`hs-block is-${i + 1}`}>
-          <g transform={`translate(${32 + i * 34} 6)`}>
+        <Layer key={i} box={[44 + i * 34, 6, 36, 28]} cls={`hs-block is-${i + 1}`}>
+          <g transform={`translate(${48 + i * 34} 10)`}>
             <path d="M3 0H25a4 4 0 0 1 4 4V16a4 4 0 0 1-4 4H3a4 4 0 0 1-4-4V4A4 4 0 0 1 3 0Z" fill={["#ffd166", "#ffb454", "#a48bff"][i]} stroke={LINE} strokeWidth="2.8" />
             <path d="M7 10H20M15 5L20 10L15 15" fill="none" stroke={LINE} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
           </g>

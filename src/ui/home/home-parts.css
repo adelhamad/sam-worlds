@@ -211,7 +211,7 @@
 }
 
 /* ---------- course shelf ---------- */
-.home .home-shelf { display: grid; gap: 14px; }
+.home .home-shelf { display: grid; gap: 24px; padding-bottom: 12px; }
 .home .home-shelf-group { display: grid; gap: 10px; }
 .home .home-shelf-sub {
   display: flex;
@@ -226,12 +226,13 @@
   color: var(--t-ink-dim);
 }
 /* room for the NEW tag that pokes out of the first card below */
-.home .home-shelf-group + .home-shelf-group .home-shelf-sub { margin-top: 18px; margin-bottom: 20px; }
+.home .home-shelf-group + .home-shelf-group .home-shelf-sub { margin-top: 6px; margin-bottom: 14px; }
 .home .home-shelf-sub::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: var(--t-line-deep); }
 /* Cards share each row evenly and the last row stretches: no lonely gaps. */
+.home .home-shelf > .home-sec-head { margin-bottom: -4px; }
 .home .home-courses { display: flex; flex-wrap: wrap; gap: 20px 12px; }
 .home .home-courses .ccard { flex: 1 1 calc(50% - 6px); }
-.home .home-featured { display: grid; gap: 20px 14px; margin-top: 8px; }
+.home .home-featured { display: grid; gap: 22px 14px; }
 @media (min-width: 600px) {
   .home .home-courses { gap: 24px 14px; }
   .home .home-courses .ccard { flex-basis: 200px; }
@@ -268,7 +269,7 @@
 .home .ccard-face {
   position: relative;
   height: 100%;
-  min-height: 204px;
+  min-height: 194px;
   display: flex;
   flex-direction: column;
   border-radius: 26px;
@@ -333,6 +334,7 @@
   animation: ccard-tip 0.9s cubic-bezier(0.3, 0.8, 0.3, 1) 0.45s backwards;
 }
 .home .ccard-tip .ticon { position: absolute; left: -10px; top: 0; }
+.home .has-done .ccard-tip .ticon { left: -20px; }
 @keyframes ccard-tip { from { transform: translateX(0) rotate(0); opacity: 0; } }
 .home .ccard-count { font-size: 14px; font-weight: 900; font-variant-numeric: tabular-nums; }
 
@@ -396,10 +398,12 @@
   .home .is-featured .ccard-face { flex-direction: row; min-height: 138px; }
   .home .is-featured .ccard-scene { width: 52%; height: auto; border-bottom: none; border-right: 3px solid #16123a; }
   .home .is-featured .ccard-scene .hs { position: absolute; width: 52%; }
+  .home .is-featured .hs-stage { translate: -54% 0; }
   .home .is-featured .ccard-body { align-items: flex-start; text-align: left; padding: 14px 13px 12px; gap: 6px; }
+  .home .is-featured .ccard-status { white-space: normal; border-radius: 12px; }
 }
 @media (min-width: 600px) {
-  .home .ccard-face { min-height: 226px; }
+  .home .ccard-face { min-height: 214px; }
   .home .ccard-scene { height: 134px; }
   .home .ccard-title { font-size: 21px; }
   .home .is-featured .ccard-scene { height: 168px; }

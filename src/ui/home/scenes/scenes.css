@@ -143,11 +143,11 @@
 @keyframes hs-leap {
   0%, 14% { transform: none; }
   18% { transform: scale(1.1, 0.86); }
-  28% { transform: translate(94%, -78%) rotate(10deg); }
-  38% { transform: translate(188%, 0) scale(1.1, 0.86); }
-  43%, 60% { transform: translate(188%, 0); }
-  64% { transform: translate(188%, 0) scale(1.1, 0.86); }
-  74% { transform: translate(94%, -78%) rotate(-10deg); }
+  28% { transform: translate(78%, -62%) rotate(10deg); }
+  38% { transform: translate(152%, 0) scale(1.1, 0.86); }
+  43%, 60% { transform: translate(152%, 0); }
+  64% { transform: translate(152%, 0) scale(1.1, 0.86); }
+  74% { transform: translate(78%, -62%) rotate(-10deg); }
   84% { transform: scale(1.1, 0.86); }
   89%, 100% { transform: none; }
 }

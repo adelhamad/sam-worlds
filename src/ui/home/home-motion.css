@@ -52,10 +52,11 @@
 .home .hero-twinkle { position: absolute; line-height: 0; animation: hero-twinkle 3.4s ease-in-out infinite; }
 .home .hero-twinkle.is-1 { left: 6%; top: 12%; }
 .home .hero-twinkle.is-2 { left: 41%; top: 8%; animation-delay: -0.9s; }
-.home .hero-twinkle.is-3 { right: 5%; top: 46%; animation-delay: -1.7s; }
-.home .hero-twinkle.is-4 { left: 31%; top: 56%; animation-delay: -2.6s; }
+.home .hero-twinkle.is-3 { right: 26%; top: 5%; animation-delay: -1.7s; }
+.home .hero-twinkle.is-4 { left: 3%; top: 48%; animation-delay: -2.6s; }
 @keyframes hero-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.5) rotate(0); } 50% { opacity: 0.95; transform: scale(1.1) rotate(45deg); } }
-.home .hero-planet { position: absolute; right: -10px; top: -12px; opacity: 0.55; line-height: 0; animation: sky-float 24s ease-in-out infinite; scale: 0.9; }
+.home .hero-planet { position: absolute; right: 10px; top: 4px; opacity: 0.75; line-height: 0; animation: hero-planet 12s ease-in-out infinite; }
+@keyframes hero-planet { 0%, 100% { transform: rotate(-8deg); } 50% { transform: translate(-5px, 4px) rotate(8deg); } }
 .home .hero-comet {
   position: absolute;
   left: 100%;
@@ -98,10 +99,10 @@
 .home .qchest.is-ready::after {
   content: "";
   position: absolute;
-  inset: -3px;
-  border-radius: 20px;
+  inset: 0;
+  border-radius: inherit;
   pointer-events: none;
-  box-shadow: 0 0 20px 2px rgba(255, 209, 102, 0.6);
+  box-shadow: 0 0 20px 2px rgba(255, 184, 77, 0.7);
   opacity: 0;
   animation: home-halo 2s ease-in-out infinite;
 }

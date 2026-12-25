@@ -1,12 +1,13 @@
 // The classic worlds live on the home page itself, below the courses (the
 // owner asked for this: a separate screen would never get opened).
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { COURSE_WORLD_IDS } from "../../content/courses";
 import { WORLDS } from "../../content/worlds";
 import { useGame } from "../../state/store";
 import { HOME } from "../../strings/home";
 import { WorldGrid } from "../HubWorlds";
+import { useLive } from "./live";
 
 const T = HOME.home;
 
@@ -33,7 +34,7 @@ function PlanetCluster() {
 export function UniverseDoor() {
   const hiddenWorlds = useGame((s) => s.hiddenWorlds);
   const location = useLocation();
-  const ref = useRef<HTMLElement>(null);
+  const ref = useLive<HTMLElement>();
   const count = WORLDS.filter((world) => !COURSE_WORLD_IDS.has(world.id) && !hiddenWorlds[world.id]).length;
   // Coming back from a classic world (or the "explore" button): land on the grid.
   const arriving = Boolean((location.state as { worlds?: boolean } | null)?.worlds);
@@ -42,7 +43,7 @@ export function UniverseDoor() {
   }, [arriving]);
   if (count === 0) return null;
   return (
-    <section ref={ref} id="universe" className="uni-section home-rise" style={{ "--i": 10 } as React.CSSProperties} data-testid="universe">
+    <section ref={ref} data-anim="" id="universe" className="uni-section home-rise" style={{ "--i": 10 } as React.CSSProperties} data-testid="universe">
       <header className="udoor udoor-head">
         <span className="udoor-art"><PlanetCluster /></span>
         <span className="udoor-text">

@@ -36,7 +36,7 @@ export function FossilScene() {
         <path d="M-160 66L-90 66L-82 44L-58 44L-50 62L8 62L16 38L46 38L54 60L104 60L112 46L142 46L150 62L250 62L258 42L290 42L330 66V100H-160Z" fill="#d98b52" />
         <path d="M-160 74Q-60 58 30 70T190 66T330 72V100H-160Z" fill="#eab068" />
       </Still>
-      <Layer box={[36, 14, 78, 74]} cls="hs-peek"><g transform="translate(36 10) scale(0.78)"><SkullShape /></g></Layer>
+      <Layer box={[36, 19, 78, 74]} cls="hs-peek"><g transform="translate(36 15) scale(0.78)"><SkullShape /></g></Layer>
       <Still>
         <path d="M-160 84C-110 76-70 86-30 82C10 74 30 70 62 76C92 70 120 76 150 82C200 90 240 78 330 84V104H-160Z" fill="#f7cf8a" stroke={LINE} strokeWidth="3" />
         <path d="M22 86Q34 80 46 84M98 82Q110 79 122 84" fill="none" stroke="#fff0c4" strokeWidth="3" strokeLinecap="round" />

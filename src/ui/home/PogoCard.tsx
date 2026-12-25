@@ -38,7 +38,7 @@ function HeroSky() {
   return (
     <span className="hero-sky" aria-hidden="true">
       {[1, 2, 3, 4].map((i) => <span key={i} className={`hero-twinkle is-${i}`}><Icon name="dust" size={i % 2 ? 13 : 9} /></span>)}
-      <span className="hero-planet"><Icon name="planet" size={46} /></span>
+      <span className="hero-planet"><Icon name="planet" size={32} /></span>
       <span className="hero-comet" />
     </span>
   );
