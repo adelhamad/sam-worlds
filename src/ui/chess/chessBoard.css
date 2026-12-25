@@ -345,3 +345,11 @@
 .tour .cb-arrow-head { fill: var(--t-almost); stroke: var(--t-almost); stroke-width: 6; stroke-linejoin: round; }
 .tour .cb-arrow-badge { fill: #2e1a02; stroke: var(--t-almost); stroke-width: 4.5; }
 .tour .cb-arrow-num { fill: #ffe9c4; font-size: 27px; font-weight: 900; text-anchor: middle; }
+
+/* index.css turns every animation OFF here, so the end pictures are spelled out */
+@media (prefers-reduced-motion: reduce) {
+  .tour .cb-knocked { display: none; }
+  .tour .cb-alarm::before { opacity: 0.9; }
+  .tour .is-fallen .bfx-body { transform: translate(calc(var(--in) * -28%), -16%) rotate(calc(var(--in) * 84deg)); }
+  .tour .cb-loose-crown { transform: translate(calc(var(--in) * 112%), 18%) rotate(calc(var(--in) * 12deg)); }
+}

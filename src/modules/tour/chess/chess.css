@@ -366,6 +366,7 @@
 .tour .cx-promo-btn:focus-visible { outline: 3px solid var(--t-go); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .tour .cx-promo { animation: none; }
+  .tour .cx-fly { display: none; }
 }
 
 /* a phone held sideways: the goal and the moves stand beside the board, not above it */

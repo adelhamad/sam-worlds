@@ -277,3 +277,11 @@
 .tour .ckr-arrow-head { fill: var(--t-almost); stroke: var(--t-almost); stroke-width: 6; stroke-linejoin: round; }
 .tour .ckr-arrow-badge { fill: #2e1a02; stroke: var(--t-almost); stroke-width: 4.5; }
 .tour .ckr-arrow-num { fill: #ffe9c4; font-size: 27px; font-weight: 900; text-anchor: middle; }
+
+/* index.css turns every animation OFF here, so the end pictures are spelled out */
+@media (prefers-reduced-motion: reduce) {
+  .tour .ckr-pop-x { transform: translateX(var(--tx, 0)); }
+  .tour .ckr-pop-y { transform: translateY(var(--ty, 0)); }
+  .tour .ckr-pop-y .ckr-piece { transform: scale(0.6); }
+  .tour .ckr-pop-x.is-gone { display: none; }
+}
