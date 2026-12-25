@@ -76,7 +76,7 @@ const UNITS: MechUnitSeed[] = [
     name: "Crack the Safe", icon: iconRef("safe"), hue: "#ffd166", blurb: "Think hard and open it!",
     lessons: [
       { name: "Two Dials", tasks: [{ id: "spy-safe", level: 1 }],
-        intro: { demo: { id: "spy-safe", level: 1 }, title: "Every try is a clue!", lines: ["Green: right number, right place.", "Amber: right number, other place."] } },
+        intro: { demo: { id: "spy-safe", level: 1 }, title: "Every try is a clue!", lines: ["Green: right digit, right place.", "Amber: right digit, other place."] } },
       { name: "More Clues", tasks: [{ id: "spy-suspect", level: 2 }, { id: "spy-safe", level: 1 }],
         kit: spyKit("pattern"),
         intro: { slides: [
