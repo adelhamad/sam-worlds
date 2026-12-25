@@ -1,0 +1,122 @@
+/* Crack the safe — layout, the taped note, the teach card. The safe itself is in
+   spy-safe-door.css. Sizes hang on --d (dial) and --chip (digit on the note);
+   --n = number of dials. */
+.tour .spy-safe-ex {
+  --ink: #16123a;
+  --w: min(100vw - 40px, 600px);
+  --d: min((var(--w) - 82px) / var(--n) - 6px, 78px + max(0px, (100dvh - 640px) * 0.36), 150px);
+  --chip: clamp(32px, 32px + (100dvh - 640px) * 0.06, 48px);
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- the note ---------- */
+.tour .spy-safe-note {
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  padding: 11px 14px 7px;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 4px;
+  color: var(--ink);
+  background:
+    linear-gradient(#ffffff70, #ffffff00 40%),
+    repeating-linear-gradient(#0000 0 21px, #7fa6d626 21px 22px),
+    #fff1cf;
+  border: 3px solid var(--ink);
+  border-radius: 5px 7px 16px 6px;
+  box-shadow: 0 5px 0 #0000003d;
+  transform: rotate(-0.7deg);
+}
+.tour .spy-safe-tape {
+  position: absolute;
+  top: -8px;
+  left: 16px;
+  width: 46px;
+  height: 15px;
+  background: linear-gradient(#ffffff80, #ffffff20), #ffd166c7;
+  border-inline: 2px dashed #fff3c9;
+  transform: rotate(-5deg);
+  pointer-events: none;
+}
+.tour .spy-safe-tape + .spy-safe-tape { left: auto; right: 16px; transform: rotate(4deg); }
+
+.tour .spy-safe-tries { display: flex; flex-direction: column; gap: 5px; }
+.tour .spy-safe-try { display: inline-flex; gap: 7px; }
+.tour .spy-safe-chip {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--chip);
+  height: var(--chip);
+  display: grid;
+  place-items: center;
+  border: 2.5px solid var(--ink);
+  border-radius: 9px;
+  font-size: calc(var(--chip) * 0.62);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  box-shadow: inset 0 3px 0 #ffffff66, inset 0 -3px 0 #0000001f;
+}
+.tour .spy-safe-chip.is-hit { background: #7bdc4a; }
+.tour .spy-safe-chip.is-near { background: #ffb02e; }
+.tour .spy-safe-chip.is-none { background: #c3c8d6; color: #4a4d68; }
+.tour .spy-safe-chip.is-code { background: linear-gradient(#ffe39a, #ffc94a); }
+.tour .spy-safe-chip.is-lit { animation: spy-safe-lit 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both; z-index: 1; }
+@keyframes spy-safe-lit { to { transform: scale(1.22) rotate(-4deg); } }
+
+.tour .spy-safe-badge { width: 17px; height: 17px; flex: none; }
+.tour .spy-safe-chip .spy-safe-badge { position: absolute; right: -6px; bottom: -4px; width: calc(var(--chip) * 0.5); height: calc(var(--chip) * 0.5); }
+.tour .spy-safe-badge circle { stroke: var(--ink); stroke-width: 2; }
+.tour .spy-safe-badge path { fill: none; stroke: #fff; stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; }
+.tour .spy-safe-badge.is-hit circle { fill: #2f8a17; }
+.tour .spy-safe-badge.is-near circle { fill: #b35c00; }
+.tour .spy-safe-badge.is-none circle { fill: #666b88; }
+
+.tour .spy-safe-legend { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 14px; font-weight: 800; line-height: 1.15; }
+.tour .spy-safe-legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.tour .spy-safe-facts { grid-column: 1 / -1; margin: 0; padding: 0; list-style: none; font-size: 16px; font-weight: 900; line-height: 1.25; }
+.tour .spy-safe-rule { grid-column: 1 / -1; margin: 0; font-size: 13.5px; font-weight: 800; line-height: 1.2; color: #5a4a2a; }
+.tour .spy-safe-rule b { display: inline-block; font-weight: 900; border-radius: 6px; }
+.tour .spy-safe-rule b.is-lit { color: var(--ink); background: #ffb02e; box-shadow: 0 0 0 3px #ffb02e; animation: t-pop 0.35s ease; }
+
+/* ---------- demo ---------- */
+.tour .spy-safe-say { margin: 0; min-height: 26px; font-size: clamp(18px, 5vw, 24px); font-weight: 900; line-height: 1.2; text-align: center; color: var(--t-gold); animation: t-pop 0.3s ease; }
+.tour .spy-safe-demo { --d: min(76px + max(0px, (100dvh - 640px) * 0.2), 130px); }
+
+/* ---------- teach ---------- */
+.tour .spy-safe-teach { --ink: #16123a; --chip: 32px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.tour .spy-safe-proof { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.tour .spy-safe-code { margin-bottom: 3px; }
+.tour .spy-safe-code .spy-safe-chip { box-shadow: inset 0 3px 0 #ffffff8c, 0 3px 0 #a8761a; }
+.tour .spy-safe-proofrow { display: flex; align-items: center; gap: 12px; }
+.tour .spy-safe-proofrow.is-fact { gap: 7px; font-size: 15px; font-weight: 800; line-height: 1.15; max-width: 190px; }
+.tour .spy-safe-tick { flex: none; width: 24px; height: 24px; animation: spy-safe-tick 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+.tour .spy-safe-tick path { fill: none; stroke: var(--t-yes); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes spy-safe-tick { from { opacity: 0; transform: scale(0.2) rotate(-30deg); } to { opacity: 1; transform: none; } }
+
+/* ---------- landscape phone: the safe beside the note ---------- */
+@media (orientation: landscape) and (max-height: 600px) {
+  .tour .spy-safe-ex {
+    --d: min((var(--w) * 0.58 - 82px) / var(--n) - 6px, 62px + max(0px, (100dvh - 390px) * 0.6));
+    --chip: 32px;
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 4px 14px;
+  }
+  .tour .spy-safe-note { max-width: 40%; column-gap: 12px; padding-inline: 10px; }
+  .tour .spy-safe-legend { font-size: 13px; }
+  .tour .spy-safe-facts { font-size: 14px; }
+  .tour .spy-safe-rule { font-size: 12.5px; }
+  .tour .spy-safe-say { width: 100%; }
+}

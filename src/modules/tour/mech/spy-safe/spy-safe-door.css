@@ -1,0 +1,134 @@
+/* The safe: frame, treasure, the door with rivets, dials, arrows and handle. */
+.tour .spy-safe-safe {
+  position: relative;
+  box-sizing: border-box;
+  padding: 7px;
+  border: 3.5px solid var(--ink);
+  border-radius: 20px;
+  background: linear-gradient(160deg, #56638f, #2d3862 55%, #232c50);
+  box-shadow: inset 0 3px 0 #8d9cce, inset 0 -5px 0 #1a2142, 0 6px 0 #060b1c;
+  perspective: 700px;
+}
+/* hinges */
+.tour .spy-safe-safe::before, .tour .spy-safe-safe::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: -7px;
+  width: 10px;
+  height: 26px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ffe39a, #c9962b);
+}
+.tour .spy-safe-safe::before { top: 20%; }
+.tour .spy-safe-safe::after { bottom: 20%; }
+
+.tour .spy-safe-inside {
+  position: absolute;
+  inset: 7px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 13px;
+  background: radial-gradient(circle at 50% 78%, #fff3b8 0, #ffc94a 26%, #8a4b12 62%, #2b1620 100%);
+}
+.tour .spy-safe-treasure { position: absolute; inset: 6% 6% 3%; width: 88%; height: 91%; opacity: 0; transform: translateY(12%) scale(0.86); transition: transform 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) 0.18s, opacity 0.2s 0.1s; }
+.tour .is-open .spy-safe-treasure { opacity: 1; transform: none; }
+.tour .spy-safe-rays { transform-box: view-box; transform-origin: 50% 77%; }
+.tour .spy-safe-rays path { fill: #fff3b8; opacity: 0.32; }
+.tour .is-open .spy-safe-rays { animation: spy-safe-rays 2.4s ease-in-out infinite alternate; }
+@keyframes spy-safe-rays { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+
+.tour .spy-safe-door {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px 5px 12px;
+  border: 3px solid var(--ink);
+  border-radius: 13px;
+  background:
+    linear-gradient(115deg, #ffffff00 30%, #ffffff40 38%, #ffffff00 47%, #ffffff00 58%, #ffffff26 62%, #ffffff00 68%),
+    linear-gradient(#b7c3e6, #8794c2 55%, #6d7aab);
+  box-shadow: inset 0 3px 0 #dfe7ff, inset 0 -4px 0 #55618f;
+  transform-origin: left center;
+  transition: transform 0.75s cubic-bezier(0.35, 1.25, 0.5, 1);
+}
+.tour .is-open .spy-safe-door { transform: rotateY(-104deg); pointer-events: none; }
+.tour .spy-safe-rivet { position: absolute; width: 8px; height: 8px; border: 2px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #9aa7d2 60%); }
+.tour .spy-safe-rivet:nth-of-type(1) { left: 4px; top: 4px; }
+.tour .spy-safe-rivet:nth-of-type(2) { right: 4px; top: 4px; }
+.tour .spy-safe-rivet:nth-of-type(3) { left: 4px; bottom: 4px; }
+.tour .spy-safe-rivet:nth-of-type(4) { right: 4px; bottom: 4px; }
+
+/* ---------- dials ---------- */
+.tour .spy-safe-dialbox { width: var(--d); min-width: 48px; display: flex; flex-direction: column; align-items: center; }
+.tour .spy-safe-arrow {
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* the button is 48px to touch and looks a bit smaller */
+.tour .spy-safe-arrow svg {
+  box-sizing: border-box;
+  width: min(64px, 100% - 4px);
+  height: 38px;
+  padding: 4px 0 6px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  background: #2b3766;
+  box-shadow: inset 0 2px 0 #5a69a6, inset 0 -4px 0 #1b2348;
+  transition: transform 0.12s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.tour .spy-safe-arrow path { fill: var(--t-go); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.tour .spy-safe-arrow:active:not(:disabled) svg, .tour .spy-safe-arrow.is-pressed svg { transform: translateY(2px) scale(0.92); }
+.tour .spy-safe-arrow.is-pressed svg { background: #3d6f9c; }
+.tour .spy-safe-arrow:disabled { cursor: default; }
+.tour .spy-safe-arrow:disabled path { fill: #8d9cce; }
+
+.tour .spy-safe-dial { position: relative; width: var(--d); height: var(--d); border-radius: 50%; cursor: grab; touch-action: none; outline-offset: 2px; }
+.tour .spy-safe-dial:active { cursor: grabbing; }
+.tour .spy-safe-dial[aria-disabled="true"] { cursor: default; }
+.tour .spy-safe-dial svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tour .spy-safe-dial-drop { fill: #16123a59; }
+.tour .spy-safe-dial-rim { fill: #11182f; stroke: var(--ink); stroke-width: 4; }
+.tour .spy-safe-dial-band { fill: #28325c; stroke: #4b5a92; stroke-width: 2; }
+.tour .spy-safe-ring { transform-box: view-box; transform-origin: 50% 50%; transition: transform 0.32s cubic-bezier(0.3, 2.1, 0.5, 1); }
+.tour .spy-safe-ring.is-held { transition-duration: 0.05s; transition-timing-function: linear; }
+.tour .spy-safe-knurl { stroke: #8d9cce; stroke-width: 2.6; stroke-linecap: round; }
+.tour .spy-safe-ring-digit { fill: #e6ecff; font-size: 16px; font-weight: 900; text-anchor: middle; }
+.tour .spy-safe-hub { fill: #fff6df; stroke: var(--ink); stroke-width: 3.5; }
+.tour .spy-safe-hub-shine { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+.tour .spy-safe-marker { fill: #ffd166; stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.tour .spy-safe-digit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--d) * 0.37);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--ink);
+  pointer-events: none;
+  animation: spy-safe-digit 0.26s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes spy-safe-digit { from { transform: scale(0.72); } to { transform: none; } }
+
+/* ---------- handle ---------- */
+.tour .spy-safe-handle { flex: none; width: 38px; height: 92px; margin-left: 2px; overflow: visible; }
+.tour .spy-safe-lever { transform-box: view-box; transform-origin: 50% 50%; transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.tour .is-tried .spy-safe-lever { transform: rotate(16deg); animation: spy-safe-try 0.7s ease; }
+@keyframes spy-safe-try { 0% { transform: rotate(0); } 35% { transform: rotate(24deg); } 60% { transform: rotate(11deg); } 100% { transform: rotate(16deg); } }
+.tour .is-open .spy-safe-lever { transform: rotate(80deg); }
+
+/* ---------- the little safe on the teach card ---------- */
+.tour .spy-safe-safe.is-small { flex: none; width: 132px; height: 132px; }
+.tour .is-small .spy-safe-door { box-sizing: border-box; width: 100%; height: 100%; }
+.tour .spy-safe-plate { width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 50% 50%, #fff6df 0 34%, #28325c 38% 100%); }
