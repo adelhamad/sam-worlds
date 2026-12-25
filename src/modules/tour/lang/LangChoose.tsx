@@ -7,7 +7,7 @@ import type { ChoosePayload, LangCard } from "../../../engine/lang/types";
 import { LANG } from "../../../strings/lang";
 import { Icon } from "../../../ui/icons/Icon";
 import { tourSound, useDraft, type WidgetProps } from "../exercises/shared";
-import { MeaningFace, PhraseFace, Speaker } from "./LangFaces";
+import { MeaningFace, PhraseFace, Speaker, SpokenFace } from "./LangFaces";
 import { useVoice, type Voice } from "./useVoice";
 
 const S = LANG.ui;
@@ -30,7 +30,7 @@ function Hero({ payload, voice }: { payload: ChoosePayload; voice: Voice }) {
     }
     return (
       <div className="lx-hero is-hear">
-        <Speaker size="big" label={S.listenAgain} onClick={() => voice.say(card)} testId="lang-hear" />
+        <Speaker size="big" label={S.listenAgain} onClick={() => voice.say(card)} testId="lang-hear" voice={card.say} />
         <button type="button" className="lx-slow" onClick={() => voice.say(card, true)}>{S.slow}</button>
       </div>
     );
@@ -43,7 +43,7 @@ function Hero({ payload, voice }: { payload: ChoosePayload; voice: Voice }) {
         <div className="lx-line">
           <span className="lx-who">{who?.art && <Icon name={who.art} size="1.3em" />} {S.says(who?.name ?? "")}</span>
           <button type="button" className="lx-bubble" onClick={() => voice.say(line)} aria-label={S.listenAgain}>
-            <PhraseFace card={line} lang={lang} />
+            <SpokenFace card={line} lang={lang} />
             <Icon name="sound" size={22} mono />
           </button>
         </div>

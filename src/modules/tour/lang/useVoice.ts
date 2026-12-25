@@ -5,9 +5,10 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { unlockAudio } from "../../../engine/feedback/audio";
 import { cardClipKey } from "../../../engine/feedback/clipKeys";
-import { clipsVersion, hasClip, onClipsChanged, playClip, stopClip } from "../../../engine/feedback/clips";
-import { onVoicesChanged, speakIn, voiceFor } from "../../../engine/feedback/speech";
+import { clipMeta, clipsVersion, hasClip, onClipsChanged, playClip, SLOW_CLIP_RATE, stopClip } from "../../../engine/feedback/clips";
+import { onVoicesChanged, speakIn, speechRate, voiceFor } from "../../../engine/feedback/speech";
 import type { LangCode } from "../../../engine/lang/types";
+import { guessMs, markSpeaking, stopSpeaking } from "./speaking";
 
 /** Something to say: a lesson card (id + what the voice reads; `letter` for a letter card). */
 export interface SayCard {
@@ -27,8 +28,12 @@ export interface Voice {
 
 function sayWithDevice(lang: LangCode, text: string, slow: boolean): void {
   stopClip();
-  speakIn(lang, text, slow);
+  if (speakIn(lang, text, slow)) markSpeaking(text, guessMs(text, speechRate(slow)), true);
+  else stopSpeaking();
 }
+
+/** Counts every line asked for, so a recording that loads late never lights up over a newer one. */
+let asked = 0;
 
 export function useVoice(lang: LangCode): Voice {
   const [ready, setReady] = useState(() => voiceFor(lang) !== null);
@@ -50,6 +55,7 @@ export function useVoice(lang: LangCode): Voice {
   // Stable per language (autoplay effects depend on it); the index is read at call time.
   const say = useCallback((what: SayCard | string, slow = false) => {
     unlockAudio();
+    const turn = ++asked;
     if (typeof what === "string") {
       sayWithDevice(lang, what, slow);
       return;
@@ -62,6 +68,7 @@ export function useVoice(lang: LangCode): Voice {
     }
     void playClip(key, slow).then((played) => {
       if (!played) sayWithDevice(lang, what.say, slow);
+      else if (turn === asked) markSpeaking(what.say, (clipMeta(key)?.ms ?? 1200) / (slow ? SLOW_CLIP_RATE : 1), false);
     });
   }, [lang]);
 

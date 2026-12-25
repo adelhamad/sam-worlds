@@ -1,0 +1,90 @@
+/* lang-give — Pogo reaching out, the bowl of his mittens, and the splash.
+   Loaded after play.css (which lays the scene out). */
+
+/* he bends towards what is coming (--lxg-lean is written while it is carried) */
+.tour .lxg-pogo .pogo { rotate: var(--lxg-lean, 0deg); transform-origin: 50% 92%; transition: scale 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), rotate 0.3s cubic-bezier(0.2, 1.3, 0.4, 1), translate 0.3s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.tour .lxg-scene.is-near .lxg-pogo .pogo { translate: 0 3px; }
+.tour .lxg-scene.is-over .lxg-pogo .pogo { translate: 0 6px; }
+
+/* arms come in to hold the bowl */
+.tour .lxg-scene:is(.is-near, .is-over, .is-picked, .is-fed) .lxg-pogo .pg-arm { animation: none; transition: transform 0.28s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.tour .lxg-scene:is(.is-near, .is-picked, .is-fed) .lxg-pogo .pg-arm-l { transform: rotate(-46deg); }
+.tour .lxg-scene:is(.is-near, .is-picked, .is-fed) .lxg-pogo .pg-arm-r { transform: rotate(46deg); }
+.tour .lxg-scene.is-over .lxg-pogo .pg-arm-l { transform: rotate(-30deg); }
+.tour .lxg-scene.is-over .lxg-pogo .pg-arm-r { transform: rotate(30deg); }
+
+.tour .lxg-mitts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4%) scale(0.8);
+  transform-origin: 50% 78%;
+  transition: opacity 0.14s ease, transform 0.28s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.tour .lxg-scene:is(.is-near, .is-over, .is-picked, .is-fed) .lxg-mitts { opacity: 1; transform: none; }
+.tour .lxg-scene.is-over .lxg-mitts { transform: translateY(2%) scale(1.12); }
+/* shut → open → holding */
+.tour .lxg-mitt { transform-origin: 100px 192px; transform: rotate(26deg); transition: transform 0.28s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.tour .lxg-scene:is(.is-picked, .is-near) .lxg-mitt { transform: rotate(6deg); }
+.tour .lxg-scene.is-over .lxg-mitt { transform: translate(-9px, 0) rotate(-14deg); }
+.tour .lxg-scene.is-fed .lxg-mitt { transform: rotate(8deg); }
+.tour .lxg-scene.is-gobble .lxg-mitts { animation: lxg-catch 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes lxg-catch {
+  0% { transform: translateY(0) scale(1.08); }
+  35% { transform: translateY(6%) scale(1.1, 0.92); }
+  100% { transform: none; }
+}
+
+/* the splash */
+.tour .lxg-splash { position: absolute; z-index: 4; left: 50%; top: 68%; width: 0; height: 0; pointer-events: none; }
+.tour .lxg-splash svg {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  opacity: 0;
+  --a: calc(-84deg + var(--k) * 24deg);
+  animation: lxg-drop 0.75s cubic-bezier(0.15, 0.7, 0.4, 1) both;
+  animation-delay: calc(var(--k) * 12ms);
+}
+@keyframes lxg-drop {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-14px) scale(0.4); }
+  60% { opacity: 1; transform: rotate(var(--a)) translateY(calc(var(--sz, 124px) * -0.46)) scale(1.15); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--sz, 124px) * -0.54)) scale(0.5); }
+}
+.tour .lxg-splash b {
+  position: absolute;
+  width: 90px;
+  height: 34px;
+  margin: -4px 0 0 -45px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 4px solid #fff3c4;
+  opacity: 0;
+  animation: lxg-puddle 0.55s ease-out both;
+}
+@keyframes lxg-puddle {
+  0% { opacity: 0.95; transform: scale(0.3); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+
+/* the plate it came from wobbles as it is lifted */
+.tour .lxg-item[data-lifted] .lxg-plate { animation: lxg-plate 0.5s ease-out; }
+@keyframes lxg-plate {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-5deg) scale(0.97); }
+  55% { transform: rotate(4deg); }
+  100% { transform: none; }
+}
+/* carried: it hangs from the finger (swing.ts turns the picture inside) */
+.tour .lxg-art.lxg-ghost.is-carried { rotate: 0deg; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tour .lxg-splash { display: none; }
+  .tour .lxg-pogo .pogo { rotate: none; translate: none !important; }
+}

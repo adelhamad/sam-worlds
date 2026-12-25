@@ -155,3 +155,22 @@
   .tour .tx.lx-spot .lxs-word { min-height: 54px; padding: 2px 16px; font-size: 18px; }
   .tour .tx.lx-spot .lxs-word .lx-script.is-ar { font-size: 1.3em; line-height: 1.3; }
 }
+
+/* ---------- the light that runs along the sentence while the word is heard ----------
+   Every bubble gets the same light at the same pace, in reading order. */
+.tour .tx.lx-spot .lxs-glow {
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+  border: 4px solid var(--t-gold);
+  background: radial-gradient(closest-side, rgba(255, 209, 102, 0.4), rgba(255, 209, 102, 0.1));
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.65);
+  opacity: 0;
+  pointer-events: none;
+  animation: lxs-pass calc(var(--beat, 300ms) * 1.9) ease-in-out both;
+  animation-delay: calc(var(--i, 0) * var(--beat, 300ms));
+}
+@keyframes lxs-pass {
+  0%, 100% { opacity: 0; transform: scale(0.96); }
+  45% { opacity: 1; transform: scale(1.05); }
+}

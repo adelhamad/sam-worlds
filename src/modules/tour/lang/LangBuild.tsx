@@ -9,7 +9,9 @@ import { LANG } from "../../../strings/lang";
 import { Icon } from "../../../ui/icons/Icon";
 import { tourSound, useDraft, type WidgetProps } from "../exercises/shared";
 import { MeaningFace, Script, Speaker } from "./LangFaces";
+import { useFlight } from "./useFlight";
 import { useVoice } from "./useVoice";
+import "./press.css";
 
 const S = LANG.ui;
 
@@ -26,19 +28,23 @@ export function LangBuild({ payload, disabled, onDraft }: WidgetProps<BuildPaylo
     const timer = window.setTimeout(() => say(hero), 500);
     return () => window.clearTimeout(timer);
   }, [dictation, hero, say]);
+  const { root, launch } = useFlight<HTMLDivElement>(placed);
   const texts = placed.map((index) => payload.tiles[index].text);
   useDraft(onDraft, placed.length >= 2 ? buildAnswer(texts, payload.unit) : null);
 
-  const place = (index: number) => {
+  const place = (index: number, from: Element) => {
     if (disabled || placed.includes(index)) return;
     tourSound.place();
     const tile = payload.tiles[index];
     if (tile.say) say(tile.say);
+    // Words fly to the line. Letters do not: there they are part of one joined word.
+    if (!letters) launch(from, `[data-chip="${index}"]`);
     setPlaced([...placed, index]);
   };
-  const takeBack = (index: number) => {
+  const takeBack = (index: number, from?: Element) => {
     if (disabled) return;
     tourSound.pop();
+    if (from) launch(from, `[data-testid="lang-tile-${index}"]`);
     setPlaced(placed.filter((item) => item !== index));
   };
   const undo = () => {
@@ -47,31 +53,32 @@ export function LangBuild({ payload, disabled, onDraft }: WidgetProps<BuildPaylo
   const dir = payload.rtl ? "rtl" : "ltr";
 
   return (
-    <div className={`tx lx lx-build is-${payload.unit}`} data-testid="lang-build" data-unit={payload.unit}>
+    <div ref={root} className={`tx lx lx-build is-${payload.unit}`} data-testid="lang-build" data-unit={payload.unit}>
       {dictation
         ? (
           <div className="lx-hero is-hear">
-            <Speaker size="big" label={S.listenAgain} onClick={() => say(payload.hero)} testId="lang-hear" />
+            <Speaker size="big" label={S.listenAgain} onClick={() => say(payload.hero)} testId="lang-hear" voice={hero.say} />
             <button type="button" className="lx-slow" onClick={() => say(payload.hero, true)}>{S.slow}</button>
           </div>
         )
         : (
           <div className="lx-hero is-mean">
             <MeaningFace card={payload.hero} />
-            {letters && canSay(payload.hero) && <Speaker label={S.listen} onClick={() => say(payload.hero)} testId="lang-hear" />}
+            {letters && canSay(payload.hero) && <Speaker label={S.listen} onClick={() => say(payload.hero)} testId="lang-hear" voice={hero.say} />}
           </div>
         )}
       <p className="lx-help">{letters ? S.spellHelp : S.buildHelp}</p>
       <div className="lx-line-row">
-        <div className={`lx-built ${placed.length ? "" : "is-empty"}`} dir={dir} data-testid="lang-built">
+        <div className={`lx-built ${placed.length ? "" : "is-empty"}`} dir={dir} data-nest="" data-testid="lang-built">
           {letters
-            ? <Script text={texts.join("")} lang={payload.lang} className="lx-built-word" />
+            ? placed.length > 0 && <Script key={placed.length} text={texts.join("")} lang={payload.lang} className="lx-built-word" />
             : placed.map((index) => (
-              <button key={index} type="button" className="ttile lx-tile is-placed" disabled={disabled} onClick={() => takeBack(index)}>
+              <button key={index} type="button" className="ttile lx-tile is-placed" data-chip={index} disabled={disabled} onClick={(event) => takeBack(index, event.currentTarget)}>
                 <Script text={payload.tiles[index].text} lang={payload.lang} />
                 {payload.tiles[index].roman && <span className="lx-roman">{payload.tiles[index].roman}</span>}
               </button>
             ))}
+          {!disabled && placed.length < payload.tiles.length && <span className="lx-slot" aria-hidden="true" />}
         </div>
         <button type="button" className="lx-undo" aria-label={S.undo} disabled={disabled || !placed.length} onClick={undo} data-testid="lang-undo">
           <Icon name="back" size={24} mono />
@@ -83,7 +90,7 @@ export function LangBuild({ payload, disabled, onDraft }: WidgetProps<BuildPaylo
             key={`${index}-${tile.text}`} type="button"
             className={`ttile lx-tile ${letters ? "is-letter" : ""} ${placed.includes(index) ? "is-used" : ""}`}
             disabled={disabled || placed.includes(index)} data-testid={`lang-tile-${index}`} data-text={tile.text}
-            onClick={() => place(index)}
+            onClick={(event) => place(index, event.currentTarget)}
           >
             <Script text={tile.show ?? tile.text} lang={payload.lang} />
             {tile.roman && <span className="lx-roman">{tile.roman}</span>}
