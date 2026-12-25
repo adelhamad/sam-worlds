@@ -1,0 +1,271 @@
+/* spy-suspect: a cork pinboard with clue notes on a string, and photo cards that
+   fold down. Card height follows the free height, so 12 cards fit a small phone. */
+.tour .spy-suspect, .tour .spy-suspect-teach, .tour .spy-suspect-demo {
+  --ss-ink: #16123a;
+  --ss-gap: 6px;
+  width: 100%;
+  margin-inline: auto;
+}
+.tour .spy-suspect {
+  --ss-note: clamp(88px, 13.5dvh, 150px);
+  /* as high as the screen allows, but never much taller than wide */
+  --ss-h: clamp(50px, min(calc((100dvh - 356px - var(--ss-note)) / var(--rows)), calc((min(100vw, 632px) - 64px) / var(--cols) * 1.16)), 170px);
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---------- clue notes ---------- */
+.tour .spy-suspect-notes {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 5px;
+}
+.tour .spy-suspect-string { position: absolute; z-index: 1; inset: 0 0 auto; width: 100%; height: 16px; pointer-events: none; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35)); }
+.tour .spy-suspect-note {
+  position: relative;
+  font: inherit;
+  font-weight: 900;
+  color: var(--ss-ink);
+  min-width: 0;
+  min-height: var(--ss-note);
+  padding: 12px 5px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 2.5px solid var(--ss-ink);
+  border-radius: 6px 6px 14px 6px;
+  background: linear-gradient(170deg, #fff6c9, #ffe382);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: rotate(var(--tilt, -1deg));
+  transform-origin: 50% 4px;
+  transition: transform 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+  animation: spy-suspect-drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+.tour .spy-suspect-note.note-1 { --tilt: 0.8deg; background: linear-gradient(170deg, #ffe6f0, #ffbdd7); animation-delay: 0.08s; }
+.tour .spy-suspect-note.note-2 { --tilt: -0.6deg; background: linear-gradient(170deg, #e4fbe0, #b4eeb0); animation-delay: 0.16s; }
+.tour .spy-suspect-note::before { /* the pin */
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: -7px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2.5px solid var(--ss-ink);
+  background: radial-gradient(circle at 34% 30%, #fff 0 16%, #ff7b9c 20% 60%, #d63664 100%);
+}
+.tour .spy-suspect-note:active { transform: rotate(var(--tilt, -1deg)) scale(0.96); }
+.tour .spy-suspect-note.is-active { box-shadow: 0 0 0 3px var(--t-go), 0 4px 0 3px rgba(0, 0, 0, 0.35); animation: spy-suspect-sway 0.7s ease; }
+.tour .spy-suspect-words { font-size: clamp(14px, 3.9vw, 19px); line-height: 1.1; text-align: center; text-wrap: balance; }
+.tour .spy-suspect-hear { position: absolute; right: 4px; top: 4px; display: grid; opacity: 0.6; }
+
+.tour .spy-suspect-pic { display: flex; align-items: center; justify-content: center; gap: 4px; height: calc(var(--ss-note, 88px) * 0.4); max-width: 100%; }
+.tour .spy-suspect-pic svg { display: block; height: 100%; width: auto; max-width: 100%; min-width: 0; overflow: visible; }
+.tour .spy-suspect-pic b { flex: none; font-size: 13px; font-weight: 900; }
+.tour .spy-suspect-pic.is-or > svg, .tour .spy-suspect-pic.is-same > svg { height: 86%; max-width: 38%; }
+/* any colour will do, as long as it is the same: grey, so nobody looks for this one */
+.tour .spy-suspect-pic.is-same > svg { filter: grayscale(1); }
+.tour .spy-suspect-pic.is-two > svg { height: 70%; max-width: 32%; }
+.tour .spy-suspect-crossed { position: relative; height: 100%; display: block; }
+.tour .spy-suspect-pic .spy-suspect-cross { position: absolute; inset: -4% 0; width: 100%; height: 108%; }
+.tour .spy-suspect-mini {
+  height: 100%;
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 2px solid var(--ss-ink);
+  border-radius: 5px;
+  background: #fff;
+}
+.tour .spy-suspect-mini.is-spy { background: #ff9d2e; }
+.tour .spy-suspect-mini svg { width: 100%; height: 100%; min-height: 0; }
+.tour .spy-suspect-stack { height: 112%; width: 34px; display: flex; flex-direction: column; gap: 1px; }
+.tour .spy-suspect-stack .spy-suspect-mini { height: auto; flex: 1; min-height: 0; aspect-ratio: auto; padding: 0 2px; border-width: 1.8px; }
+
+/* ---------- the board ---------- */
+.tour .spy-suspect-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--ss-gap);
+  padding: 7px;
+  border: 3px solid var(--ss-ink);
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(90, 48, 16, 0.35) 1.2px, transparent 1.6px) 0 0 / 17px 19px,
+    radial-gradient(circle at 70% 60%, rgba(255, 230, 180, 0.4) 1.2px, transparent 1.6px) 0 0 / 23px 21px,
+    linear-gradient(160deg, #dba56a, #bd7f47);
+  box-shadow: inset 0 0 0 3px #8a5530, inset 0 5px 10px rgba(60, 25, 0, 0.45), 0 5px 0 #0a0f24;
+}
+.tour .spy-suspect-card {
+  position: relative;
+  font: inherit;
+  display: block;
+  min-width: 0;
+  height: var(--ss-h);
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  perspective: 420px;
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: spy-suspect-deal 0.42s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+  animation-delay: calc(0.15s + var(--i) * 0.035s);
+}
+.tour span.spy-suspect-card, .tour .spy-suspect-card:disabled { cursor: default; }
+.tour .spy-suspect-turn {
+  position: absolute;
+  inset: 0;
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 0.62s cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+.tour .spy-suspect-card.is-down .spy-suspect-turn { transform: rotateX(-180deg) scale(0.93); }
+.tour .spy-suspect-card:active:not(:disabled) .spy-suspect-face, .tour .spy-suspect-card:active:not(:disabled) .spy-suspect-back { filter: brightness(1.08); }
+.tour .spy-suspect-face, .tour .spy-suspect-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  border: 2.5px solid var(--ss-ink);
+  border-radius: 10px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.tour .spy-suspect-face { background: radial-gradient(circle at 50% 40%, #fff 0, var(--tint) 75%); box-shadow: inset 0 0 0 2.5px #fff; }
+.tour .spy-suspect-back { transform: rotateX(180deg); background: repeating-linear-gradient(45deg, #2a3566 0 7px, #323e76 7px 14px); box-shadow: inset 0 0 0 2.5px #4a5796; }
+.tour .spy-suspect-card svg { display: block; height: 97%; width: 100%; }
+.tour .spy-suspect-back svg { height: 82%; opacity: 0.55; margin-bottom: 4px; }
+.tour .tint-0 { --tint: #a9c2ff; }
+.tour .tint-1 { --tint: #ffd0a3; }
+.tour .tint-2 { --tint: #a9e9cf; }
+.tour .tint-3 { --tint: #dcbcff; }
+.tour .spy-suspect-card.is-last { z-index: 2; }
+.tour .spy-suspect-card.is-last .spy-suspect-face { border-color: var(--t-gold); box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 2.5px var(--ss-ink); }
+.tour .spy-suspect-card.is-last .spy-suspect-face svg { animation: spy-suspect-hop 0.6s 0.35s ease; }
+.tour .spy-suspect-left {
+  position: absolute;
+  right: 12px;
+  bottom: -12px;
+  z-index: 3;
+  padding: 1px 10px;
+  border: 2.5px solid var(--ss-ink);
+  border-radius: 999px;
+  background: #fff6c9;
+  color: var(--ss-ink);
+  font-size: clamp(13px, 2vw, 17px);
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+/* the magnifier drifts over the last one standing, then rests in the corner */
+.tour .spy-suspect-card .spy-suspect-lens { position: absolute; z-index: 3; left: 50%; top: 50%; width: calc(var(--ss-h) * 0.62); height: calc(var(--ss-h) * 0.62); pointer-events: none; animation: spy-suspect-look 2.6s ease-in-out both; transform: translate(14%, -2%); }
+.tour .spy-suspect-card .spy-suspect-lens svg { width: 100%; height: 100%; }
+
+.tour .spy-suspect-arm { transform-box: view-box; transform-origin: 20px 98px; animation: spy-suspect-wave 0.55s ease-in-out infinite alternate; }
+
+/* ---------- teach card and demo ---------- */
+.tour .spy-suspect-strip {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  height: 46px;
+  margin: 0 auto 8px;
+  padding: 5px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--ss-ink);
+  font-size: clamp(15px, 4.3vw, 19px);
+  font-weight: 900;
+  line-height: 1.1;
+  border: 2.5px solid var(--ss-ink);
+  border-radius: 6px 6px 14px 6px;
+  background: linear-gradient(170deg, #fff6c9, #ffe382);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
+  animation: spy-suspect-drop 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+.tour .spy-suspect-strip.is-found { background: linear-gradient(170deg, #d9ffc4, #8fe35f); }
+.tour .spy-suspect-strip .spy-suspect-pic { flex: 0 1 auto; height: 28px; }
+.tour .spy-suspect-strip .is-or > svg, .tour .spy-suspect-strip .is-two > svg, .tour .spy-suspect-strip .is-same > svg { max-width: 40px; }
+.tour .spy-suspect-teach { --ss-h: 44px; --ss-gap: 4px; max-width: 340px; }
+.tour .spy-suspect-teach .spy-suspect-board { padding: 6px; }
+.tour .spy-suspect-teach .spy-suspect-face, .tour .spy-suspect-teach .spy-suspect-back { border-width: 2px; border-radius: 8px; box-shadow: none; }
+.tour .spy-suspect-teach .spy-suspect-card { animation: none; }
+.tour .spy-suspect-demo { --ss-h: clamp(88px, 17dvh, 150px); max-width: 420px; }
+
+@media (min-width: 600px) and (min-height: 700px) {
+  .tour .spy-suspect-teach { --ss-h: 54px; max-width: 400px; }
+  .tour .spy-suspect-board { padding: 10px; border-radius: 20px; }
+  .tour .spy-suspect { --ss-gap: 9px; }
+}
+/* a phone on its side: clues beside the board */
+@media (max-height: 520px) and (min-width: 600px) {
+  .tour .spy-suspect {
+    --ss-h: clamp(50px, calc((100dvh - 210px) / var(--rows)), 100px);
+    flex-direction: row;
+    align-items: center;
+    max-width: 780px;
+  }
+  .tour .spy-suspect-notes { flex: 0 0 38%; grid-template-columns: minmax(0, 1fr); gap: 7px; padding-top: 0; }
+  .tour .spy-suspect-board { flex: 1; }
+  .tour .spy-suspect-string { display: none; }
+  .tour .spy-suspect-note { min-height: 50px; flex-direction: row; justify-content: flex-start; gap: 10px; padding: 3px 20px 3px 18px; }
+  .tour .spy-suspect-note::before { left: -7px; top: calc(50% - 8px); }
+  .tour .spy-suspect-pic { flex: 0 0 auto; width: 84px; height: 34px; }
+  .tour .spy-suspect-words { text-align: left; font-size: 16px; }
+  .tour .spy-suspect-teach { --ss-h: 38px; max-width: 560px; display: flex; align-items: center; gap: 14px; }
+  .tour .spy-suspect-teach .spy-suspect-strip { width: auto; height: auto; min-height: 46px; flex: 0 0 42%; margin: 0; }
+  .tour .spy-suspect-teach .spy-suspect-board { flex: 1; }
+}
+
+/* Three rows of 48 px cards need the height CHECK takes there: while this board
+   is on screen, CHECK moves up beside Pogo's bubble. */
+@media (max-height: 520px) and (min-width: 600px) {
+  .tour.tour-lesson:has(> .tl-exercise .spy-suspect) { --tl-max: 780px; }
+  .tour.tour-lesson:has(> .tl-exercise .spy-suspect) > .tl-ask { padding-right: calc(var(--tl-gutter) + 186px); }
+  .tour.tour-lesson:has(> .tl-exercise .spy-suspect) > .tl-exercise { padding-top: 4px; padding-bottom: 14px; }
+  .tour.tour-lesson:has(> .tl-exercise .spy-suspect) > .tl-footer {
+    position: absolute;
+    top: 72px;
+    right: max(0px, calc((100% - var(--tl-max)) / 2));
+    width: calc(var(--tl-gutter) + 174px);
+    margin: 0;
+    padding: 0 var(--tl-gutter) 0 0;
+  }
+}
+
+@keyframes spy-suspect-drop { from { opacity: 0; transform: translateY(-16px) rotate(5deg); } }
+@keyframes spy-suspect-deal { from { opacity: 0; transform: translateY(18px) scale(0.8); } }
+@keyframes spy-suspect-sway {
+  0%, 100% { transform: rotate(var(--tilt, -1deg)); }
+  30% { transform: rotate(4deg); }
+  65% { transform: rotate(-3.5deg); }
+}
+@keyframes spy-suspect-hop {
+  0%, 100% { transform: translateY(0); }
+  35% { transform: translateY(-9%) scale(0.98, 1.04); }
+  70% { transform: translateY(0) scale(1.04, 0.96); }
+}
+@keyframes spy-suspect-look {
+  0% { opacity: 0; transform: translate(-190%, -40%) rotate(-14deg); }
+  22% { opacity: 1; transform: translate(-95%, -80%) rotate(-8deg); }
+  48% { transform: translate(-25%, -75%) rotate(4deg); }
+  72% { transform: translate(-70%, -30%) rotate(-6deg); }
+  100% { transform: translate(14%, -2%) rotate(0deg); }
+}
+@keyframes spy-suspect-wave { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
