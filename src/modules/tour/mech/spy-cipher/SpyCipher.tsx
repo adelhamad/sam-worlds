@@ -1,20 +1,41 @@
-// spy-cipher — PLACEHOLDER widget. Exercise (the puzzle), Teach (the solved view on the
-// "Almost" sheet) and Demo (the lesson's opening: plays by itself, then lets the child try).
-import type { SpyCipherPayload } from "../../../../engine/mech/spy-cipher";
-import { SPYCIPHER } from "../../../../strings/mech/spy-cipher";
-import type { MechDemoProps, MechExerciseProps, MechTeachProps } from "../contract";
+// spy-cipher — decode the secret message with a key card, a number strip or the code wheel.
+import { useState } from "react";
+import { cipherAnswer, clearSlot, eraseLetter, slotLengths, startWriting, writeLetter, type SpyCipherPayload, type Writing } from "../../../../engine/mech/spy-cipher/code";
+import { spySfx } from "../../../../engine/feedback/spySfx";
+import { useDraft } from "../../exercises/shared";
+import type { MechExerciseProps } from "../contract";
+import { KeyCard, NumberStrip, Pad, Screen } from "./parts";
+import { Wheel } from "./Wheel";
+import "./spy-cipher.css";
 
-const SELF: boolean = false;
+export { SpyCipherDemo } from "./Demo";
+export { SpyCipherTeach } from "./Teach";
 
-export function SpyCipherExercise({ payload, disabled, onDraft, onSubmit }: MechExerciseProps<SpyCipherPayload>) {
-  const go = (value: string) => { onDraft(value); if (SELF) onSubmit(value); };
-  return <button type="button" className="ttile" data-testid="spy-cipher-tap" disabled={disabled} onClick={() => go(String(payload.target))}>{SPYCIPHER.tap}</button>;
-}
+export function SpyCipherExercise({ payload, disabled, onDraft }: MechExerciseProps<SpyCipherPayload>) {
+  const lengths = slotLengths(payload);
+  const [writing, setWriting] = useState<Writing>(() => startWriting(lengths.reduce((sum, n) => sum + n, 0)));
+  const [turn, setTurn] = useState(0);
+  useDraft(onDraft, cipherAnswer(lengths, writing.slots));
 
-export function SpyCipherTeach({ payload }: MechTeachProps<SpyCipherPayload>) {
-  return <strong>{payload.target}</strong>;
-}
+  const change = (next: Writing, sound: () => void) => {
+    if (disabled || next === writing) return;
+    sound();
+    setWriting(next);
+  };
+  const write = (letter: string) => {
+    if (writing.cursor >= 0) change(writeLetter(writing, letter), () => spySfx.key(writing.cursor));
+  };
+  const clear = (index: number) => change(clearSlot(writing, index), writing.slots[index] ? spySfx.undo : spySfx.click);
 
-export function SpyCipherDemo({ onPlay }: MechDemoProps) {
-  return <button type="button" className="ttile" onClick={onPlay}>{SPYCIPHER.tap}</button>;
+  return (
+    <div className={`spy-cipher is-${payload.kind}`}>
+      <div className="spy-cipher-case">
+        <Screen payload={payload} slots={writing.slots} cursor={writing.cursor} disabled={disabled} onClear={clear} />
+        {payload.keyCard && <KeyCard entries={payload.keyCard} />}
+        {payload.kind === "numbers" && <NumberStrip blanks={payload.blanks} />}
+        {payload.kind === "wheel" && <Wheel turn={turn} onTurn={setTurn} disabled={disabled} />}
+        <Pad letters={payload.letters} disabled={disabled} onLetter={write} onErase={() => change(eraseLetter(writing), spySfx.undo)} />
+      </div>
+    </div>
+  );
 }
