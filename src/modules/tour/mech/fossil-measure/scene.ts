@@ -11,6 +11,9 @@ export function findHeight({ kind }: MeasureItem, w: number, room: number): numb
   return Math.min(wish, room);
 }
 
+/** How far above its feet the guide lines of a dinosaur begin: some hold their nose high. */
+export const noseHeight = (w: number, h: number) => Math.min(h * 0.92, w * 0.6);
+
 export interface Jump { from: number; to: number; label: string }
 interface Scene { unit: number; ruler: { at: number; from: number; to: number; step: number }; items: MeasureItem[]; jumps: Jump[] }
 

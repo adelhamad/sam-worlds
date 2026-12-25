@@ -11,7 +11,7 @@ import { Find } from "./finds";
 import { Guides, Mat, SandPiles } from "./Mat";
 import { NumberControls } from "./Pad";
 import { Ruler } from "./Ruler";
-import { findHeight, MAT_W } from "./scene";
+import { findHeight, MAT_W, noseHeight } from "./scene";
 import { useRuler } from "./useRuler";
 import "./fossil-measure.css";
 
@@ -74,7 +74,7 @@ export function FossilMeasureExercise({ payload, disabled, onDraft }: MechExerci
         {items.map((item, i) => {
           const w = item.len * unit;
           const y = item.kind === "dino" ? rulerY - 14 - room / 2 : centre(item.row);
-          const from = item.kind === "dino" ? rulerY - 14 - findHeight(item, w, room) / 2 : y;
+          const from = item.kind === "dino" ? rulerY - 14 - noseHeight(w, room) : y;
           return (
             <g key={i}>
               <Guides x={item.at * unit} w={w} y={from} to={item.row === "top" ? rulerY - 4 : rulerY + rulerH + 6} colour={item.tone && GUIDES[item.tone]} />

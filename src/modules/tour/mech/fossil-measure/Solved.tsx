@@ -5,7 +5,7 @@ import type { FossilMeasurePayload } from "../../../../engine/mech/fossil-measur
 import { Find } from "./finds";
 import { Guides, Mat, SandPiles } from "./Mat";
 import { Ruler } from "./Ruler";
-import { findHeight, solvedLine, solvedScene, type Jump } from "./scene";
+import { findHeight, noseHeight, solvedLine, solvedScene, type Jump } from "./scene";
 
 const H = 296;
 const RULER_H = 86;
@@ -53,7 +53,7 @@ export function Solved({ payload, shown, shift = 0, dragging = false, mat = {} }
         const y = stacked ? 12 + room / 2 + i * (room + 14) : single;
         return (
           <g key={i}>
-            <Guides x={item.at * unit} w={w} y={y} to={RULER_Y} />
+            <Guides x={item.at * unit} w={w} y={item.kind === "dino" ? y + h / 2 - noseHeight(w, h) : y} to={RULER_Y} />
             <g transform={`translate(${item.at * unit} ${y})`}><Find item={item} w={w} h={h} /></g>
           </g>
         );
