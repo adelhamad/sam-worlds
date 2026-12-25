@@ -57,6 +57,7 @@ import "../../ui/tour/tour-base.css";
 import "./lesson.css";
 import "./lesson/rewards.css";
 import "./lesson/lesson-fx.css";
+import "./lesson/landscape.css";
 
 const MEET_MAX = 4;
 const DEFAULT_PATH = COURSES[0].path;
