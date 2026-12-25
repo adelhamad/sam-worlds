@@ -1,6 +1,6 @@
 // fossil-tracks widget: read the trail in the mud, stamp the prints that belong
 // next. Teach walks the solved trail; Demo is a little dinosaur out for a stroll.
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import "./fossil-tracks.css";
 import { fossilSfx } from "../../../../engine/feedback/fossilSfx";
 import { askedAnimal, askedCount, tracksAnswer, type FossilTracksPayload } from "../../../../engine/mech/fossil-tracks/trail";
@@ -59,7 +59,7 @@ export function FossilTracksExercise({ payload, disabled, onDraft }: MechExercis
   };
 
   return (
-    <div className="fossil-tracks-ex" data-testid="fossil-tracks">
+    <div className="fossil-tracks-ex" data-testid="fossil-tracks" style={{ "--n": size } as CSSProperties}>
       <div className="fossil-tracks-bar">
         <div className="fossil-tracks-tray" role="status" aria-label={S.toPlace(need - placed.length)}>
           {Array.from({ length: need }, (_, i) => (

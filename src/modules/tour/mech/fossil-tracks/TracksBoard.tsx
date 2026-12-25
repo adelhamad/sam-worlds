@@ -30,7 +30,7 @@ function Print({ print, size, lit }: { print: PrintView; size: number; lit: bool
     <g transform={`translate(${x} ${y})`} className={`ft-print is-${print.tone} ${lit ? "is-lit" : ""}`} style={{ "--step": print.step } as CSSProperties}>
       {(lit || print.tone === "answer") && <rect className="ft-halo" x="-45" y="-45" width="90" height="90" rx="20" />}
       {mine && DROPS.map((turn) => <g key={turn} transform={`rotate(${turn})`}><ellipse className="ft-drop" cx="0" cy="-30" rx="4.5" ry="7" /></g>)}
-      <g className="ft-stamp"><Footprint foot={print.foot} angle={print.angle} side={print.side} /></g>
+      <g className="ft-enter"><g className="ft-stamp"><Footprint foot={print.foot} angle={print.angle} side={print.side} /></g></g>
       {print.nth !== undefined && (
         <g className="ft-badge" transform="translate(31 -31)"><circle r="15" /><text y="7" textAnchor="middle">{print.nth}</text></g>
       )}

@@ -1,7 +1,7 @@
 /* fossil-tracks — footprints in glossy mud. Scoped under `.tour`, prefixed
    `fossil-tracks-` (parts of the drawing: `ft-`, only ever inside the board). */
 .tour .fossil-tracks-ex {
-  --ft-max: min(520px, 100%, max(288px, calc(100dvh - 340px)));
+  --ft-max: min(560px, 100%, max(288px, calc(100dvh - 352px)));
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -44,7 +44,7 @@
 .tour .ft-tile { fill: #ffd9a8; fill-opacity: 0.16; stroke: #5a3018; stroke-opacity: 0.42; stroke-width: 2.5; }
 .tour .ft-tile.is-odd { fill-opacity: 0.05; }
 .tour .ft-wet { fill: #fff0d8; fill-opacity: 0.09; }
-.tour .ft-gloss { stroke: #fff; stroke-opacity: 0.26; stroke-width: 5; stroke-linecap: round; }
+.tour .ft-gloss { fill: none; stroke: #fff; stroke-opacity: 0.26; stroke-width: 5; stroke-linecap: round; }
 .tour .ft-puddle path { fill: #6fb7d6; }
 .tour .ft-puddle .ft-puddle-edge { fill: #5a3420; }
 .tour .ft-puddle .ft-puddle-ripple { fill: none; stroke: #3f88ad; stroke-width: 2.6; stroke-linecap: round; }
@@ -73,12 +73,13 @@
 .tour .ft-rim { fill: #e3b385; }
 .tour .ft-hole { fill: #4a2716; }
 .tour .ft-floor { fill: #693a21; }
+.tour .ft-enter,
 .tour .ft-stamp { transform-box: fill-box; transform-origin: center; }
 .tour .ft-print.is-dim { opacity: 0.32; }
 .tour .ft-halo { fill: rgba(255, 209, 102, 0.42); stroke: var(--t-gold); stroke-width: 5; }
 .tour .ft-print.is-answer .ft-halo { fill: rgba(123, 220, 74, 0.45); stroke: var(--t-yes); }
 .tour .ft-print.is-answer .ft-stamp { animation: ft-stomp 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
-.tour .fossil-tracks-board.is-play .is-mud .ft-stamp { animation: ft-walk-in 0.36s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(0.25s + var(--step) * 0.13s); }
+.tour .fossil-tracks-board.is-play .is-mud .ft-enter { animation: ft-walk-in 0.36s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(0.25s + var(--step) * 0.13s); }
 .tour .fossil-tracks-board.is-play .is-mud.is-lit .ft-stamp { animation: ft-hop 0.34s ease; }
 .tour .is-demo .ft-stamp { animation: ft-stomp 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
 .tour .ft-print.is-mine .ft-stamp { animation: ft-stomp 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
@@ -97,7 +98,7 @@
 @keyframes t-fade { from { opacity: 0; } to { opacity: 1; } }
 
 /* ---------- teach ---------- */
-.tour .fossil-tracks-teach { --ft-max: clamp(150px, 42vw, 196px); display: flex; align-items: center; justify-content: center; gap: 26px; padding: 8px 0 10px; }
+.tour .fossil-tracks-teach { --ft-max: clamp(142px, 41vw, 196px); display: flex; align-items: center; justify-content: center; gap: clamp(16px, 6vw, 28px); padding: 8px 0 10px; }
 .tour .fossil-tracks-teach .ft-ground { box-shadow: 0 0 0 2px #16123a, 0 4px 0 2px #4b2a18; border-radius: 13px; }
 .tour .fossil-tracks-teach .ft-ground > svg { border-radius: 13px; }
 .tour .fossil-tracks-teach .ft-fern { width: 40px; height: 24px; }
@@ -152,6 +153,7 @@
   .tour .fossil-tracks-tray span { width: 36px; height: 36px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .tour .fossil-tracks-ex { flex-direction: row-reverse; justify-content: center; gap: 34px; }
+  /* 48 px squares, no more: a landscape phone leaves little height */
+  .tour .fossil-tracks-ex { --ft-max: calc(var(--n) * 48px); flex-direction: row-reverse; justify-content: center; align-items: flex-start; gap: 34px; }
   .tour .fossil-tracks-bar { width: auto; flex-direction: column; gap: 16px; }
 }
