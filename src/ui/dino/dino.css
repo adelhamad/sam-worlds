@@ -1,0 +1,10 @@
+/* A living dinosaur drawing that is quietly alive. Only with `lively`. */
+.dino-lively .dino-breath { transform-origin: 160px 184px; animation: dino-breathe 3.4s ease-in-out infinite; }
+.dino-lively .dino-tail { animation: dino-sway 3.4s ease-in-out infinite; }
+.dino-lively .dino-eye { animation: dino-blink 4.6s linear infinite; }
+@keyframes dino-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.006, 1.018); } }
+@keyframes dino-sway { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(2.6deg); } }
+@keyframes dino-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(0.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .dino-lively .dino-breath, .dino-lively .dino-tail, .dino-lively .dino-eye { animation: none; }
+}
