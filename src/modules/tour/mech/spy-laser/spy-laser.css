@@ -1,0 +1,65 @@
+/* The laser lab. Loops move only transform and opacity; glows are gradients, never filters. */
+.tour .spy-laser-ex { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tour .spy-laser-board { position: relative; flex: none; width: min(100%, 560px, max(250px, 100dvh - 380px)); aspect-ratio: 1; }
+.tour .spy-laser-board.is-teach { width: min(100%, 210px, 46dvh); }
+.tour .spy-laser-board.is-demo { width: min(100%, 420px, 34dvh); }
+.tour .spy-laser-board svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tour .spy-laser-over { position: absolute; inset: 0; pointer-events: none; }
+.tour .spy-laser-fire { width: min(100%, 340px); min-height: 56px; flex: none; font-size: 22px; text-transform: uppercase; }
+.tour .spy-laser-fire.is-on:disabled { background: #ff5f80; border-bottom-color: #b52a55; color: #fff; }
+.tour .spy-laser-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* mirrors */
+.tour .spy-laser-mirror {
+  position: absolute; display: block; margin: 0; padding: 0; border: 0; background: none; border-radius: 50%;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 0.1s ease;
+}
+.tour button.spy-laser-mirror { cursor: pointer; }
+.tour button.spy-laser-mirror:active:not(:disabled) { transform: scale(0.9); }
+.tour button.spy-laser-mirror:focus-visible { outline: 4px solid #fff; outline-offset: -4px; }
+.tour .spy-laser-glass { transition: transform 0.48s cubic-bezier(0.3, 1.9, 0.45, 1); }
+.tour .spy-laser-arrows { animation: spy-laser-rock 1.5s ease-in-out infinite; }
+
+/* the light */
+.tour .spy-laser-line { animation: spy-laser-grow linear both; }
+.tour .spy-laser-halo { animation: spy-laser-hum 0.9s ease-in-out infinite alternate; }
+.tour .spy-laser-tip { opacity: 0; animation: spy-laser-fly linear; }
+.tour .spy-laser-flare { animation: spy-laser-flare 0.42s ease-out both; }
+.tour .spy-laser-spark { opacity: 0; animation: spy-laser-spark 0.5s ease-out; }
+.tour .spy-laser-puff { opacity: 0; animation: spy-laser-puff 0.8s ease-out; }
+.tour .spy-laser-thud { animation: spy-laser-thud 0.4s ease-out; }
+.tour .spy-laser-glow { animation: spy-laser-glow 0.6s ease-out both; }
+.tour .spy-laser-ray { animation: spy-laser-ray 0.55s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.tour .spy-laser-gem-lit { animation: spy-laser-gem 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+.tour .spy-laser-gun.is-firing { animation: spy-laser-kick 0.35s ease-out; }
+.tour .spy-laser-lens { animation: spy-laser-hum 0.9s ease-in-out infinite alternate; }
+
+@keyframes spy-laser-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes spy-laser-fly { from { opacity: 1; transform: translateX(0); } to { opacity: 1; transform: translateX(var(--len)); } }
+@keyframes spy-laser-hum { from { opacity: 0.65; } to { opacity: 1; } }
+@keyframes spy-laser-flare { 0% { opacity: 0; transform: scale(0.2); } 40% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0.95; transform: scale(0.85); } }
+@keyframes spy-laser-spark { 0% { opacity: 1; transform: translateX(0) scaleX(1); } 100% { opacity: 0; transform: translateX(34px) scaleX(0.3); } }
+@keyframes spy-laser-puff { 0% { opacity: 0; transform: scale(0.3); } 30% { opacity: 0.9; } 100% { opacity: 0; transform: translateY(-20px) scale(1.6); } }
+@keyframes spy-laser-thud { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg) scale(0.95); } 60% { transform: rotate(4deg); } }
+@keyframes spy-laser-glow { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: scale(1); } }
+@keyframes spy-laser-ray { 0% { opacity: 0; transform: translateX(-30px); } 100% { opacity: 1; transform: translateX(0); } }
+@keyframes spy-laser-gem { 0% { opacity: 0; transform: scale(0.7); } 35% { opacity: 1; transform: scale(1.4) rotate(-8deg); } 100% { opacity: 1; transform: scale(1.08); } }
+@keyframes spy-laser-kick { 0% { transform: translateX(0); } 30% { transform: translateX(-9px); } 100% { transform: translateX(0); } }
+@keyframes spy-laser-rock { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg); } }
+
+/* opening demo */
+.tour .spy-laser-demo { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tour .spy-laser-try { margin: 0; font-size: 16px; font-weight: 900; color: var(--t-go); transition: opacity 0.3s ease; }
+.tour .spy-laser-try.is-done { opacity: 0; }
+
+/* landscape phone: the button moves beside the lab */
+@media (max-height: 520px) and (orientation: landscape) {
+  .tour .spy-laser-ex { flex-direction: row; justify-content: center; gap: 24px; }
+  .tour .spy-laser-board { width: max(230px, 100dvh - 150px); }
+  .tour .spy-laser-fire { width: 170px; min-height: 84px; }
+  .tour .spy-laser-board.is-teach { width: 190px; }
+  .tour .spy-laser-board.is-demo { width: 170px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour .spy-laser-board * { animation-delay: 0ms !important; }
+}
