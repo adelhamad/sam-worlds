@@ -201,4 +201,5 @@
 @media (prefers-reduced-motion: reduce) {
   .tour .cgd * { animation-delay: 0s !important; }
   .tour .cgd-dizzy { display: none; }
+  .tour .cgd-star.is-got { opacity: 0; }
 }

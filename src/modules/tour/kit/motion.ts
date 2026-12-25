@@ -126,7 +126,7 @@ export function useKitDrag(onDrop: (id: string, target: string) => void, enabled
         over = now;
       }
     };
-    const stop = () => {
+    const stop = (home = true) => {
       abort.current = null;
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", end);
@@ -134,17 +134,17 @@ export function useKitDrag(onDrop: (id: string, target: string) => void, enabled
       over?.classList.remove("is-over");
       el.classList.remove("is-dragging");
       held?.near.clear();
-      // A card that changes place is flown by useFlip, which wins over this.
-      held?.card.drop(true);
+      held?.card.drop(home);
     };
     function end(e: PointerEvent) {
       if (e.pointerId !== pointer) return;
       const target = held && e.type === "pointerup" ? dropAt(e.clientX, e.clientY)?.getAttribute("data-drop") : null;
       if (target) drop.current(id, target);
-      stop();
+      // A card that landed is flown there by useFlip: only its empty place is left here.
+      stop(!target || target === "tray");
     }
 
-    abort.current = stop;
+    abort.current = () => stop();
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", end);
     window.addEventListener("pointercancel", end);

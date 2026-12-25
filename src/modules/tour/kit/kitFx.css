@@ -314,7 +314,8 @@
   .tour .kx-maw > .kx-bucket-drop { min-height: 40px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tour .kx *, .tour .kx-spark, .tour .kx-spark * { animation-delay: 0s !important; }
+  .tour .kx * { animation-delay: 0s !important; }
+  .tour .kx-spark { display: none; }
 }
 /* A phone on its side: the cards wait beside their homes, not below the fold. */
 @media (max-height: 480px) and (min-width: 640px) {

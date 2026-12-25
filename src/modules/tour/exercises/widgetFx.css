@@ -128,4 +128,5 @@
 .tour .kx-maw .tx-sort-label { min-height: 40px; }
 @media (prefers-reduced-motion: reduce) {
   .tour .tx * { animation-delay: 0s !important; }
+  .tour .tx-flag-pour .is-gloss { display: none; }
 }
