@@ -63,7 +63,7 @@ export const Ruler = memo(function Ruler({ unit, h, from, to, step, mark, both =
           <text key={i} x={i * unit} y={middle + size * 0.36} letterSpacing={from + i > 9 ? -1.5 : 0} fill={from + i === 0 ? "#d92f3a" : INK}>{from + i}</text>
         ))}
       </g>
-      {!both && <text x={(to - from) * unit + 14} y={h - 8} textAnchor="end" fontWeight="900" fontSize="17" fill="#8a5419">{mark}</text>}
+      {!both && <text x={(step * unit) / 2} y={h - 9} textAnchor="middle" fontWeight="900" fontSize="20" fill="#8a5419">{mark}</text>}
     </g>
   );
 });

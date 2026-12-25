@@ -46,11 +46,11 @@ export function Guides({ x, w, y, to, colour = "#fff7e6" }: { x: number; w: numb
 export function SandPiles({ h }: { h: number }) {
   return (
     <g stroke="#16123a" strokeWidth="5" strokeLinejoin="round">
-      <path d={`M-10 ${h + 10} V${h - 46} C24 ${h - 58} 44 ${h - 34} 74 ${h - 26} S120 ${h - 14} 136 ${h + 10}Z`} fill="#e3a868" />
-      <path d={`M${MAT_W + 10} ${h + 10} V${h - 40} C${MAT_W - 26} ${h - 56} ${MAT_W - 50} ${h - 30} ${MAT_W - 84} ${h - 24} S${MAT_W - 140} ${h - 12} ${MAT_W - 150} ${h + 10}Z`} fill="#e3a868" />
+      <path d={`M-10 ${h + 10} V${h - 34} C14 ${h - 40} 30 ${h - 25} 62 ${h - 22} S150 ${h - 24} 186 ${h + 10}Z`} fill="#e3a868" />
+      <path d={`M${MAT_W + 10} ${h + 10} V${h - 34} C${MAT_W - 16} ${h - 40} ${MAT_W - 34} ${h - 24} ${MAT_W - 70} ${h - 22} S${MAT_W - 170} ${h - 24} ${MAT_W - 214} ${h + 10}Z`} fill="#e3a868" />
       <g fill="#f7cf97" stroke="none">
-        <ellipse cx="22" cy={h - 34} rx="16" ry="6" /><circle cx="66" cy={h - 12} r="4" />
-        <ellipse cx={MAT_W - 24} cy={h - 30} rx="16" ry="6" /><circle cx={MAT_W - 76} cy={h - 10} r="4" />
+        <ellipse cx="22" cy={h - 22} rx="15" ry="5" /><circle cx="74" cy={h - 11} r="4" /><circle cx="118" cy={h - 9} r="3" />
+        <ellipse cx={MAT_W - 24} cy={h - 21} rx="15" ry="5" /><circle cx={MAT_W - 84} cy={h - 11} r="4" /><circle cx={MAT_W - 134} cy={h - 9} r="3" />
       </g>
     </g>
   );

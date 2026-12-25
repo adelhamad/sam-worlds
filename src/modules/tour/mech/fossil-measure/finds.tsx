@@ -27,7 +27,8 @@ function Toy({ shape, look, children }: { shape: ReactNode; look: Look; children
 }
 
 const bone = (w: number, h: number, look: Look, part?: MeasureItem["part"]) => {
-  const r = Math.min(h * 0.27, w * 0.2, 36);
+  // The pieces of one bone are all equally thick; whole bones get slimmer when short.
+  const r = part ? Math.min(h * 0.27, 28) : Math.min(h * 0.27, w * 0.2, 36);
   const t = r * 0.78;
   const left = part !== "middle" && part !== "right";
   const right = part !== "middle" && part !== "left";
@@ -120,7 +121,7 @@ const feather = (w: number, h: number) => {
 const foot = (w: number, h: number) => {
   const shape = (
     <g transform={`scale(${w / 100} ${h / 100}) translate(0 -50)`}>
-      <path d="M0 50 C0 34 14 30 30 36 C42 28 58 6 84 3 C88 4 88 8 85 12 C76 24 62 36 56 41 C70 40 88 43 100 50 C88 57 70 60 56 59 C62 64 76 76 85 88 C88 92 88 96 84 97 C58 94 42 72 30 64 C14 70 0 66 0 50Z" />
+      <path d="M0 50 C0 33 12 27 27 31 C36 19 50 2 74 0 C86 0 90 9 83 17 C75 26 66 32 60 37 C74 35 92 41 100 50 C92 59 74 65 60 63 C66 68 75 74 83 83 C90 91 86 100 74 100 C50 98 36 81 27 69 C12 73 0 67 0 50Z" />
     </g>
   );
   return (

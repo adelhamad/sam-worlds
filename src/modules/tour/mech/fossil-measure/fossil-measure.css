@@ -65,7 +65,8 @@
   .tour .fossil-measure-arrow { flex: 1 1 0; min-height: 48px; }
   .tour .fossil-measure-display { height: 48px; line-height: 42px; max-width: none; }
   .tour .fossil-measure-erase, .tour .fossil-measure-key { min-height: 48px; }
-  .tour .fossil-measure-teach, .tour .fossil-measure-teach.is-demo { max-width: 300px; }
+  .tour .fossil-measure-teach { max-width: 300px; }
+  .tour .fossil-measure-teach.is-demo { max-width: 240px; gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tour .fossil-measure-ruler { transition: none; }
