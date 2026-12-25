@@ -20,6 +20,7 @@ const KitLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/KitLa
 const LangLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/LangLab")) : null;
 const CodeLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/CodeLab")) : null;
 const TickLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/TickLab")) : null;
+const PrintLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/PrintLab")) : null;
 const SoundLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/SoundLab")) : null;
 const IconLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/IconLab")) : null;
 // Parent Section → Voices (device voice + the parent's recordings), loaded on demand.
@@ -137,6 +138,7 @@ export default function App() {
         {LangLab && <Route path="/tour/lab/lang" element={<Suspense fallback={null}><LangLab /></Suspense>} />}
         {CodeLab && <Route path="/tour/lab/code" element={<Suspense fallback={null}><CodeLab /></Suspense>} />}
         {TickLab && <Route path="/tour/lab/tick" element={<Suspense fallback={null}><TickLab /></Suspense>} />}
+        {PrintLab && <Route path="/tour/lab/print" element={<Suspense fallback={null}><PrintLab /></Suspense>} />}
         {SoundLab && <Route path="/tour/lab/sound" element={<Suspense fallback={null}><SoundLab /></Suspense>} />}
         {IconLab && <Route path="/tour/lab/icons" element={<Suspense fallback={null}><IconLab /></Suspense>} />}
         {WriteLab && <Route path="/tour/lab/write" element={<Suspense fallback={null}><WriteLab /></Suspense>} />}
