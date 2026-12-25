@@ -7,30 +7,6 @@ import type { PogoPaint } from "../PogoProps";
 const BAND = "M44 159 Q120 187 196 159 L196 173 Q120 203 44 173 Z";
 const BAND_MID = "M44 166 Q120 195 196 166";
 
-/** Fossil Hunters: a dotted red neckerchief, knotted at the side like a trail scarf. */
-export function Neckerchief({ paint }: { paint: PogoPaint }) {
-  const dots: [number, number][] = [[62, 171], [78, 177], [95, 181], [113, 183], [148, 179], [180, 171]];
-  return (
-    <g className="pgo-neck">
-      <g clipPath={paint.bodyClip}>
-        <path d={BAND} fill="#e5484d" />
-        <path d="M44 161 Q120 189 196 161" fill="none" stroke="#ff8d85" strokeWidth={3} opacity={0.8} />
-        <path d="M44 172 Q120 202 196 172" fill="none" stroke="#a3232f" strokeWidth={2.4} opacity={0.55} />
-        <g fill="#fff3ea">{dots.map(([x, y]) => <circle key={x} cx={x} cy={y} r={2.7} />)}</g>
-      </g>
-      <Pivot x={133} y={183} className="pg-scarf-tail">
-        <g stroke="#a3232f" strokeWidth={1.8} strokeLinejoin="round">
-          <path d="M129 184 Q124 198 112 208 L134 212 Q138 198 137 185 Z" fill="#c9343f" />
-          <path d="M131 184 Q142 196 146 214 L161 201 Q152 188 139 181 Z" fill="#e5484d" />
-        </g>
-        <g fill="#fff3ea"><circle cx={126} cy={204} r={2.3} /><circle cx={144} cy={195} r={2.3} /><circle cx={149} cy={204} r={2.3} /></g>
-      </Pivot>
-      <rect x={124} y={174} width={18} height={16} rx={7} fill="#f0605f" stroke="#a3232f" strokeWidth={1.8} />
-      <path d="M129 178.5 Q133 176.5 137 178" fill="none" stroke="#ffb9b0" strokeWidth={2.6} strokeLinecap="round" />
-    </g>
-  );
-}
-
 /** Checkers Club: a chunky scarf striped in the colours of the two sides. */
 export function StripedScarf({ paint }: { paint: PogoPaint }) {
   const tail = "M158 182 L154 221 L170 223 L175 182 Z";

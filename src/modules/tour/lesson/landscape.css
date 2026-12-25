@@ -174,11 +174,11 @@
   .tour .tl-sheet-correct > .tl-combo-banner { left: calc(100% + 32vw); bottom: 16px; }
 }
 
-/* ---------- the opening demos (chess, checkers, code, clocks, every mechanic)
+/* ---------- the opening demos (chess, checkers, code, clocks)
    share one build: Pogo, the stage, the lines, LET'S GO. Pogo, the lines and the
    button go left, the stage goes right. ---------- */
 @media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
-  .tour.tour-lesson > :is(.mech-meet, .cm, .ckr-meet, .cd, .tk-meet) {
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) {
     --cb-max: min(100%, calc(100dvh - 130px));
     --ckr-max: min(100%, calc(100dvh - 130px));
     --cg-max: min(100%, calc(100dvh - 250px));
@@ -191,10 +191,10 @@
     max-width: none;
     padding-block: 4px max(10px, env(safe-area-inset-bottom));
   }
-  .tour.tour-lesson > :is(.mech-meet, .cm, .ckr-meet, .cd, .tk-meet) > * { grid-column: 1; margin-block: 0; }
-  .tour.tour-lesson > :is(.mech-meet, .cm, .ckr-meet, .cd, .tk-meet) > :nth-child(2) { grid-column: 2; grid-row: 1 / span 4; }
-  .tour.tour-lesson > :is(.mech-meet, .cm, .ckr-meet, .cd, .tk-meet) > .tbtn { min-height: 54px; }
-  .tour.tour-lesson > :is(.mech-meet, .cm, .ckr-meet, .cd, .tk-meet) > ul { font-size: 17px; }
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > * { grid-column: 1; margin-block: 0; }
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > :nth-child(2) { grid-column: 2; grid-row: 1 / span 4; }
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > .tbtn { min-height: 54px; }
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > ul { font-size: 17px; }
 }
 
 /* ---------- the gift: words on the left, the box on the right ---------- */

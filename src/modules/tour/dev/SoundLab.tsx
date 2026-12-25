@@ -2,12 +2,9 @@
 // plus "Measure all", which renders each one offline and prints a table
 // (also on window.__soundReport for headless checks).
 import { useState, type CSSProperties } from "react";
-import { startAmbience, stopAmbience, buildBed } from "../../../engine/feedback/ambience";
-import { audioCtx, playPitch, sfx, unlockAudio } from "../../../engine/feedback/audio";
-import { fossilSfx } from "../../../engine/feedback/fossilSfx";
+import { playPitch, sfx, unlockAudio } from "../../../engine/feedback/audio";
 import { startMusic, stopMusic } from "../../../engine/feedback/music";
 import { pogoVoice } from "../../../engine/feedback/pogoVoice";
-import { spySfx } from "../../../engine/feedback/spySfx";
 import { measure, type Hit, type SoundReport } from "../../../engine/feedback/synth/measure";
 import { tourSfx } from "../../../engine/feedback/tourSfx";
 
@@ -22,18 +19,6 @@ const steps = (name: string, play: (nth: number) => void, list: number[]): [stri
 const { chat, combo, dust, tick, ...tourPlain } = tourSfx;
 
 const GROUPS: Group[] = [
-  ["Fossil Hunters", [
-    ...all(fossilSfx, ["snap", "stomp"]),
-    ...steps("snap", fossilSfx.snap, [1, 2, 3, 4, 5, 6, 8]),
-    ...steps("stomp", fossilSfx.stomp, [0, 1]),
-  ]],
-  ["Spy School", [
-    ...all(spySfx, ["key", "reflect", "gem", "tiptoe"]),
-    ...steps("key", spySfx.key, [0, 2, 4, 6]),
-    ...steps("reflect", spySfx.reflect, [1, 2, 3, 4, 5, 6]),
-    ...steps("gem", spySfx.gem, [1, 2, 3]),
-    ...steps("tiptoe", spySfx.tiptoe, [0, 1, 2, 3]),
-  ]],
   ["Chess, checkers, language, lessons", [
     ...all(tourPlain as Record<string, (n?: number) => void>),
     ["chat friend", () => chat(false)], ["chat mine", () => chat(true)],
@@ -50,12 +35,8 @@ const every = (gap: number, count: number, play: (i: number) => void): Hit[] =>
 
 /** Worst cases: frantic tapping and everything at once. */
 const STRESS: [string, Hit[]][] = [
-  ["40 scoops in 1 s", every(0.025, 40, () => fossilSfx.scoop())],
-  ["30 stomps in 1.5 s", every(0.05, 30, (i) => fossilSfx.stomp(i))],
-  ["80 brush calls in 1.3 s", every(0.016, 80, () => fossilSfx.brush())],
-  ["40 mirrors in 1 s", every(0.025, 40, (i) => spySfx.reflect(i % 7))],
-  ["all fossil and spy at once", [[0, () => [...GROUPS[0][1], ...GROUPS[1][1]].forEach(([, play]) => play())]]],
-  ["big moment: reveal, unlock, fanfare", [[0, () => { fossilSfx.reveal(); spySfx.unlock(); tourSfx.crown(); sfx.badge(); }]]],
+  ["40 combos in 1 s", every(0.025, 40, (i) => combo(i % 7))],
+  ["big moment: crown and fanfare", [[0, () => { tourSfx.crown(); sfx.badge(); }]]],
 ];
 
 async function measureAll(show: (rows: SoundReport[]) => void): Promise<SoundReport[]> {
@@ -66,9 +47,6 @@ async function measureAll(show: (rows: SoundReport[]) => void): Promise<SoundRep
   };
   for (const [title, sounds] of GROUPS) for (const [name, play] of sounds) await add(`${title.split(/[ ,]/)[0]}: ${name}`, [[0, play]]);
   for (const [name, hits] of STRESS) await add(`Stress: ${name}`, hits);
-  for (const kind of ["desert", "museum"] as const) {
-    await add(`Bed: ${kind}`, [[0, () => { const ctx = audioCtx(); if (ctx) buildBed(ctx, kind); }]]);
-  }
   show(rows);
   return rows;
 }
@@ -103,16 +81,14 @@ export default function SoundLab() {
   const run = () => {
     void measureAll(setRows).then((done) => { (window as unknown as { __soundReport: SoundReport[] }).__soundReport = done; });
   };
-  const beds: [string, Play][] = [
-    ["desert bed", () => { startMusic(); startAmbience("desert"); }],
-    ["museum bed", () => { startMusic(); startAmbience("museum"); }],
-    ["bed off", stopAmbience],
+  const music: [string, Play][] = [
+    ["music on", startMusic],
     ["music off", stopMusic],
   ];
   return (
     <div style={page} data-testid="sound-lab">
       <h1 style={{ margin: "0 0 8px", fontSize: 22 }}>Sound lab</h1>
-      {[...GROUPS, ["Quiet beds (need music on)", beds] as Group].map(([title, sounds]) => (
+      {[...GROUPS, ["Music", music] as Group].map(([title, sounds]) => (
         <section key={title} style={{ marginBottom: 18 }}>
           <h2 style={{ fontSize: 16, margin: "0 0 8px" }}>{title}</h2>
           <div style={board}>{sounds.map(([name, play]) => <button key={name} type="button" style={key} onClick={tap(play)}>{name}</button>)}</div>

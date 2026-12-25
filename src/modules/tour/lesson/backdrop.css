@@ -29,48 +29,6 @@
   to { transform: translate(34px, -46px) rotate(140deg); }
 }
 
-/* ---------- Fossil Hunters: a dig at dusk, cut through its layers ---------- */
-.tour .lbg-on-strata { background: linear-gradient(180deg, #171534 0%, #251c3a 42%, #33222f 100%); }
-.tour .lbg-strata { position: absolute; left: 0; bottom: 0; width: 100%; height: 66%; opacity: 0.62; }
-.tour .lbg-relic { position: absolute; fill: none; stroke: #ffe3b8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.11; }
-.tour .lbg-relic.is-shell { right: -26px; bottom: 15%; width: 132px; transform: rotate(-14deg); }
-.tour .lbg-relic.is-bone { left: -24px; bottom: 34%; width: 124px; transform: rotate(-24deg); }
-.tour .lbg-on-strata .lbg-motes i { background: #ffdca6; opacity: 0.3; }
-
-/* ---------- Spy School: a blueprint at night, a slow searchlight ---------- */
-.tour .lbg-on-blueprint { background: linear-gradient(180deg, #0a1840 0%, #0c1f52 55%, #0a1a44 100%); }
-.tour .lbg-grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(160, 196, 255, 0.11) 1.5px, transparent 1.5px),
-    linear-gradient(90deg, rgba(160, 196, 255, 0.11) 1.5px, transparent 1.5px),
-    linear-gradient(rgba(160, 196, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(160, 196, 255, 0.055) 1px, transparent 1px);
-  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
-  background-position: 50% 0;
-}
-.tour .lbg-plan { position: absolute; right: -54px; top: 11%; width: 210px; fill: none; stroke: #a9c8ff; stroke-width: 2.5; opacity: 0.13; }
-.tour .lbg-plan.is-low { right: auto; left: -34px; top: auto; bottom: 7%; width: 230px; }
-.tour .lbg-beam {
-  position: absolute;
-  left: 50%;
-  bottom: -12%;
-  width: 150vmax;
-  height: 150vmax;
-  margin-left: -75vmax;
-  margin-bottom: -75vmax;
-  border-radius: 50%;
-  background: conic-gradient(from -13deg, transparent 0deg, rgba(214, 229, 255, 0.13) 9deg, rgba(255, 246, 214, 0.17) 13deg, rgba(214, 229, 255, 0.13) 17deg, transparent 26deg);
-  mask-image: radial-gradient(circle closest-side, #000 35%, transparent 96%);
-  transform: rotate(24deg);
-  animation: lbg-search 17s ease-in-out infinite alternate;
-}
-@keyframes lbg-search {
-  from { transform: rotate(-44deg); }
-  to { transform: rotate(44deg); }
-}
-
 /* ---------- World Tour: the round Earth, a plane going about its day ---------- */
 .tour .lbg-globe, .tour .lbg-orbit {
   position: absolute;
@@ -155,8 +113,6 @@
 .tour .lbg-on-petals .lbg-motes i { width: calc(15px * var(--lbg-s)); height: calc(15px * var(--lbg-s)); border-radius: 85% 0 85% 0; background: #ff9cc4; opacity: 0.2; }
 
 @media (min-width: 700px) {
-  .tour .lbg-relic.is-shell { width: 210px; right: -20px; }
-  .tour .lbg-relic.is-bone { width: 200px; left: -26px; }
   .tour .lbg-plan { width: 320px; }
   .tour .lbg-plan.is-low { width: 340px; }
 }

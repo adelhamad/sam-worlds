@@ -29,8 +29,6 @@
 .home .hs-is-checkers { background: linear-gradient(180deg, #ffc9b0, #ff9572); }
 .home .hs-is-code { background: linear-gradient(180deg, #a5f0c1, #5fd68b); }
 .home .hs-is-tick { background: linear-gradient(180deg, #ffe7a3, #ffcf66); }
-.home .hs-is-fossil { background: linear-gradient(180deg, #ffd9a0, #ffb878 60%, #ff9f6e); }
-.home .hs-is-spy { background: linear-gradient(180deg, #232968, #3d47a6); }
 .home .hs-is-arabic { background: linear-gradient(180deg, #ffd08a, #ff9f6e 60%, #f27b62); }
 .home .hs-is-french { background: linear-gradient(180deg, #7fb4ff, #d3e6ff); }
 
@@ -55,52 +53,6 @@
   0% { transform: translate(-420%, 60%) rotate(6deg); }
   55% { transform: translate(0, 30%) rotate(-4deg); }
   85%, 100% { transform: translate(430%, -50%) rotate(-14deg); }
-}
-
-/* Fossil Hunters */
-.home .hs-peek { transform-origin: 40% 100%; animation: hs-peek 6s cubic-bezier(0.4, 0, 0.3, 1) infinite; }
-@keyframes hs-peek {
-  0%, 8% { transform: translateY(46%) rotate(5deg); }
-  18% { transform: translateY(-5%) rotate(-5deg); }
-  23%, 42% { transform: none; }
-  48%, 60% { transform: translateX(3%) rotate(-7deg); }
-  66%, 88% { transform: none; }
-  100% { transform: translateY(46%) rotate(5deg); }
-}
-.home .hs-brush { transform-origin: 50% 0; animation: hs-brush 6s ease-in-out infinite; }
-@keyframes hs-brush {
-  0%, 24%, 64%, 100% { transform: rotate(0); }
-  30%, 42%, 54% { transform: rotate(13deg); }
-  36%, 48%, 60% { transform: rotate(-9deg); }
-}
-.home .hs-puff { opacity: 0; animation: hs-puff 6s ease-out infinite; }
-@keyframes hs-puff {
-  0%, 30% { opacity: 0; transform: translateY(20%) scale(0.5); }
-  38% { opacity: 1; transform: none; }
-  52% { opacity: 0.8; transform: translate(-14%, -16%) scale(1.15); }
-  62%, 100% { opacity: 0; transform: translate(-24%, -40%) scale(1.35); }
-}
-
-/* Spy School — the beam lights up leg by leg, the gem flashes, the agent ducks */
-.home .hs-beam { animation: hs-beam-1 4.8s linear infinite; }
-.home .hs-beam.is-2 { animation-name: hs-beam-2; }
-.home .hs-beam.is-3 { animation-name: hs-beam-3; }
-@keyframes hs-beam-1 { 0%, 8% { opacity: 0; } 10%, 70% { opacity: 1; } 76%, 100% { opacity: 0; } }
-@keyframes hs-beam-2 { 0%, 16% { opacity: 0; } 18%, 70% { opacity: 1; } 76%, 100% { opacity: 0; } }
-@keyframes hs-beam-3 { 0%, 24% { opacity: 0; } 26%, 70% { opacity: 1; } 76%, 100% { opacity: 0; } }
-.home .hs-gem { animation: hs-gem 4.8s ease-out infinite; }
-@keyframes hs-gem {
-  0%, 25%, 76%, 100% { transform: none; }
-  31% { transform: scale(1.35) rotate(-10deg); }
-  38% { transform: scale(1.1) rotate(8deg); }
-  46%, 70% { transform: scale(1.16); }
-}
-.home .hs-duck { animation: hs-duck 4.8s cubic-bezier(0.4, 0, 0.3, 1.3) infinite; }
-@keyframes hs-duck {
-  0%, 6% { transform: none; }
-  13%, 66% { transform: translateY(26%); }
-  40% { transform: translateY(20%) rotate(-3deg); }
-  78%, 100% { transform: none; }
 }
 
 /* Languages */

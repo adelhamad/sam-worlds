@@ -14,8 +14,6 @@ import { ChessExercise, ChessTeach } from "../chess/ChessExercise";
 import { CodeExercise, CodeTeach } from "../code/CodeExercise";
 import { KitExercise, KitTeach } from "../kit/KitExercise";
 import { LangExercise, LangTeach } from "../lang/LangExercise";
-import { mechPayload } from "../../../engine/mech/types";
-import { MechExercise, MechTeach } from "../mech/MechExercise";
 import { TickExercise, TickTeach } from "../tick/TickExercise";
 import { BuildExercise } from "./BuildExercise";
 import type { ExerciseProps, TeachProps } from "./contract";
@@ -30,7 +28,6 @@ import { TourTeach as WorldTeach } from "./TourTeach";
 /** The solved view for the "Almost — look at this." sheet, for any course. */
 export function TourTeach(props: TeachProps) {
   if (kitPayload(props.question)) return <KitTeach {...props} />;
-  if (mechPayload(props.question)) return <MechTeach {...props} />;
   if (langPayload(props.question)) return <LangTeach {...props} />;
   if (codePayload(props.question)) return <CodeTeach {...props} />;
   if (tickPayload(props.question)) return <TickTeach {...props} />;
@@ -45,7 +42,6 @@ export function TourTeach(props: TeachProps) {
 export function TourExercise(props: ExerciseProps) {
   // One family per payload prefix: kit-* (Course Kit), code-*, tick-*, chess-*, checkers-*, else geography.
   if (kitPayload(props.question)) return <KitExercise key={props.question.id} {...props} />;
-  if (mechPayload(props.question)) return <MechExercise key={props.question.id} {...props} />;
   if (langPayload(props.question)) return <LangExercise key={props.question.id} {...props} />;
   if (codePayload(props.question)) return <CodeExercise key={props.question.id} {...props} />;
   if (tickPayload(props.question)) return <TickExercise key={props.question.id} {...props} />;

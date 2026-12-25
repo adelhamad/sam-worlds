@@ -7,7 +7,7 @@ import type { Course } from "../../content/courseTypes";
 import { Glyph } from "../icons/Icon";
 import "@fontsource-variable/noto-sans-arabic";
 import {
-  ArabicArt, BlocksArt, CheckersArt, ChessArt, FossilArt, FrenchArt, GlobeArt, RobotArt, SpyArt, TickArt,
+  ArabicArt, BlocksArt, CheckersArt, ChessArt, FrenchArt, GlobeArt, RobotArt, TickArt,
 } from "./EmblemArt";
 import "./course-emblem.css";
 
@@ -24,8 +24,6 @@ const ART: Record<string, ComponentType> = {
   checkers: CheckersArt,
   code: BlocksArt,
   tick: TickArt,
-  fossil: FossilArt,
-  spy: SpyArt,
   ai: RobotArt,
   arabic: ArabicArt,
   french: FrenchArt,

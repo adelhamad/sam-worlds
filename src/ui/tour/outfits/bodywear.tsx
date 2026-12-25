@@ -4,26 +4,6 @@
 import { Pivot } from "../PogoFace";
 import type { PogoPaint } from "../PogoProps";
 
-/** The raised collar of a secret agent's coat: two stiff wings standing up past
-    his cheeks, over a buttoned coat. */
-export function CoatAndCollar({ paint }: { paint: PogoPaint }) {
-  return (
-    <g className="pgo-coat">
-      <g clipPath={paint.bodyClip}>
-        <path d="M40 152 Q80 178 120 190 Q160 178 200 152 V216 H40 Z" fill="#c4935a" />
-        <path d="M120 190 V214" stroke="#7c5223" strokeWidth={2.6} />
-        <circle cx={110} cy={203} r={3} fill="#5f3c17" /><circle cx={130} cy={203} r={3} fill="#5f3c17" />
-      </g>
-      {[1, -1].map((side) => (
-        <g key={side} transform={side === 1 ? undefined : "translate(240 0) scale(-1 1)"} strokeLinejoin="round">
-          <path d="M37 125 Q50 126 63 134 Q67 152 86 165 Q103 175 118 188 L101 200 L93 189 Q62 182 46 168 Q37 148 37 125 Z" fill="#efcf9a" stroke="#7c5223" strokeWidth={2.6} />
-          <path d="M43 131 Q52 132 58 137 M72 164 Q86 174 100 183" fill="none" stroke="#fff3da" strokeWidth={3} strokeLinecap="round" opacity={0.8} />
-        </g>
-      ))}
-    </g>
-  );
-}
-
 /** Yalla Arabic: a vest with a cross-stitched border, open at the front. */
 export function EmbroideredVest({ paint }: { paint: PogoPaint }) {
   const diamonds: [number, number][] = [[86, 168], [90, 185], [92, 202]];
@@ -77,15 +57,6 @@ export function BretonSleeve({ x }: { x: number }) {
     <g>
       <path d={`M${x - 9} 151 Q${x - 9} 141 ${x} 141 Q${x + 9} 141 ${x + 9} 151 L${x + 10.6} 166 Q${x} 170 ${x - 10.6} 166 Z`} fill="#fbfaff" stroke="#b7b2dd" strokeWidth={1.4} />
       <path d={`M${x - 8.6} 149 Q${x} 153 ${x + 8.6} 149 M${x - 9.6} 159 Q${x} 163 ${x + 9.6} 159`} fill="none" stroke={NAVY} strokeWidth={4} />
-    </g>
-  );
-}
-
-export function CoatSleeve({ x }: { x: number }) {
-  return (
-    <g>
-      <path d={`M${x - 9.5} 151 Q${x - 9.5} 141 ${x} 141 Q${x + 9.5} 141 ${x + 9.5} 151 L${x + 11.5} 170 Q${x} 174 ${x - 11.5} 170 Z`} fill="#d9ae72" stroke="#94672f" strokeWidth={1.8} />
-      <path d={`M${x - 11} 165 Q${x} 169 ${x + 11} 165`} fill="none" stroke="#7c5223" strokeWidth={3} />
     </g>
   );
 }
@@ -160,13 +131,3 @@ export function RoyalCollar({ paint }: { paint: PogoPaint }) {
   );
 }
 
-/** The fossil hunter's brush, held in the left mitten and pointing along the arm. */
-export function LittleBrush({ x }: { x: number }) {
-  return (
-    <g className="pgo-brush" strokeLinejoin="round">
-      <rect x={x - 4} y={164} width={8} height={36} rx={4} fill="#e8a24a" stroke="#7a4f1f" strokeWidth={2} />
-      <rect x={x - 8} y={196} width={16} height={8} rx={2.4} fill="#c9d2ea" stroke="#5d678c" strokeWidth={1.8} />
-      <path d={`M${x - 8} 204 H${x + 8} L${x + 10} 219 Q${x + 5} 216 ${x + 3} 221 Q${x} 217 ${x - 3} 221 Q${x - 6} 216 ${x - 10} 219 Z`} fill="#fff1cf" stroke="#a87830" strokeWidth={1.8} />
-    </g>
-  );
-}

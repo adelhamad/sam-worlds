@@ -3,7 +3,7 @@
 import type { ComponentType } from "react";
 import type { Course } from "../../../content/courseTypes";
 import { CourseEmblem } from "../../tour/CourseEmblem";
-import { ArabicScene, FossilScene, FrenchScene, SpyScene, TourScene } from "./adventureScenes";
+import { ArabicScene, FrenchScene, TourScene } from "./adventureScenes";
 import { CheckersScene, ChessScene, CodeScene, TickScene } from "./puzzleScenes";
 import "./scenes.css";
 
@@ -13,8 +13,6 @@ const SCENES: Partial<Record<string, ComponentType>> = {
   checkers: CheckersScene,
   code: CodeScene,
   tick: TickScene,
-  fossil: FossilScene,
-  spy: SpyScene,
   arabic: ArabicScene,
   french: FrenchScene,
 };

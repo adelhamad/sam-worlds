@@ -1,6 +1,5 @@
-// The quiet scene behind a lesson, one per course (fxThemes.ts picks it): sand
-// strata with drifting dust, a night-blue blueprint under a slow searchlight, a
-// chess floor... Low contrast on purpose: the puzzle is always the brightest
+// The quiet scene behind a lesson, one per course (fxThemes.ts picks it): a
+// turning globe, a chess floor, ticking cogs... Low contrast on purpose: the puzzle is always the brightest
 // thing on screen. Only transforms move, slowly; without motion it is a still.
 import { memo, type CSSProperties, type ReactNode } from "react";
 import type { BackdropKind } from "./fxThemes";
@@ -40,43 +39,6 @@ function Cog({ className }: { className: string }) {
 }
 
 const SCENES: Record<BackdropKind, () => ReactNode> = {
-  strata: () => (
-    <>
-      <svg className="lbg-strata" viewBox="0 0 400 300" preserveAspectRatio="none">
-        <path fill="#3b2632" d="M0 34C60 12 120 52 200 34s140-26 200 4v262H0z" />
-        <path fill="#4a2f33" d="M0 96c70 22 130-18 210 2s130 18 190-6v208H0z" />
-        <path fill="#5a3a35" d="M0 160c60-16 120 20 200 8s140-20 200 6v126H0z" />
-        <path fill="#6a4738" d="M0 228c80 18 130-12 210 0s130 14 190-6v78H0z" />
-        <g fill="none" stroke="#ffd9a0" strokeOpacity={0.09} strokeWidth={2} strokeDasharray="14 10 4 12">
-          <path d="M0 66c70 14 130-18 210 2s130 10 190-6" />
-          <path d="M0 132c60-10 120 20 200 6s140-16 200 6" />
-          <path d="M0 200c80 14 130-12 210 0s130 12 190-6" />
-        </g>
-      </svg>
-      <svg className="lbg-relic is-shell" viewBox="0 0 100 100">
-        <path d="M50 52c4-5 12-1 11 6-1 10-15 13-22 5-9-11-1-28 14-29 20-1 32 19 25 37-9 22-41 26-57 7C3 57 14 20 43 12c25-6 46 8 52 26" />
-        <path d="M39 63l-14 9M41 38 31 26M62 38l8-13M75 53h15M72 72l12 9M52 80l3 13" />
-      </svg>
-      <svg className="lbg-relic is-bone" viewBox="0 0 120 50">
-        <path d="M26 17a12 12 0 1 0-15 8 12 12 0 1 0 15 8h68a12 12 0 1 0 15-8 12 12 0 1 0-15-8z" />
-      </svg>
-      <Motes />
-    </>
-  ),
-  blueprint: () => (
-    <>
-      <div className="lbg-grid" />
-      <svg className="lbg-plan" viewBox="0 0 200 200">
-        <circle cx="82" cy="82" r="62" /><circle cx="82" cy="82" r="50" strokeDasharray="6 7" />
-        <path d="M54 74a30 30 0 0 1 24-22M126 126l12 12M134 142l8-8 46 46-8 8z" />
-      </svg>
-      <svg className="lbg-plan is-low" viewBox="0 0 200 140">
-        <path d="M8 132V60h54V22h76v50h54v60zM62 60v28M62 106v26M138 72v22M138 112v20" />
-        <path strokeDasharray="5 8" d="M30 132V96h70V44h20" />
-      </svg>
-      <div className="lbg-beam" />
-    </>
-  ),
   globe: () => (
     <>
       <svg className="lbg-globe" viewBox="-104 -104 208 208">

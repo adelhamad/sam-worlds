@@ -1,13 +1,12 @@
 // Contract between the lesson screen (shell) and the exercise widgets.
 import type { Question } from "../../../engine/generators/types";
-import { mechSelfSubmits } from "../../../engine/mech/registry";
 
 /** Kinds that submit by themselves (no CHECK button). */
 const SELF_SUBMITTING = new Set(["pairs", "kit-pairs", "chess-mission", "checkers-mission", "code-run", "code-debug", "lang-pairs", "lang-trace", "lang-give", "lang-memory"]);
 
 export function selfSubmitting(question: Question): boolean {
   const kind = (question.payload as { tour?: unknown } | undefined)?.tour;
-  return question.inputMode === "tour" && typeof kind === "string" && (SELF_SUBMITTING.has(kind) || mechSelfSubmits(kind));
+  return question.inputMode === "tour" && typeof kind === "string" && SELF_SUBMITTING.has(kind);
 }
 
 export interface ExerciseProps {

@@ -13,7 +13,6 @@ import { chessParams } from "../../content/chess/units";
 import { codeParams } from "../../content/code/units";
 import { kitParams } from "../../content/kitCourse";
 import { langParams } from "../../content/langCourse";
-import { mechParams } from "../../content/mechCourse";
 import { tickParams } from "../../content/tick/units";
 import { tourParams } from "../../content/tour/units";
 import { missedDoneSlots, runningPayout } from "../../engine/answers/lessonRewards";
@@ -22,7 +21,6 @@ import type { ChessIntroKey } from "../../engine/chess/types";
 import type { CodeIntroKey } from "../../engine/code/types";
 import type { KitSlide } from "../../engine/kit/types";
 import type { LangParams } from "../../engine/lang/types";
-import type { MechIntro, MechSlot } from "../../engine/mech/types";
 import type { TickIntroKey } from "../../engine/tick/types";
 import { unlockAudio } from "../../engine/feedback/audio";
 import { releaseMic } from "../../engine/feedback/recorder";
@@ -36,7 +34,6 @@ import { KitMeet } from "./kit/KitMeet";
 import { LangMeet } from "./lang/LangMeet";
 import { SpeakBreak } from "./lang/SpeakBreak";
 import { speakOfferOf } from "./lang/speakOffer";
-import { MechMeet } from "./mech/MechMeet";
 import { TickMeet } from "./tick/TickMeet";
 import { AnswerFx, type FxLevel } from "./lesson/AnswerFx";
 import { CheerBreak } from "./lesson/CheerBreak";
@@ -51,7 +48,6 @@ import type { PaneState } from "./lesson/PuzzlePane";
 import { QuestionView } from "./lesson/QuestionView";
 import { lessonTheme, type LessonTheme } from "./lesson/fxThemes";
 import { lessonSound } from "./lesson/lessonSound";
-import { useAmbience } from "./lesson/useAmbience";
 import { useDustMeter, type DustMeterState } from "./lesson/useDustMeter";
 import { COMBO_MILESTONES, useLessonFlow, type LessonFlow, type LessonSheet } from "./lesson/useLessonFlow";
 import "../../ui/tour/tour-base.css";
@@ -77,20 +73,13 @@ type Opening =
   | { kind: "tick"; intro: TickIntroKey }
   | { kind: "kit"; slides: KitSlide[] }
   | { kind: "lang"; params: LangParams }
-  | { kind: "mech"; demo: MechSlot; title: string; lines: string[] }
   | null;
-
-function mechOpening(intro: MechIntro | undefined): Opening {
-  if (intro?.demo) return { kind: "mech", demo: intro.demo, title: intro.title ?? "", lines: intro.lines ?? [] };
-  return intro?.slides?.length ? { kind: "kit", slides: intro.slides } : null;
-}
 
 function openingOf(course: Course, stage: StageDef): Opening {
   if (stage.generator === "kit") {
     const slides = kitParams(stage).intro;
     return slides?.length ? { kind: "kit", slides } : null;
   }
-  if (stage.generator === "mech") return mechOpening(mechParams(stage).intro);
   if (stage.generator === "lang") {
     const params = langParams(stage);
     return params.teach.length + params.letters.length ? { kind: "lang", params } : null;
@@ -248,7 +237,6 @@ function OpeningView({ opening, onStart }: { opening: NonNullable<Opening>; onSt
   const start = () => { unlockAudio(); onStart(); };
   if (opening.kind === "countries") return <MeetIntro codes={opening.codes} onStart={onStart} />;
   if (opening.kind === "kit") return <KitMeet slides={opening.slides} onStart={start} />;
-  if (opening.kind === "mech") return <MechMeet demo={opening.demo} title={opening.title} lines={opening.lines} onStart={start} />;
   if (opening.kind === "lang") return <LangMeet params={opening.params} onStart={start} />;
   if (opening.kind === "code") return <CodeMeet intro={opening.intro} onStart={start} />;
   if (opening.kind === "tick") return <TickMeet intro={opening.intro} onStart={start} />;
@@ -343,7 +331,6 @@ function LessonBody({ theme, course, stage, session }: LessonBodyProps) {
   const clearSession = useGame((s) => s.clearSession);
   const speakOffer = useMemo(() => speakOfferOf(stage), [stage]);
   const flow = useLessonFlow(stage.id, speakOffer);
-  useAmbience(course.worldId);
   const meter = useSessionMeter(stage, session, flow);
   useDevHandle(flow);
 

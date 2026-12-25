@@ -14,8 +14,6 @@ const T = HOME.home;
 const SUBJECTS: CourseSubject[] = ["explore", "think", "create"];
 /** Above this many courses the shelf splits by subject. */
 const GROUP_ABOVE = 6;
-/** The newest courses get the big cards at the top of the shelf while they are new. */
-const FEATURED = ["fossil", "spy"];
 
 type Chip = { kind: "new" | "chest" | "next" | "done"; text: string } | null;
 
@@ -33,7 +31,6 @@ interface CourseCardProps {
   /** Place in its row group: cards arrive one after the other. */
   index: number;
   /** One of the big cards at the top of the shelf. */
-  featured?: boolean;
   onOpen: (course: Course) => void;
 }
 
@@ -55,7 +52,7 @@ function CourseMeter({ status }: { status: CourseStatus }) {
   );
 }
 
-function CourseCard({ course, status, index, featured = false, onOpen }: CourseCardProps) {
+function CourseCard({ course, status, index, onOpen }: CourseCardProps) {
   const live = useLive<HTMLButtonElement>();
   const chip = chipOf(course, status);
   const style = { "--hue": course.hue, "--ink": inkOn(course.hue), "--i": index } as React.CSSProperties;
@@ -64,7 +61,7 @@ function CourseCard({ course, status, index, featured = false, onOpen }: CourseC
     <button
       ref={live}
       type="button"
-      className={["ccard", "home-rise", featured ? "is-featured" : "", chip ? "has-" + chip.kind : ""].join(" ")}
+      className={["ccard", "home-rise", chip ? "has-" + chip.kind : ""].join(" ")}
       style={style}
       data-anim=""
       data-testid={`course-${course.id}`}
@@ -80,7 +77,6 @@ function CourseCard({ course, status, index, featured = false, onOpen }: CourseC
         <span className="ccard-scene"><CourseScene course={course} /></span>
         <span className="ccard-body">
           <span className="ccard-title">{course.title}</span>
-          {featured && status.done === 0 && <span className="ccard-line">{course.tagline}</span>}
           {chip && !corner && (
             <span className={`ccard-status is-${chip.kind}`}>{chip.kind === "done" && <><Icon name="check" size="1.1em" />{" "}</>}{chip.text}</span>
           )}
@@ -105,18 +101,17 @@ export function CourseShelf({ courses, progress, tourChests }: CourseShelfProps)
     sfx.tap();
     navigate(course.path);
   };
-  const featured = courses.filter((course) => course.isNew && FEATURED.includes(course.id));
   // Languages always sit on a shelf of their own; the rest split by subject once there are many.
-  const languages = courses.filter((course) => course.subject === "languages" && !featured.includes(course));
-  const rest = courses.filter((course) => course.subject !== "languages" && !featured.includes(course));
+  const languages = courses.filter((course) => course.subject === "languages");
+  const rest = courses.filter((course) => course.subject !== "languages");
   const bySubject = (subject: CourseSubject) => ({ subject, list: rest.filter((course) => course.subject === subject) });
   const shelves: Array<{ subject: CourseSubject | null; list: Course[] }> = [
     ...(rest.length > GROUP_ABOVE ? SUBJECTS.map(bySubject) : [{ subject: null, list: rest }]),
     bySubject("languages"),
   ];
   shelves[shelves.length - 1].list = languages;
-  const card = (course: Course, index: number, big = false) => (
-    <CourseCard key={course.id} course={course} status={courseStatus(course, progress, tourChests)} index={index % 4} featured={big} onOpen={open} />
+  const card = (course: Course, index: number) => (
+    <CourseCard key={course.id} course={course} status={courseStatus(course, progress, tourChests)} index={index % 4} onOpen={open} />
   );
 
   return (
@@ -125,7 +120,6 @@ export function CourseShelf({ courses, progress, tourChests }: CourseShelfProps)
         <h2 id="home-shelf-title" className="home-h2"><Icon name="rocket" size="1.1em" /> {T.courses}</h2>
         <p className="home-sec-sub">{T.shelfSub}</p>
       </header>
-      {featured.length > 0 && <div className="home-featured">{featured.map((course, index) => card(course, index, true))}</div>}
       {shelves.filter((shelf) => shelf.list.length).map(({ subject, list }) => (
         <div key={subject ?? "all"} className="home-shelf-group">
           {subject && (

@@ -3,9 +3,7 @@ import { arabicScene } from "./arabic";
 import { checkersScene } from "./checkers";
 import { chessScene } from "./chess";
 import { codeScene } from "./code";
-import { fossilScene } from "./fossil";
 import { frenchScene } from "./french";
-import { spyScene } from "./spy";
 import { tickScene } from "./tick";
 import { tourScene } from "./tour";
 
@@ -16,8 +14,6 @@ const SCENES: Record<string, Scene> = {
   checkers: checkersScene,
   code: codeScene,
   tick: tickScene,
-  fossil: fossilScene,
-  spy: spyScene,
   arabic: arabicScene,
   french: frenchScene,
 };

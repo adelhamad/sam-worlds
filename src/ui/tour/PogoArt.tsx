@@ -9,19 +9,18 @@ import { Bulb, Dirt, Ears, Effort, Flames, OrbitStars, PartyStars, Puff, Scarf, 
 import { ANTENNAS, BODY_D, GRIN_MOUTH_D, HAT_ANTENNAS, LIMB_LINE, OPEN_MOUTH_D, POSES, type HandKind, type PogoMood, type Pose } from "./pogoPoses";
 import { Cape } from "./outfits/bodywear";
 import { usePogoOutfit } from "./outfits/outfitContext";
-import { holdsItem, outfitArt, type Outfit } from "./outfits/wardrobe";
+import { outfitArt, type Outfit } from "./outfits/wardrobe";
 
 const TOE = "#4a30bd";
 
 /** A stubby arm hanging from a shoulder at (x, 151): slim at the top, a round
     mitten with a thumb at the end (the thumb points at the body). `hand` adds a
     pointing finger (along the arm) or a raised thumb (outward, so it points up
-    when the arm is held out sideways). An outfit adds a sleeve and a held thing. */
-function Arm({ x, side, fill, hand, sleeve, held }: { x: number; side: "l" | "r"; fill: string; hand?: HandKind; sleeve?: ReactNode; held?: ReactNode }) {
+    when the arm is held out sideways). An outfit adds a sleeve. */
+function Arm({ x, side, fill, hand, sleeve }: { x: number; side: "l" | "r"; fill: string; hand?: HandKind; sleeve?: ReactNode }) {
   const thumb = side === "l" ? x + 10.5 : x - 10.5;
   return (
     <Pivot x={x} y={151} className={`pg-arm pg-arm-${side}`}>
-      {held}
       <circle cx={thumb} cy={173} r={5.4} fill={fill} />
       {hand === "point" && <rect className="pg-finger" x={x - 4} y={182} width={8} height={23} rx={4} fill={fill} stroke={TOE} strokeWidth={1.4} strokeOpacity={0.45} />}
       {hand === "thumb" && <rect className="pg-thumb" x={x + 3} y={169.5} width={18} height={10} rx={5} fill={fill} stroke={TOE} strokeWidth={1.4} strokeOpacity={0.45} />}
@@ -191,7 +190,6 @@ export function PogoArt({ mood }: { mood: PogoMood }) {
             {pose.effort && <Effort />}
             <Arm
               x={55} side="l" fill={paint.limb} sleeve={outfit.Sleeve && <outfit.Sleeve x={55} />}
-              held={outfit.Held && holdsItem(mood) && <outfit.Held x={55} />}
             />
             <Arm x={185} side="r" fill={paint.limb} hand={pose.hand} sleeve={outfit.Sleeve && <outfit.Sleeve x={185} />} />
             {pose.orbit && <OrbitStars />}

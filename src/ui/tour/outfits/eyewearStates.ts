@@ -6,12 +6,6 @@ import type { PogoMood } from "../pogoPoses";
 
 export type EyewearSpot = "on" | "down" | "up" | "askew";
 
-const SHADES: Partial<Record<PogoMood, EyewearSpot>> = {
-  idle: "on", think: "on", wave: "on", talk: "on", zoom: "on", proud: "on", beckon: "on", sneak: "on", hero: "on",
-  wow: "down", oops: "down",
-  dizzy: "askew", splat: "askew",
-};
 const GOGGLES: Partial<Record<PogoMood, EyewearSpot>> = { zoom: "on", dig: "on", dizzy: "askew", splat: "askew" };
 
-export const shadesSpot = (mood: PogoMood): EyewearSpot => SHADES[mood] ?? "up";
 export const gogglesSpot = (mood: PogoMood): EyewearSpot => GOGGLES[mood] ?? "up";
