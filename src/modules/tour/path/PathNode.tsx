@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { TOUR } from "../../../strings/tour";
 import { Icon } from "../../../ui/icons/Icon";
 import { hueStyle } from "./hue";
@@ -41,27 +41,45 @@ function Stars({ count }: { count: number }) {
   );
 }
 
+/** The lock springing off and a ring of sparks, once. */
+function UnlockBurst() {
+  return (
+    <span className="tp-burst" aria-hidden="true">
+      {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i} style={{ "--turn": `${i * 45}deg` } as CSSProperties} />)}
+      <span className="tp-burst-lock"><Icon name="lock" size="1.3em" /></span>
+    </span>
+  );
+}
+
 interface LessonNodeProps {
   item: LessonItem;
   amp: number;
   /** Scroll target on arrival. */
   focus: boolean;
+  /** It has just been unlocked: the lock springs off and the node pops. */
+  fresh: boolean;
   onOpen: (item: LessonItem) => void;
   onLocked: () => void;
 }
 
 /** One lesson on the trail: done (stars, replayable), current (pulsing) or locked. */
-export function LessonNode({ item, amp, focus, onOpen, onLocked }: LessonNodeProps) {
+export function LessonNode({ item, amp, focus, fresh, onOpen, onLocked }: LessonNodeProps) {
   const [nudge, setNudge] = useState(0);
   const { state, stage } = item;
   const locked = state === "locked";
   const style = hueStyle(item.unit.hue, { left: `calc(50% + ${(item.x * amp).toFixed(1)}px)`, top: item.y });
 
   return (
-    <div className={`tp-anchor tp-lesson is-${state}`} style={style} data-focus={focus || undefined}>
+    <div
+      className={`tp-anchor tp-lesson is-${state} ${fresh ? "is-fresh" : ""} ${item.stars === 3 ? "is-gold" : ""}`}
+      style={style}
+      data-focus={focus || undefined}
+      data-live=""
+    >
       {state === "current" && (
         <>
           <span className="tp-ring" aria-hidden="true" />
+          <span className="tp-ring is-second" aria-hidden="true" />
           <span className="tp-tag" aria-hidden="true">{TOUR.path.startTag}</span>
         </>
       )}
@@ -80,9 +98,11 @@ export function LessonNode({ item, amp, focus, onOpen, onLocked }: LessonNodePro
           }
         }}
       >
+        {state === "done" && <span className="tp-shine" style={{ "--late": `${(item.slot % 5) * 0.5}s` } as CSSProperties} aria-hidden="true" />}
         <NodeIcon item={item} />
         {locked && <span className="tp-lock" aria-hidden="true"><Icon name="lock" size="1.3em" /></span>}
       </button>
+      {fresh && <UnlockBurst />}
       {state === "done" && <Stars count={item.stars} />}
     </div>
   );

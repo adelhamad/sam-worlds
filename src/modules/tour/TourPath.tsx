@@ -18,12 +18,16 @@ import { ChestOpening } from "./path/ChestOpening";
 import { courseFamily } from "./path/courseFamilies";
 import { courseOfPath, courseText } from "./path/courseText";
 import { devPadCourses } from "./path/devHook";
-import { prefersReducedMotion, useOpenCourses, usePathAmp, useToast } from "./path/hooks";
-import { buildTourPath, trailPath, type ChestItem, type LessonItem, type TourPathModel } from "./path/layout";
+import { prefersReducedMotion, useFinishedSince, useOpenCourses, usePathAmp, useToast } from "./path/hooks";
+import { buildTourPath, type ChestItem, type LessonItem, type TourPathModel } from "./path/layout";
 import { LessonPopover } from "./path/LessonPopover";
 import { PogoGuide } from "./path/PogoGuide";
 import { LessonNode } from "./path/PathNode";
+import { Landmarks } from "./path/scenery/Landmarks";
+import { Scenery } from "./path/scenery/Scenery";
+import { useLive } from "./path/scenery/useLive";
 import { TopBar } from "./path/TopBar";
+import { Trail } from "./path/Trail";
 import { UnitBanner } from "./path/UnitBanner";
 
 type FocusTarget = { kind: "chest" | "lesson"; id: string } | { kind: "end" };
@@ -50,18 +54,6 @@ function scrollToFocus(root: HTMLElement | null, arriving: boolean): number {
   return requestAnimationFrame(() => window.scrollTo({ top, behavior: "smooth" }));
 }
 
-function Trail({ model, amp }: { model: TourPathModel; amp: number }) {
-  const nodes = model.items.filter((item) => item.kind !== "banner");
-  const points = nodes.map((item) => ({ x: item.x * amp, y: item.y }));
-  const reached = model.finished ? nodes.length : nodes.findIndex((item) => item.kind === "lesson" && item.state === "current") + 1;
-  return (
-    <svg className="tp-trail-svg" width="1" height={model.height} aria-hidden="true">
-      <path className="tp-trail-line" d={trailPath(points)} />
-      <path className="tp-trail-line is-walked" d={trailPath(points.slice(0, reached))} />
-    </svg>
-  );
-}
-
 function CoursePath({ course }: { course: Course }) {
   const navigate = useNavigate();
   const enabled = useGame((s) => Boolean(s.enabledWorlds[course.worldId]));
@@ -76,6 +68,7 @@ function CoursePath({ course }: { course: Course }) {
   const [collectionOpen, setCollectionOpen] = useState(false);
   const [opening, setOpening] = useState<{ unit: CourseUnit; paid: number } | null>(null);
   const trailRef = useRef<HTMLDivElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
 
   const text = courseText(course);
   const family = courseFamily(course);
@@ -86,6 +79,8 @@ function CoursePath({ course }: { course: Course }) {
     () => buildTourPath(course, progress, chests, { mixSlot: family.mixSlot }),
     [course, progress, chests, family.mixSlot],
   );
+  const finishedFrom = useFinishedSince(course.id, model.lessonsDone);
+  useLive(screenRef, course.id, enabled, model.lessonsDone, chests.length, amp);
   const focus = focusTarget(model);
   const current = model.items.find((item): item is LessonItem => item.kind === "lesson" && item.state === "current");
   const picked = model.items.find((item): item is LessonItem => item.kind === "lesson" && item.stage.id === pickedId);
@@ -114,7 +109,8 @@ function CoursePath({ course }: { course: Course }) {
   if (!enabled) return <LockedScreen />;
 
   return (
-    <div className="screen tour tour-path" data-course={course.id}>
+    <div className="screen tour tour-path" data-course={course.id} ref={screenRef}>
+      <Scenery courseId={course.id} />
       <TopBar
         course={course}
         courses={pickable}
@@ -123,9 +119,10 @@ function CoursePath({ course }: { course: Course }) {
       <h1 className="tp-title-inline">{text.title}</h1>
 
       <div className="tp-trail" ref={trailRef} style={{ height: model.height }}>
-        <Trail model={model} amp={amp} />
+        <Landmarks courseId={course.id} model={model} amp={amp} />
+        <Trail model={model} amp={amp} from={finishedFrom} />
         {model.items.map((item) => {
-          if (item.kind === "banner") return <UnitBanner key={item.unit.id} item={item} />;
+          if (item.kind === "banner") return <UnitBanner key={item.unit.id} courseId={course.id} item={item} />;
           if (item.kind === "chest") {
             return (
               <ChestNode
@@ -144,6 +141,7 @@ function CoursePath({ course }: { course: Course }) {
               item={item}
               amp={amp}
               focus={focus.kind === "lesson" && focus.id === item.stage.id}
+              fresh={finishedFrom !== null && item.state === "current"}
               onOpen={(lesson) => { unlockAudio(); tourSfx.pop(); setPickedId(lesson.stage.id); }}
               onLocked={() => nudge(TOUR.path.locked)}
             />
