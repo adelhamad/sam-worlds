@@ -225,6 +225,7 @@
   .tour .ckr-help,
   .tour .ckr-try,
   .tour .ckr-lines li { animation: none; }
+  .tour .ckr-fly { display: none; }
 }
 
 /* a phone held sideways: the goal and the moves stand beside the board, not above it */
