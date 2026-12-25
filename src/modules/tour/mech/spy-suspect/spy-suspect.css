@@ -214,7 +214,7 @@
   .tour .spy-suspect { --ss-gap: 9px; }
 }
 /* a phone on its side: clues beside the board */
-@media (max-height: 520px) and (min-width: 600px) {
+@media (max-height: 520px) and (min-width: 560px) {
   .tour .spy-suspect {
     --ss-h: clamp(50px, calc((100dvh - 210px) / var(--rows)), 100px);
     flex-direction: row;
@@ -231,6 +231,15 @@
   .tour .spy-suspect-teach { --ss-h: 38px; max-width: 560px; display: flex; align-items: center; gap: 14px; }
   .tour .spy-suspect-teach .spy-suspect-strip { width: auto; height: auto; min-height: 46px; flex: 0 0 42%; margin: 0; }
   .tour .spy-suspect-teach .spy-suspect-board { flex: 1; }
+}
+
+/* the shared sideways lesson (lesson/landscape.css): cards and clues use the full height */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .tour .spy-suspect { --ss-h: clamp(50px, min((100dvh - 124px) / var(--rows), 38vw / var(--cols)), 130px); gap: 14px; }
+  .tour .spy-suspect-notes { flex-basis: 40%; gap: 12px; }
+  .tour .spy-suspect-note { min-height: min(76px, (100dvh - 120px) / var(--n)); padding: 6px 22px 6px 13px; gap: 8px; }
+  .tour .spy-suspect-note .spy-suspect-pic { width: 68px; height: 40px; }
+  .tour .spy-suspect-teach { --ss-h: min(50px, (100dvh - 220px) / 3); }
 }
 
 @keyframes spy-suspect-drop { from { opacity: 0; transform: translateY(-16px) rotate(5deg); } }
