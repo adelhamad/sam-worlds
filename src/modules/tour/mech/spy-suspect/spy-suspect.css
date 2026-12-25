@@ -233,22 +233,6 @@
   .tour .spy-suspect-teach .spy-suspect-board { flex: 1; }
 }
 
-/* Three rows of 48 px cards need the height CHECK takes there: while this board
-   is on screen, CHECK moves up beside Pogo's bubble. */
-@media (max-height: 520px) and (min-width: 600px) {
-  .tour.tour-lesson:has(> .tl-exercise .spy-suspect) { --tl-max: 780px; }
-  .tour.tour-lesson:has(> .tl-exercise .spy-suspect) > .tl-ask { padding-right: calc(var(--tl-gutter) + 186px); }
-  .tour.tour-lesson:has(> .tl-exercise .spy-suspect) > .tl-exercise { padding-top: 4px; padding-bottom: 14px; }
-  .tour.tour-lesson:has(> .tl-exercise .spy-suspect) > .tl-footer {
-    position: absolute;
-    top: 72px;
-    right: max(0px, calc((100% - var(--tl-max)) / 2));
-    width: calc(var(--tl-gutter) + 174px);
-    margin: 0;
-    padding: 0 var(--tl-gutter) 0 0;
-  }
-}
-
 @keyframes spy-suspect-drop { from { opacity: 0; transform: translateY(-16px) rotate(5deg); } }
 @keyframes spy-suspect-deal { from { opacity: 0; transform: translateY(18px) scale(0.8); } }
 @keyframes spy-suspect-sway {

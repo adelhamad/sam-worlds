@@ -162,19 +162,9 @@
   .tour .fossil-find-key svg { width: 42px; height: 42px; }
 }
 
-/* A phone on its side: the shell leaves 160 px under Pogo, less than four
-   squares. While this puzzle shows, Pogo and CHECK stand beside the sand. */
+/* A phone on its side: the lesson puts Pogo in a left column (landscape.css) */
 @media (max-height: 520px) and (min-width: 640px) {
-  .tour .fossil-find.is-play .fossil-find-board { --ff-cell: clamp(48px, (100dvh - 76px) / var(--n), 60px); }
-  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) {
-    display: grid;
-    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 372px;
-    padding-inline: max(0px, (100% - 960px) / 2);
-  }
-  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) > .tl-top { grid-area: 1 / 1; }
-  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) > .tl-ask { grid-area: 2 / 1; align-self: center; }
-  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) > .tl-footer { grid-area: 3 / 1; }
-  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) > .tl-exercise { grid-area: 1 / 2 / 4 / 3; }
+  .tour .fossil-find.is-play .fossil-find-board { --ff-cell: clamp(48px, (100dvh - 128px) / var(--n), 60px); }
 }
 
 @keyframes fossil-find-pop { from { opacity: 0; transform: scale(0.3) rotate(-14deg); } to { opacity: 1; transform: none; } }

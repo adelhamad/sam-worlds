@@ -27,7 +27,7 @@ import type { TickIntroKey } from "../../engine/tick/types";
 import { unlockAudio } from "../../engine/feedback/audio";
 import { releaseMic } from "../../engine/feedback/recorder";
 import { LockedScreen } from "../../ui/LockedScreen";
-import { Pogo, type PogoMood } from "../../ui/tour/Pogo";
+import { Pogo, PogoWardrobe, type PogoMood } from "../../ui/tour/Pogo";
 import { TOUR } from "../../strings/tour";
 import { CheckersMeet } from "./checkers/CheckersMeet";
 import { ChessMeet } from "./chess/ChessMeet";
@@ -51,6 +51,7 @@ import type { PaneState } from "./lesson/PuzzlePane";
 import { QuestionView } from "./lesson/QuestionView";
 import { lessonTheme, type LessonTheme } from "./lesson/fxThemes";
 import { lessonSound } from "./lesson/lessonSound";
+import { useAmbience } from "./lesson/useAmbience";
 import { useDustMeter, type DustMeterState } from "./lesson/useDustMeter";
 import { COMBO_MILESTONES, useLessonFlow, type LessonFlow, type LessonSheet } from "./lesson/useLessonFlow";
 import "../../ui/tour/tour-base.css";
@@ -341,6 +342,7 @@ function LessonBody({ theme, course, stage, session }: LessonBodyProps) {
   const clearSession = useGame((s) => s.clearSession);
   const speakOffer = useMemo(() => speakOfferOf(stage), [stage]);
   const flow = useLessonFlow(stage.id, speakOffer);
+  useAmbience(course.worldId);
   const meter = useSessionMeter(stage, session, flow);
   useDevHandle(flow);
 
@@ -390,7 +392,11 @@ export function TourLesson() {
   return (
     <div className="screen tour tour-lesson">
       <LessonBackdrop kind={theme.backdrop} hue={course.hue} />
-      {session && <LessonBody key={session.seed} theme={theme} course={course} stage={stage} session={session} />}
+      {session && (
+        <PogoWardrobe course={course.id}>
+          <LessonBody key={session.seed} theme={theme} course={course} stage={stage} session={session} />
+        </PogoWardrobe>
+      )}
     </div>
   );
 }
