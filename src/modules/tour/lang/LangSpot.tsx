@@ -9,6 +9,7 @@ import type { SpotPayload } from "../../../engine/lang/types";
 import { LANG } from "../../../strings/lang";
 import { tourSound, useDraft, type WidgetProps } from "../exercises/shared";
 import { Script, Speaker } from "./LangFaces";
+import { useSpoken } from "./speaking";
 import { useVoice } from "./useVoice";
 import "./spot.css";
 
@@ -21,6 +22,9 @@ export function LangSpot({ payload, disabled, onDraft }: WidgetProps<SpotPayload
   const [catches, setCatches] = useState(0);
   useDraft(onDraft, picked === null ? null : spotAnswer(picked));
   const heard = payload.words[payload.heard];
+  // While the word is heard a light runs along the WHOLE sentence at one pace:
+  // it follows the voice but never points at the word.
+  const spoken = useSpoken(heard.say);
 
   useEffect(() => {
     if (!ready) return;
@@ -40,7 +44,7 @@ export function LangSpot({ payload, disabled, onDraft }: WidgetProps<SpotPayload
       {ready
         ? (
           <div className="lx-hero is-hear lxs-ear">
-            <Speaker size="big" label={S.listenAgain} onClick={() => say(heard.say)} testId="lang-hear" />
+            <Speaker size="big" label={S.listenAgain} onClick={() => say(heard.say)} testId="lang-hear" voice={heard.say} />
             <button type="button" className="lx-slow" onClick={() => say(heard.say, true)}>{S.slow}</button>
           </div>
         )
@@ -59,6 +63,12 @@ export function LangSpot({ payload, disabled, onDraft }: WidgetProps<SpotPayload
             >
               <Script text={word.text} lang={payload.lang} />
               {word.roman && <span className="lx-roman">{word.roman}</span>}
+              {spoken && (
+                <span
+                  key={spoken.id} className="lxs-glow" aria-hidden="true"
+                  style={{ "--beat": `${Math.round(Math.max(700, spoken.ms) / payload.words.length)}ms` } as CSSProperties}
+                />
+              )}
               {picked === index && <span key={catches} className="lxs-burst" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>}
             </button>
           </span>

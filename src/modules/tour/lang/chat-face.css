@@ -1,0 +1,128 @@
+/* lang-chat — the living faces and the message on its way. The avatars are one
+   shared drawing (src/ui/lang); its parts have no class names, so they are
+   found by how they are drawn: the eyes are the group of exactly two circles,
+   the smile is the only 3-wide unfilled ink line. If a face ever changes, the
+   worst case is a part that keeps still. */
+.tour .lxc-face { position: relative; flex: none; display: inline-block; line-height: 0; }
+.tour .lxc-face .lx-avatar > g { transform-origin: 50px 50px; }
+.tour .lxc-face .lx-avatar g:not([fill]):has(> circle:first-child + circle:last-child) {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: lxf-blink 4.2s linear infinite;
+}
+.tour .lxc-row.is-me .lxc-face .lx-avatar g:not([fill]):has(> circle:first-child + circle:last-child) { animation-delay: -1.7s; }
+.tour .lxc-face .lx-avatar path[fill="none"][stroke="#16123a"][stroke-width="3"]:not([d^="M 40 30"]),
+.tour .lxc-face .lx-avatar path[fill="#8a2f45"] {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.tour .lxc-face .lx-avatar ellipse[fill="#ff8fa8"] { transform-box: fill-box; transform-origin: 50% 50%; transition: transform 0.25s ease, opacity 0.25s ease; }
+@keyframes lxf-blink {
+  0%, 44%, 50%, 90%, 100% { transform: scaleY(1); }
+  47%, 93% { transform: scaleY(0.08); }
+  95% { transform: scaleY(1); }
+}
+
+/* calm: the head sways a little */
+.tour .lxc-face .lx-avatar > g { animation: lxf-sway 4.8s ease-in-out infinite; }
+@keyframes lxf-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2.5deg); }
+}
+/* typing: looks down at the phone, head to one side */
+.tour .lxc-face.is-typing .lx-avatar > g { animation: lxf-typing 0.55s ease-in-out infinite alternate; }
+@keyframes lxf-typing {
+  from { transform: rotate(7deg) translateY(1px); }
+  to { transform: rotate(10deg) translateY(3px); }
+}
+/* talking: the mouth opens and shuts, small nods */
+.tour .lxc-face.is-talk .lx-avatar > g { animation: lxf-nod 0.5s ease-in-out infinite alternate; }
+@keyframes lxf-nod {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(3deg) translateY(-2px); }
+}
+.tour .lxc-face.is-talk .lx-avatar path[fill="none"][stroke="#16123a"][stroke-width="3"]:not([d^="M 40 30"]) {
+  fill: #8a2f45;
+  animation: lxf-say 0.24s ease-in-out infinite alternate;
+}
+.tour .lxc-face.is-talk .lx-avatar path[fill="#8a2f45"] { animation: lxf-say 0.24s ease-in-out infinite alternate; }
+@keyframes lxf-say {
+  from { transform: scale(0.85, 0.7); }
+  to { transform: scale(1, 1.9); }
+}
+/* joy: a message from Sam! Big smile, smiling eyes, pink cheeks, a bounce */
+.tour .lxc-face.is-joy { animation: lxf-hop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) 0.28s 2; }
+.tour .lxc-face.is-joy .lx-avatar > g { animation: lxf-joy 0.42s ease-in-out 0.28s infinite alternate; }
+.tour .lxc-face.is-joy .lx-avatar g:not([fill]):has(> circle:first-child + circle:last-child) { animation: none; transform: scaleY(0.5) scaleX(1.06); }
+.tour .lxc-face.is-joy .lx-avatar path[fill="none"][stroke="#16123a"][stroke-width="3"]:not([d^="M 40 30"]) { fill: #8a2f45; transform: scale(1.35, 1.9); }
+.tour .lxc-face.is-joy .lx-avatar path[fill="#8a2f45"] { transform: scale(1.25, 1.35); }
+.tour .lxc-face.is-joy .lx-avatar ellipse[fill="#ff8fa8"] { transform: scale(1.3); opacity: 1; }
+@keyframes lxf-hop {
+  0%, 100% { transform: translateY(0) scale(1); }
+  40% { transform: translateY(-7px) scale(1.08); }
+}
+@keyframes lxf-joy {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
+}
+.tour .lxc-hearts { position: absolute; left: 50%; top: 0; pointer-events: none; }
+.tour .lxc-hearts svg {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  opacity: 0;
+  animation: lxf-heart 1.3s cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+.tour .lxc-hearts svg:nth-child(1) { --hx: 26px; --hr: 14deg; animation-delay: 0.36s; }
+.tour .lxc-hearts svg:nth-child(2) { --hx: 44px; --hr: -10deg; animation-delay: 0.52s; }
+.tour .lxc-hearts svg:nth-child(3) { --hx: 8px; --hr: -18deg; animation-delay: 0.68s; }
+@keyframes lxf-heart {
+  0% { opacity: 0; transform: translate(12px, 14px) scale(0.3); }
+  25% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--hx), -26px) rotate(var(--hr)) scale(1.15); }
+}
+
+/* ---------- on its way ---------- */
+.tour .tx.lx-chat .lxc-thread { position: relative; }
+.tour .lxc-sky { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: 3; }
+.tour .lxc-plane {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: lxc-fly 0.72s cubic-bezier(0.45, 0.05, 0.4, 1) both;
+}
+.tour .lxc-plane svg { position: absolute; right: 56px; bottom: 34px; width: 54px; height: 37px; }
+@keyframes lxc-fly {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  15% { opacity: 1; }
+  45% { transform: translate(-38%, -14%) scale(1.05); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-72%, -52%) scale(0.75); }
+}
+/* the wind under Sam's bubble as it goes */
+.tour .tx.lx-chat .lxc-out { position: relative; }
+.tour .tx.lx-chat.is-sent .lxc-out::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%) no-repeat 180% 0 / 60% 100%;
+  animation: lxc-shine 0.6s ease-out 0.05s both;
+  pointer-events: none;
+}
+@keyframes lxc-shine {
+  from { background-position: 220% 0; }
+  to { background-position: -160% 0; }
+}
+/* the typing bubble rocks as the words come */
+.tour .tx.lx-chat .lxc-in.is-typing { animation: lxc-hum 0.7s ease-in-out infinite alternate; }
+@keyframes lxc-hum {
+  from { transform: scale(0.97) rotate(-0.8deg); }
+  to { transform: scale(1.03) rotate(0.8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour .lxc-sky, .tour .lxc-hearts { display: none; }
+  .tour .lxc-face .lx-avatar > g { animation: none !important; }
+}

@@ -4,7 +4,7 @@ import { langPayload } from "../../../engine/lang/types";
 import { LANG } from "../../../strings/lang";
 import type { TeachProps } from "../exercises/contract";
 import { TraceCanvas } from "../../../ui/write/TraceCanvas";
-import { MeaningFace, PhraseFace, Speaker } from "./LangFaces";
+import { MeaningFace, Speaker, SpokenFace } from "./LangFaces";
 import { glyphOf } from "./glyphs";
 import { useVoice } from "./useVoice";
 
@@ -26,8 +26,8 @@ export function LangTeach({ question }: TeachProps) {
   return (
     <div className="lx lx-teach" data-testid="lang-teach">
       <div className="lx-teach-card">
-        <PhraseFace card={model} lang={lang} />
-        {canSay(model) && <Speaker label={LANG.ui.listen} onClick={() => say(model)} />}
+        <SpokenFace card={model} lang={lang} />
+        {canSay(model) && <Speaker label={LANG.ui.listen} onClick={() => say(model)} voice={model.say} />}
       </div>
       <div className="lx-teach-means">
         <span className="lx-teach-label">{model.letter ? LANG.meet.soundsLike("") : LANG.ui.means}</span>

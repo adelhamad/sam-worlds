@@ -1,0 +1,110 @@
+/* Things that move with the voice (see speaking.ts): the sound waves beside a
+   big speaker, the ripple on a small one, and the glow that runs along a phrase
+   while it is said. Nothing here moves unless a voice is really playing. */
+
+/* ---------- the big speaker: bars on both sides ---------- */
+.tour .lx-speaker { position: relative; }
+.tour .lx-waves { position: absolute; inset: 0; pointer-events: none; }
+.tour .lx-waves i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 56px;
+  margin: -28px 0 0 -4px;
+  border-radius: 8px;
+  border: 2px solid #16123a;
+  box-sizing: border-box;
+  background: linear-gradient(#a5f3ff, var(--t-go));
+  opacity: 0;
+  transform: translateX(var(--x)) scaleY(0.14);
+  transition: opacity 0.18s ease;
+}
+.tour .lx-waves i:nth-child(1) { --x: 84px; --h: 0.95; --d: 0.42s; }
+.tour .lx-waves i:nth-child(2) { --x: 98px; --h: 0.7; --d: 0.56s; }
+.tour .lx-waves i:nth-child(3) { --x: 112px; --h: 0.48; --d: 0.48s; }
+.tour .lx-waves i:nth-child(4) { --x: 126px; --h: 0.3; --d: 0.62s; }
+.tour .lx-waves i:nth-child(5) { --x: -84px; --h: 0.88; --d: 0.47s; }
+.tour .lx-waves i:nth-child(6) { --x: -98px; --h: 0.74; --d: 0.52s; }
+.tour .lx-waves i:nth-child(7) { --x: -112px; --h: 0.44; --d: 0.44s; }
+.tour .lx-waves i:nth-child(8) { --x: -126px; --h: 0.3; --d: 0.66s; }
+.tour .is-speaking .lx-waves i { opacity: 1; animation: lx-wave var(--d) ease-in-out infinite alternate; }
+.tour .is-speaking .lx-waves i:nth-child(4n) { opacity: 0.55; }
+.tour .is-speaking .lx-waves i:nth-child(4n + 3) { opacity: 0.78; }
+@keyframes lx-wave {
+  from { transform: translateX(var(--x)) scaleY(0.16); }
+  to { transform: translateX(var(--x)) scaleY(var(--h)); }
+}
+.tour .lx-speaker.is-speaking > .ticon { animation: lx-talk 0.36s ease-in-out infinite alternate; }
+@keyframes lx-talk {
+  from { transform: scale(1); }
+  to { transform: scale(1.12); }
+}
+
+/* ---------- the small speaker: rings ---------- */
+.tour .lx-speaker.is-small::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 3px solid var(--t-go);
+  opacity: 0;
+  pointer-events: none;
+}
+.tour .lx-speaker.is-small.is-speaking::after { animation: lx-ripple 0.9s ease-out infinite; }
+@keyframes lx-ripple {
+  from { opacity: 0.8; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.14, 1.4); }
+}
+
+/* ---------- a phrase that lights up as it is said ---------- */
+.tour .lx-sing { display: inline-flex; min-width: 0; max-width: 100%; justify-content: center; }
+.tour .lx-sing .lx-script { --sing: var(--t-gold); }
+/* on a light bubble the gold would vanish: Pogo's violet instead */
+.tour :is(.lx-bubble, .lxc-in) .lx-sing .lx-script { --sing: #7a3ff0; }
+/* The words are painted twice as wide as they are: lit half, plain half, sliding by.
+   One paint over the whole line, so joined letters stay joined. */
+.tour .lx-sing.is-sung .lx-script {
+  background-image: linear-gradient(90deg, var(--sing) 0 46%, currentColor 54% 100%);
+  background-size: 220% 100%;
+  background-position: 100% 0;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lx-sing-ltr var(--say, 900ms) linear both;
+}
+.tour .lx-sing.is-sung.is-ar .lx-script {
+  background-image: linear-gradient(270deg, var(--sing) 0 46%, currentColor 54% 100%);
+  background-position: 0 0;
+  animation-name: lx-sing-rtl;
+}
+@keyframes lx-sing-ltr {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+@keyframes lx-sing-rtl {
+  from { background-position: 0 0; }
+  to { background-position: 100% 0; }
+}
+
+@media (min-width: 600px) {
+  .tour .lx-waves i { width: 10px; height: 72px; margin: -36px 0 0 -5px; }
+  .tour .lx-waves i:nth-child(1) { --x: 100px; }
+  .tour .lx-waves i:nth-child(2) { --x: 118px; }
+  .tour .lx-waves i:nth-child(3) { --x: 136px; }
+  .tour .lx-waves i:nth-child(4) { --x: 154px; }
+  .tour .lx-waves i:nth-child(5) { --x: -100px; }
+  .tour .lx-waves i:nth-child(6) { --x: -118px; }
+  .tour .lx-waves i:nth-child(7) { --x: -136px; }
+  .tour .lx-waves i:nth-child(8) { --x: -154px; }
+}
+/* a phone on its side: the speaker is small, so two short bars a side */
+@media (max-height: 520px) {
+  .tour .lx-waves i { width: 6px; height: 36px; margin: -18px 0 0 -3px; }
+  .tour .lx-waves i:nth-child(1) { --x: 48px; }
+  .tour .lx-waves i:nth-child(2) { --x: 58px; }
+  .tour .lx-waves i:nth-child(5) { --x: -48px; }
+  .tour .lx-waves i:nth-child(6) { --x: -58px; }
+  .tour .lx-waves i:is(:nth-child(3), :nth-child(4), :nth-child(7), :nth-child(8)) { display: none; }
+}

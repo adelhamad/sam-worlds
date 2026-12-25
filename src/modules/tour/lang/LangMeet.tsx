@@ -14,7 +14,9 @@ import { tourSfx } from "../../../engine/feedback/tourSfx";
 import { LANG } from "../../../strings/lang";
 import { PogoSay } from "../../../ui/tour/Pogo";
 import { useCompact } from "../lesson/useCompact";
-import { MeaningFace, PhraseFace, Speaker } from "./LangFaces";
+import { MeaningFace, Speaker, SpokenFace } from "./LangFaces";
+import { placeOf } from "./meetPlace";
+import { MeetScene } from "./MeetScene";
 import { SpeakPanel } from "./SpeakTurn";
 import { speakBusy, speakPogo } from "./speakPogo";
 import { useSpeakReady, useSpeakTurn } from "./useSpeakTurn";
@@ -93,9 +95,11 @@ export function LangMeet({ params, onStart }: LangMeetProps) {
   return (
     <div className="tl-meet lx lx-meet" data-testid="lang-meet" data-slide={index}>
       <button type="button" className="lx-meet-skip" onClick={() => { prime(); onStart(); }} data-testid="lang-meet-skip">{S.skip}</button>
-      <PogoSay mood={live?.mood ?? (index === 0 ? "wave" : undefined)} size={compact ? 84 : 116} text={live?.text ?? slide.title} />
+      <MeetScene place={placeOf(params)} lang={params.lang}>
+        <PogoSay mood={live?.mood ?? (index === 0 ? "wave" : undefined)} size={compact ? 84 : 116} text={live?.text ?? slide.title} />
+      </MeetScene>
       <div key={index} className="lx-meet-card">
-        <PhraseFace card={slide.card} lang={params.lang} />
+        <SpokenFace card={slide.card} lang={params.lang} />
         <div className="lx-meet-means">
           {slide.card.letter ? <span className="lx-en">{S.soundsLike(slide.card.en)}</span> : <MeaningFace card={slide.card} />}
         </div>
@@ -103,7 +107,7 @@ export function LangMeet({ params, onStart }: LangMeetProps) {
         {audible
           ? (
             <div className={`lx-meet-hear${quiet ? " is-quiet" : ""}`}>
-              <Speaker label={LANG.ui.listenAgain} onClick={() => { setMicFor(index); say(slide.card); }} disabled={quiet} testId="lang-meet-hear">{LANG.ui.listenAgain}</Speaker>
+              <Speaker label={LANG.ui.listenAgain} onClick={() => { setMicFor(index); say(slide.card); }} disabled={quiet} testId="lang-meet-hear" voice={slide.card.say}>{LANG.ui.listenAgain}</Speaker>
               <button type="button" className="lx-slow" onClick={() => say(slide.card, true)} disabled={quiet}>{LANG.ui.slow}</button>
             </div>
           )

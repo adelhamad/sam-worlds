@@ -10,9 +10,11 @@ import type { MemoryPayload } from "../../../engine/lang/types";
 import { LANG } from "../../../strings/lang";
 import { tourSound, useTimers, type WidgetProps } from "../exercises/shared";
 import { MeaningFace, PhraseFace } from "./LangFaces";
-import { MemoryBack, Sparkle } from "./MemoryBack";
+import { LinkSpark, MemoryBack, Sparkle } from "./MemoryBack";
+import { linkBetween, type PairLink } from "./sparks";
 import { useVoice } from "./useVoice";
 import "./play.css";
+import "./memory-fx.css";
 
 /** A non-match stays open this long (the shake starts at SHAKE_MS). */
 const LOOK_MS = 1400;
@@ -28,6 +30,8 @@ export function LangMemory({ payload, disabled, onSubmit }: WidgetProps<MemoryPa
   const [open, setOpen] = useState<number[]>([]);
   const [found, setFound] = useState<string[]>([]);
   const [fresh, setFresh] = useState<string | null>(null);
+  const [link, setLink] = useState<PairLink | null>(null);
+  const grid = useRef<HTMLDivElement>(null);
   const [shake, setShake] = useState<number[]>([]);
   const [turns, setTurns] = useState(0);
   const [over, setOver] = useState<Over>(null);
@@ -73,6 +77,8 @@ export function LangMemory({ payload, disabled, onSubmit }: WidgetProps<MemoryPa
       setOpen([]);
       setFound(all);
       setFresh(card.pair);
+      const cardAt = (at: number) => grid.current?.querySelector<HTMLElement>(`[data-testid="lang-mem-${at}"]`) ?? null;
+      setLink(linkBetween(cardAt(open[0]), cardAt(index)));
       later(() => tourSound.match(), MATCH_SOUND_MS);
       if (all.length >= pairs) finish(all.length, used, true);
       return;
@@ -106,7 +112,7 @@ export function LangMemory({ payload, disabled, onSubmit }: WidgetProps<MemoryPa
           </span>
         ))}
       </div>
-      <div className="lxm-grid" data-count={cards.length}>
+      <div ref={grid} className="lxm-grid" data-count={cards.length}>
         {cards.map((card, index) => {
           const isFound = found.includes(card.pair);
           const up = isFound || open.includes(index) || reveal;
@@ -122,7 +128,7 @@ export function LangMemory({ payload, disabled, onSubmit }: WidgetProps<MemoryPa
             >
               <span className="lxm-inner">
                 <span className="lxm-face lxm-back" aria-hidden={up}>
-                  <MemoryBack side={card.side} />
+                  <MemoryBack side={card.side} lang={payload.lang} />
                 </span>
                 <span className="lxm-face lxm-front" aria-hidden={!up}>
                   {card.side === "phrase" ? <PhraseFace card={card.card} lang={payload.lang} /> : <MeaningFace card={card.card} />}
@@ -132,6 +138,7 @@ export function LangMemory({ payload, disabled, onSubmit }: WidgetProps<MemoryPa
             </button>
           );
         })}
+        {link && fresh && <LinkSpark key={fresh} link={link} />}
       </div>
     </div>
   );

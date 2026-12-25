@@ -25,14 +25,22 @@ export function useFlight<T extends HTMLElement>(dep: unknown) {
     if (!to.width || !to.height) return;
     const dx = job.from.left + job.from.width / 2 - (to.left + to.width / 2);
     const dy = job.from.top + job.from.height / 2 - (to.top + to.height / 2);
+    // Small tiles stretch into the throw; the last third is a spring settling.
     const scale = Math.min(1.4, Math.max(0.7, job.from.height / to.height));
     el.animate(
       [
-        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
-        { transform: `translate(${dx * 0.35}px, ${dy * 0.35 - 18}px) scale(${(scale + 1.12) / 2})`, offset: 0.55 },
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, easing: "cubic-bezier(0.3, 0.2, 0.5, 1)" },
+        { transform: `translate(${dx * 0.42}px, ${dy * 0.42 - 26}px) scale(1.18) rotate(${dx > 0 ? 5 : -5}deg)`, offset: 0.36, easing: "cubic-bezier(0.4, 0, 0.7, 0.6)" },
+        { transform: `translate(${dx * -0.05}px, ${dy * -0.05}px) scale(1.1, 0.86)`, offset: 0.66 },
+        { transform: `translate(0, ${dy > 0 ? 3 : -3}px) scale(0.95, 1.07)`, offset: 0.82 },
         { transform: "none" },
       ],
-      { duration: 340, easing: "cubic-bezier(0.3, 0.9, 0.4, 1)" },
+      { duration: 480 },
+    );
+    // What it lands in takes the bump.
+    el.closest<HTMLElement>("[data-nest]")?.animate(
+      [{ scale: "1" }, { scale: "1.035 0.95" }, { scale: "0.99 1.03" }, { scale: "1" }],
+      { duration: 300, delay: 290, easing: "ease-out" },
     );
   }, [dep]);
 

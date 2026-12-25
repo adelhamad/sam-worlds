@@ -1,0 +1,166 @@
+/* lang-memory — thicker cards that really turn over, themed backs, and the
+   light between a found pair. Also the thread of lang-pairs. After play.css. */
+.tour .lxm-grid { position: relative; }
+.tour .lxm-card { perspective: 620px; transition: scale 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) 0.9s; }
+.tour .lxm-inner { transition: transform 0.52s cubic-bezier(0.35, 1.2, 0.45, 1), scale 0.12s ease; }
+
+/* a card has a front, a back, and an edge you see halfway round */
+.tour .lxm-inner::before, .tour .lxm-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: #cdbff7;
+  box-shadow: inset 0 0 0 2px #16123a;
+}
+.tour .lxm-inner::before { transform: translateZ(1.6px); }
+.tour .lxm-inner::after { transform: translateZ(-1.6px); }
+.tour .lxm-card.is-meaning .lxm-inner::before, .tour .lxm-card.is-meaning .lxm-inner::after { background: #f3b6d4; }
+.tour .lxm-back { transform: translateZ(4px); }
+.tour .lxm-front { transform: rotateY(180deg) translateZ(4px); }
+/* it hops off the table as it turns */
+.tour .lxm-card.is-up:not(.is-fresh):not(.is-shake) { animation: lxm-lift 0.52s ease-out; }
+@keyframes lxm-lift {
+  0%, 100% { translate: 0 0; }
+  42% { translate: 0 -12px; }
+}
+/* the shadow it leaves behind */
+.tour .lxm-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px 4px -5px;
+  border-radius: 16px;
+  background: rgba(3, 1, 20, 0.5);
+}
+
+/* ---------- backs ---------- */
+.tour .lxm-card .lxm-face.lxm-back { padding: 0; box-shadow: none; background: #3f27a8; }
+.tour .lxm-back-tile { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour .lxm-back .lxm-back-art { position: absolute; inset: 7%; width: 86%; height: 86%; }
+.tour .lxm-back-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 3px #16123a, inset 0 0 0 6px rgba(255, 255, 255, 0.85), inset 0 -8px 0 rgba(22, 18, 58, 0.35);
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.28) 0 16%, transparent 16.5% 22%, rgba(255, 255, 255, 0.16) 22.5% 27%, transparent 27.5%);
+}
+/* enamel: a fat white rim, a dome of shine, four rivets */
+.tour .lxm-back-rim.is-fr {
+  box-shadow: inset 0 0 0 3px #16123a, inset 0 0 0 8px #fbf8ff, inset 0 0 0 9.5px rgba(22, 18, 58, 0.55), inset 0 -11px 10px rgba(22, 18, 58, 0.3);
+  background: radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 62%);
+}
+.tour .lxm-back-rim i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #b9b3cc);
+  box-shadow: 0 0 0 1.5px #16123a;
+}
+.tour .lxm-back-rim i:nth-child(1) { top: 13px; left: 13px; }
+.tour .lxm-back-rim i:nth-child(2) { top: 13px; right: 13px; }
+.tour .lxm-back-rim i:nth-child(3) { bottom: 13px; left: 13px; }
+.tour .lxm-back-rim i:nth-child(4) { bottom: 13px; right: 13px; }
+
+/* ---------- found: a spark runs across, then the two settle ---------- */
+.tour .lxm-card.is-fresh { animation: lxm-pop 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) 0.42s; }
+.tour .lxm-card.is-found { scale: 0.95; }
+.tour .lxm-link { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.tour .lxm-link > svg { position: absolute; inset: 0; overflow: visible; }
+.tour .lxm-link path { fill: none; }
+.tour .lxm-link > svg path {
+  stroke: #fff3c4;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation: lxm-run 0.95s ease-in-out 0.3s both;
+}
+.tour .lxm-link > svg path.is-glow { stroke: var(--t-gold); stroke-width: 12; stroke-opacity: 0.45; }
+@keyframes lxm-run {
+  0% { stroke-dashoffset: 1; opacity: 1; }
+  45% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+.tour .lxm-link > i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 38px;
+  height: 38px;
+  opacity: 0;
+  offset-rotate: 0deg;
+  animation: lxm-dash 0.95s ease-in-out 0.3s both;
+  filter: drop-shadow(0 0 6px var(--t-gold));
+}
+.tour .lxm-link > i svg { display: block; width: 100%; height: 100%; }
+@keyframes lxm-dash {
+  0% { offset-distance: 0%; opacity: 1; transform: scale(0.5) rotate(0deg); }
+  45% { offset-distance: 100%; opacity: 1; transform: scale(1.25) rotate(180deg); }
+  100% { offset-distance: 100%; opacity: 0; transform: scale(2) rotate(230deg); }
+}
+
+/* =============================================================== pairs: the thread */
+.tour .lx-pairs { position: relative; --gap: 34px; gap: var(--gap); }
+.tour .lx-threads { position: absolute; top: 0; bottom: 0; left: calc(50% - var(--gap) / 2 - 3px); width: calc(var(--gap) + 6px); pointer-events: none; z-index: 1; }
+.tour .lx-thread { position: absolute; inset: 0; }
+.tour .lx-thread svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: lx-sew 0.42s ease-in-out both; }
+.tour .lx-thread path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.tour .lx-thread .is-ink { stroke: #16123a; stroke-width: 9; }
+.tour .lx-thread .is-yarn { stroke: currentColor; stroke-width: 5; }
+.tour .lx-thread .is-twist { stroke: rgba(22, 18, 58, 0.35); stroke-width: 5; stroke-dasharray: 2 7; stroke-linecap: butt; }
+.tour .lx-thread i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid #16123a;
+  background: currentColor;
+  animation: lx-knot 0.3s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+.tour .lx-thread i.is-end { animation-delay: 0.3s; }
+/* sewn from the left tile to the right one */
+@keyframes lx-sew {
+  from { clip-path: inset(-10px 100% -10px -10px); }
+  to { clip-path: inset(-10px -10px -10px -10px); }
+}
+@keyframes lx-knot {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+/* the tile that is picked shows its thread end, waiting */
+.tour .lx-pair { position: relative; }
+.tour .lx-pair.is-selected::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 3px solid #16123a;
+  background: var(--t-go);
+  animation: lx-wait 0.7s ease-in-out infinite alternate;
+}
+.tour .lx-pairs-col.is-left .lx-pair.is-selected::after { right: -9px; }
+.tour .lx-pairs-col.is-right .lx-pair.is-selected::after { left: -9px; }
+@keyframes lx-wait {
+  from { transform: scale(0.85); box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.5); }
+  to { transform: scale(1.15); box-shadow: 0 0 0 7px rgba(34, 211, 238, 0); }
+}
+/* found pairs stay readable: they are tied together, not thrown away */
+.tour .lx-pair.is-done { opacity: 0.6; }
+
+@media (min-width: 600px) {
+  .tour .lx-pairs { --gap: 64px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour .lxm-link { display: none; }
+  .tour .lxm-inner::before, .tour .lxm-inner::after { display: none; }
+  .tour .lxm-back { transform: none; }
+  .tour .lxm-front { transform: none; }
+}
