@@ -75,7 +75,7 @@ export function Screen(props: ScreenProps) {
   const { payload, slots } = props;
   const full = slots.every(Boolean);
   return (
-    <div className={`spy-cipher-screen is-${payload.kind}${payload.backwards ? " is-backwards" : ""}`} role="group" aria-label={SPYCIPHER.message}>
+    <div className={`spy-cipher-screen is-${payload.kind}${payload.backwards ? " is-backwards" : ""}${payload.words.length > 1 ? " is-two-words" : ""}`} role="group" aria-label={SPYCIPHER.message}>
       {payload.kind === "wheel" && <OrderChip payload={payload} />}
       {payload.backwards && <BackwardsRow tokens={payload.words[0]} />}
       <div className="spy-cipher-words"><SlotWords {...props} /></div>

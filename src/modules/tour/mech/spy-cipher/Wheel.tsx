@@ -125,7 +125,7 @@ export function Wheel({ turn, onTurn, disabled = false, lit }: WheelProps) {
           <OuterRing lit={lit?.code} />
           <InnerRing degrees={degrees} lit={lit?.plain} />
           <circle r="80" className="spy-cipher-hub" />
-          <path d="M-58 -40A71 71 0 0 1 20 -68" className="spy-cipher-hub-shine" />
+          <path d="M-70 8A70 70 0 0 1 -52 -47" className="spy-cipher-hub-shine" />
         </g>
       </svg>
       <div className="spy-cipher-knobs">

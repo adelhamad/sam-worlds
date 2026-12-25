@@ -57,7 +57,8 @@ function CardDemo({ level, onPlay }: MechDemoProps) {
   const padded = WORD.map((_, i) => slots[i] ?? null);
   const next = WORD[slots.length];
   const touch = useLoop(() => {
-    if (next) setSlots([...slots, next]);
+    if (slots.some((letter, i) => letter !== WORD[i])) setSlots([]);
+    else if (next) setSlots([...slots, next]);
     else if (pause < 2) setPause(pause + 1);
     else { setPause(0); setSlots([]); }
   }, 1000);

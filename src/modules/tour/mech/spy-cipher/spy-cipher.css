@@ -4,11 +4,9 @@
   --sc-ink: #16123a;
   --sc-amber: #ffc552;
   --sc-dark: #2b1605;
-  --sc-gap: 5px;
-  --sc-cell: clamp(48px, 13cqw, 74px);
-  --sc-disc: clamp(200px, min(58cqw, 44dvh), 360px);
+  --sc-gap: 4px;
   container-type: inline-size;
-  width: 100%; max-width: 580px; margin-inline: auto;
+  width: 100%; max-width: 620px; margin-inline: auto;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .tour .spy-cipher button { font: inherit; touch-action: manipulation; cursor: pointer; }
@@ -16,7 +14,10 @@
 
 /* ---------- the metal case ---------- */
 .tour .spy-cipher-case {
-  position: relative; display: grid; gap: var(--sc-gap); padding: 6px;
+  /* five cells beside the order chip, and the wheel beside two columns of keys, always fit (cqw = the gadget's width) */
+  --sc-cell: clamp(40px, calc((100cqw - 80px) / 5), 84px);
+  --sc-disc: clamp(170px, min(100cqw - 122px, 44dvh), 360px);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sc-gap); padding: 5px;
   border: 3px solid var(--sc-ink); border-radius: 22px;
   background:
     radial-gradient(circle at 50% -20%, rgba(255, 255, 255, 0.28), transparent 55%),
@@ -29,16 +30,17 @@
 
 /* ---------- the amber screen ---------- */
 .tour .spy-cipher-screen {
-  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 6px;
-  min-width: 0; padding: 4px; border: 3px solid var(--sc-ink); border-radius: 15px;
+  position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 4px;
+  min-width: 0; padding: 4px 3px; border: 2px solid var(--sc-ink); border-radius: 16px;
   background:
-    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 4px),
-    radial-gradient(ellipse at 50% 40%, #9a5b12, #5c3108 62%, #3a1d04);
-  box-shadow: inset 0 0 16px rgba(255, 176, 46, 0.35), inset 0 3px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.28);
+    linear-gradient(168deg, rgba(255, 255, 255, 0.16) 0 22%, transparent 22.5%),
+    radial-gradient(circle, rgba(255, 190, 80, 0.3) 1px, transparent 1.4px) 0 0 / 6px 6px,
+    radial-gradient(ellipse 75% 90% at 50% 55%, #b86a08, #5a2c02 60%, #2c1301);
+  box-shadow: inset 0 0 14px rgba(255, 176, 46, 0.6), inset 0 3px 6px rgba(0, 0, 0, 0.5), 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 .tour .spy-cipher-screen.is-backwards { flex-direction: column; gap: 3px; }
 .tour .spy-cipher-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; min-width: 0; }
-.tour .spy-cipher-word { display: flex; justify-content: center; gap: 4px; }
+.tour .spy-cipher-word { display: flex; justify-content: center; gap: 3px; }
 .tour .spy-cipher-cell {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
   width: var(--sc-cell); min-width: 0; padding: 0; border: 0; border-radius: 12px; background: none; color: inherit;
@@ -76,20 +78,23 @@
   background: linear-gradient(100deg, transparent, rgba(255, 233, 176, 0.75) 50%, transparent); animation: spy-cipher-sweep 0.8s 0.18s ease-in-out both;
 }
 
+.tour .is-backwards .spy-cipher-cell, .tour .is-backwards .spy-cipher-cell .spy-cipher-flap { min-height: 48px; }
+.tour .is-two-words .spy-cipher-flap { height: calc(var(--sc-cell) * 0.68); }
+
 /* what to turn */
 .tour .spy-cipher-order {
-  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 40px; padding: 3px 3px;
-  border: 2px solid var(--sc-ink); border-radius: 11px; background: #fff3d1; color: var(--sc-ink); line-height: 1; --sc-cell: 48px;
+  flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; width: 36px; padding: 3px 0;
+  border: 2px solid var(--sc-ink); border-radius: 11px; background: #fff3d1; color: var(--sc-ink); line-height: 1; --sc-cell: 44px;
 }
 .tour .spy-cipher-order .spy-cipher-arrow { width: 24px; height: 24px; }
 .tour .spy-cipher-order b { font-size: 25px; font-weight: 900; }
 .tour .spy-cipher-order-real {
-  display: grid; place-items: center; width: 32px; height: 25px; border-radius: 7px; background: var(--sc-dark); color: var(--sc-amber); font-size: 19px; font-weight: 900;
+  display: grid; place-items: center; width: 29px; height: 25px; margin-top: 1px; border-radius: 7px; background: var(--sc-dark); color: var(--sc-amber); font-size: 19px; font-weight: 900;
 }
 
 /* the backwards message */
 .tour .spy-cipher-back { display: flex; flex-direction: column; align-items: stretch; gap: 1px; }
-.tour .spy-cipher-back-row { display: flex; gap: 4px; }
+.tour .spy-cipher-back-row { display: flex; gap: 3px; }
 .tour .spy-cipher-back-cell { display: grid; place-items: center; width: var(--sc-cell); }
 .tour .spy-cipher-back-way { display: flex; align-items: center; height: 18px; margin-bottom: 3px; color: var(--sc-amber); }
 .tour .spy-cipher-back-way svg { flex: none; width: 24px; height: 16px; margin-right: -2px; }
@@ -106,9 +111,9 @@
 .tour .spy-cipher-card li { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: clamp(36px, 10cqw, 58px); border-radius: 9px; background: rgba(255, 255, 255, 0.7); }
 .tour .spy-cipher-card .spy-cipher-sign { flex: none; width: clamp(28px, 8cqw, 46px); height: clamp(28px, 8cqw, 46px); }
 .tour .spy-cipher-card b { font-size: clamp(21px, 6cqw, 34px); font-weight: 900; line-height: 1; }
-.tour .spy-cipher-strip { grid-template-columns: repeat(9, 1fr); }
-.tour .spy-cipher-strip li { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: clamp(29px, 8.4cqw, 46px); border-radius: 7px; background: rgba(255, 255, 255, 0.7); }
-.tour .spy-cipher-strip i { font-style: normal; font-weight: 800; font-size: clamp(12px, 3.4cqw, 18px); color: #6b4a12; }
+.tour .spy-cipher-strip { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; }
+.tour .spy-cipher-strip li { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px 0; min-height: clamp(32px, 9cqw, 52px); border-radius: 7px; background: rgba(255, 255, 255, 0.7); }
+.tour .spy-cipher-strip i { font-style: normal; font-weight: 800; font-size: clamp(12px, 3.4cqw, 18px); line-height: 1; color: #6b4a12; }
 .tour .spy-cipher-strip b { font-weight: 900; font-size: clamp(18px, 5cqw, 28px); line-height: 1; }
 .tour .spy-cipher-strip .is-blank { background: #4b3da6; }
 .tour .spy-cipher-strip .is-blank i { color: #ffe9b8; }
@@ -118,7 +123,7 @@
 .tour .spy-cipher-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
 .tour .spy-cipher.is-wheel .spy-cipher-pad { grid-template-columns: 1fr 1fr; }
 .tour .spy-cipher button.spy-cipher-key {
-  position: relative; display: grid; place-items: center; min-width: 48px; min-height: clamp(48px, 12cqw, 66px); padding: 0 0 4px;
+  position: relative; display: grid; place-items: center; min-width: 48px; min-height: clamp(48px, 13cqw, 78px); padding: 0 0 4px;
   border: 3px solid var(--sc-ink); border-radius: 14px; background: linear-gradient(#fff, #dfe6ff 80%); color: var(--sc-ink);
   box-shadow: inset 0 -5px 0 #a9b4e6, inset 0 2px 0 #fff; font-size: clamp(24px, 6.4cqw, 34px); font-weight: 900; line-height: 1;
   transition: transform 0.08s ease; animation: spy-cipher-pop 0.36s cubic-bezier(0.2, 0.9, 0.25, 1.3) both; animation-delay: calc(0.12s + var(--i) * 0.03s);
@@ -154,14 +159,14 @@
 }
 .tour .spy-cipher button.spy-cipher-knob:active:not(:disabled) { transform: scale(0.92); }
 .tour .spy-cipher-arrow { width: 28px; height: 28px; }
-.tour .spy-cipher-count { grid-column: 1 / -1; justify-self: center; height: 24px; margin-top: -24px; color: var(--sc-amber); font-size: 23px; font-weight: 900; line-height: 24px; }
+.tour .spy-cipher-count { grid-column: 1 / -1; justify-self: center; height: 22px; color: var(--sc-amber); font-size: 23px; font-weight: 900; line-height: 22px; }
 .tour .spy-cipher-count b { display: block; animation: t-pop 0.25s ease; }
 
 /* ---------- teach ---------- */
 .tour .spy-cipher-teach { --sc-ink: #16123a; --sc-amber: #ffc552; --sc-dark: #2b1605; --sc-cell: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
 .tour .spy-cipher-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
 .tour .spy-cipher-link { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: var(--sc-cell); color: var(--sc-amber); }
-.tour .spy-cipher-link svg { width: 14px; height: 17px; margin: 2px 0; }
+.tour .spy-cipher-link > svg { width: 14px; height: 17px; margin: 2px 0; }
 .tour .spy-cipher-link > .spy-cipher-token { animation: spy-cipher-hop 0.4s calc(0.3s + var(--i) * 0.45s) ease both; }
 .tour .spy-cipher-link > svg { animation: spy-cipher-pop 0.25s calc(0.45s + var(--i) * 0.45s) ease both; }
 .tour .spy-cipher-link .spy-cipher-flap b { animation-delay: calc(0.6s + var(--i) * 0.45s); }
@@ -170,9 +175,9 @@
 
 /* ---------- demo ---------- */
 .tour .spy-cipher.is-demo { max-width: 420px; }
-.tour .spy-cipher.is-demo.is-signs, .tour .spy-cipher.is-demo.is-numbers { --sc-cell: 58px; max-width: 340px; }
-.tour .spy-cipher.is-demo.is-wheel { --sc-disc: clamp(180px, min(56cqw, 34dvh), 260px); }
-.tour .spy-cipher.is-demo.is-wheel .spy-cipher-case { grid-template-columns: auto 1fr; }
+.tour .spy-cipher.is-demo.is-signs, .tour .spy-cipher.is-demo.is-numbers { max-width: 340px; }
+.tour .spy-cipher.is-demo:not(.is-wheel) .spy-cipher-case { --sc-cell: 58px; }
+.tour .spy-cipher.is-demo.is-wheel .spy-cipher-case { --sc-disc: clamp(170px, min(56cqw, 34dvh), 260px); grid-template-columns: auto 1fr; }
 .tour .spy-cipher-demo-side { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
 .tour .spy-cipher-demo-side .spy-cipher-screen { --sc-cell: clamp(30px, 10cqw, 46px); }
 .tour .spy-cipher-screen.is-decoded .spy-cipher-flap { border-color: var(--t-gold); }
@@ -190,14 +195,24 @@
 
 /* ---------- landscape phone: screen and pad left, card / wheel right ---------- */
 @media (max-height: 520px) and (min-width: 640px) {
-  .tour .spy-cipher { --sc-cell: 48px; --sc-disc: 206px; max-width: 760px; }
+  .tour .spy-cipher { max-width: 760px; }
+  .tour .spy-cipher-case { --sc-cell: 48px; --sc-disc: 206px; }
   .tour .spy-cipher:not(.is-demo) .spy-cipher-case { grid-template: "screen tool" auto "pad tool" auto / minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; }
   .tour .spy-cipher.is-wheel:not(.is-demo) .spy-cipher-case { grid-template-columns: minmax(0, 1fr) auto; }
   .tour .spy-cipher:not(.is-demo) .spy-cipher-screen { grid-area: screen; }
   .tour .spy-cipher:not(.is-demo) .spy-cipher-pad { grid-area: pad; grid-template-columns: repeat(4, 1fr); }
   .tour .spy-cipher:not(.is-demo) :is(.spy-cipher-card, .spy-cipher-strip, .spy-cipher-wheel) { grid-area: tool; }
   .tour .spy-cipher button.spy-cipher-key { min-height: 48px; font-size: 25px; }
-  .tour .spy-cipher.is-demo.is-wheel { --sc-disc: 180px; }
+  .tour .is-backwards .spy-cipher-token.is-signs { width: 28px; height: 28px; }
+  .tour .spy-cipher-back-way { height: 14px; margin-bottom: 1px; }
+  .tour .spy-cipher-back-way b { padding-block: 0; font-size: 13px; line-height: 14px; }
+  .tour .spy-cipher-card li { min-height: 38px; }
+  .tour .spy-cipher-card .spy-cipher-sign { width: 28px; height: 28px; }
+  .tour .spy-cipher-card b { font-size: 21px; }
+  .tour .spy-cipher-strip li { min-height: 40px; }
+  .tour .spy-cipher-strip i { font-size: 12px; }
+  .tour .spy-cipher-strip b { font-size: 21px; }
+  .tour .spy-cipher.is-demo.is-wheel .spy-cipher-case { --sc-disc: 180px; }
 }
 
 @keyframes spy-cipher-land { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
@@ -206,3 +221,14 @@
 @keyframes spy-cipher-blink { 50% { opacity: 0.15; } }
 @keyframes spy-cipher-hop { 0% { opacity: 0.35; } 50% { opacity: 1; transform: translateY(-5px) scale(1.12); } }
 @keyframes spy-cipher-sweep { 0% { opacity: 0; transform: translateX(-110%); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateX(320%); } }
+
+/* a tablet's gadget: the small print grows too */
+@media (min-width: 640px) and (min-height: 521px) {
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-order { --sc-cell: 64px; width: 54px; padding: 5px 0; }
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-order .spy-cipher-arrow { width: 36px; height: 36px; }
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-order b { font-size: 34px; }
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-order-real { width: 42px; height: 34px; font-size: 26px; }
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-knob .spy-cipher-arrow, .tour .spy-cipher-key svg { width: 40px; height: 40px; }
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-count { height: 34px; font-size: 34px; line-height: 34px; }
+  .tour .spy-cipher-back-way b { font-size: 18px; }
+}
