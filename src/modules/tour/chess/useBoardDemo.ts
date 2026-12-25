@@ -2,7 +2,7 @@
 // the child can pick it up and carry it to any dot (or tap a dot) — free play.
 // After a few idle seconds the loop takes over again.
 import { useEffect, useState } from "react";
-import { capturedSquare, inCheck, movePiece, pieceAt, pseudoMoves } from "../../../engine/chess/rules";
+import { capturedSquare, inCheck, isCheckmate, movePiece, pieceAt, pseudoMoves } from "../../../engine/chess/rules";
 import type { Move, Position } from "../../../engine/chess/types";
 import type { BoardIntro } from "../../../content/chess/intros";
 import {
@@ -52,7 +52,7 @@ function moveHero(demo: Demo, to: number, step: number, intro: BoardIntro): Demo
   const id = demo.gen * 100 + demo.bursts.length;
   const bursts = [...demo.bursts];
   if (victim && taken !== null) bursts.push({ id, sq: taken, kind: "puff", piece: { type: victim.type, side: victim.side } });
-  else if (crowned) bursts.push({ id, sq: to, kind: "crown" });
+  if (crowned) bursts.push({ id: id + bursts.length - demo.bursts.length, sq: to, kind: "crown" });
   return { ...demo, position, keys: playKeys(demo.position, demo.keys, move), hero: to, step, from: demo.hero, bursts };
 }
 
@@ -65,6 +65,8 @@ export interface BoardDemo {
   bursts: BoardBurst[];
   /** Black's last move, while it can still be answered (en passant). */
   arrows: BoardArrow[];
+  /** The checkmated king (he topples). */
+  fallen: number | null;
   /** True once the child has moved the piece. */
   played: boolean;
   /** Square of the piece the child can carry (null when it has nowhere to go). */
@@ -137,6 +139,7 @@ export function useBoardDemo(intro: BoardIntro): BoardDemo {
   return {
     position: demo.position, keys: demo.keys, dots, tints, bursts: demo.bursts, played, tap, grab, arrows: jumpArrows(demo.position),
     hero: dots.length > 0 ? demo.hero : null,
+    fallen: intro.kind === "mate" && king && isCheckmate(demo.position, "b") ? king.sq : null,
     marks: intro.kind === "mate" ? trappedMarks(demo.position, "b") : {},
   };
 }

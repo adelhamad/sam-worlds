@@ -65,3 +65,14 @@ export function ShieldGlyph({ className = "", size }: GlyphProps) {
     </svg>
   );
 }
+
+/** A little golden crown (a pawn is crowned, a king loses his). */
+export function CrownGlyph({ className = "", size }: GlyphProps) {
+  return (
+    <svg className={`cg cg-crown ${className}`} viewBox="0 0 48 40" style={box(size)} aria-hidden="true" focusable="false">
+      <path className="cg-crown-body" d="M8 34 4.5 12 16 20 24 6 32 20 43.5 12 40 34Z" />
+      <path className="cg-crown-band" d="M9.5 29.5H38.5" />
+      <circle className="cg-crown-gem" cx="24" cy="24" r="3.4" />
+    </svg>
+  );
+}

@@ -140,7 +140,7 @@ export function MissionExercise({ payload, disabled, onSubmit }: WidgetProps<Mis
       <ChessBoard
         position={state.position} pieceKeys={mission.keys} selected={mission.active} hints={mission.hints} dots={mission.dots}
         stars={state.starsLeft} targets={look.targets} tints={tints} arrows={look.arrows} bursts={mission.bursts}
-        wobble={mission.wobble} onSquare={mission.tap} draggable={mission.movable} onGrab={mission.grab}
+        fallen={look.fallen} wobble={mission.wobble} onSquare={mission.tap} draggable={mission.movable} onGrab={mission.grab}
         onDrop={mission.drop} disabled={disabled || phase !== "play"}
       />
       {mission.pending && <PromoPicker onPick={mission.promote} />}
@@ -149,7 +149,9 @@ export function MissionExercise({ payload, disabled, onSubmit }: WidgetProps<Mis
           key={flight.id} className="cx-fly" aria-hidden="true"
           style={{ left: flight.x, top: flight.y, width: flight.size, height: flight.size, "--dx": `${flight.dx}px`, "--dy": `${flight.dy}px` } as CSSProperties}
         >
-          <StarGlyph />
+          <span><StarGlyph /></span>
+          <span><StarGlyph /></span>
+          <span><StarGlyph /></span>
         </span>
       ))}
     </div>

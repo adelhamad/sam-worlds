@@ -53,7 +53,7 @@ export interface Mission {
 }
 
 interface MoveFx {
-  burst: Omit<BoardBurst, "id"> | null;
+  bursts: Array<Omit<BoardBurst, "id">>;
   star: boolean;
 }
 
@@ -71,10 +71,11 @@ function moveFx(payload: MissionPayload, before: MissionState, next: MissionStat
   if (crowned) chessSound.crown();
   else if (next.won && !star) chessSound.win();
 
-  if (victim && taken !== null) return { star, burst: { sq: taken, kind: "puff", piece: { type: victim.type, side: victim.side } } };
-  if (crowned) return { star, burst: { sq: move.to, kind: "crown" } };
-  if (star || next.won) return { star, burst: { sq: move.to, kind: "sparkle" } };
-  return { star, burst: null };
+  const bursts: MoveFx["bursts"] = [];
+  if (victim && taken !== null) bursts.push({ sq: taken, kind: "puff", piece: { type: victim.type, side: victim.side } });
+  if (crowned) bursts.push({ sq: move.to, kind: "crown" });
+  else if (star || (next.won && !victim)) bursts.push({ sq: move.to, kind: "sparkle" });
+  return { star, bursts };
 }
 
 /** The picked piece if it can still move; otherwise the only piece that can. */
@@ -127,7 +128,7 @@ export function useMission(
     if (next === state) return;
     const trail = [...moves, move];
     const fx = moveFx(payload, state, next, move);
-    if (fx.burst) setBursts((now) => [...now, { ...fx.burst, id: now.length } as BoardBurst]);
+    if (fx.bursts.length > 0) setBursts((now) => [...now, ...fx.bursts.map((burst, i) => ({ ...burst, id: now.length + i }))]);
     if (fx.star) onStar(move.to);
     setPlay({ state: next, moves: trail, keys: playKeys(state.position, keys, move) });
     setPicked(move.to); // carry on with the same piece

@@ -13,8 +13,9 @@
   padding: 3px;
   border-radius: 13px;
   border-bottom-width: 4px;
-  box-shadow: none;
+  box-shadow: 0 0 0 1px #a3adff, 0 0 0 3px #16123a;
 }
+.tour .ct-board .cb-field::before { inset: -1.5px; border-radius: 11px; }
 .tour .ct-board .cb-grid { border-radius: 10px; }
 .tour .ct-board .cb-mark.is-ring,
 .tour .ct-board .cb-target,
