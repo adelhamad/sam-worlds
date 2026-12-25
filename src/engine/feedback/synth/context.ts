@@ -1,13 +1,15 @@
 // The one AudioContext of the app, its mute flag and the unlock rule. Nothing
 // here makes a sound: see bus.ts (mixer), cue.ts (one sound) and voices.ts.
+import { DEV_QUIET } from "../devQuiet";
+
 let ctx: AudioContext | null = null;
-let muted = false;
+let muted = DEV_QUIET;
 const muteListeners = new Set<(muted: boolean) => void>();
 const unlockListeners = new Set<() => void>();
 
 export function setMuted(m: boolean): void {
-  muted = m;
-  muteListeners.forEach((listen) => listen(m));
+  muted = m || DEV_QUIET;
+  muteListeners.forEach((listen) => listen(muted));
 }
 
 export function isMuted(): boolean {

@@ -5,6 +5,8 @@
 // src/assets/audio/ and it joins the random rotation on the next build.
 // Songs are NOT precached (keeps first load light); the service worker
 // caches each one the first time it plays (CacheFirst, see vite.config.ts).
+import { DEV_QUIET } from "./devQuiet";
+
 
 export const MUSIC_CREDIT = '♪ Music: Kevin MacLeod (incompetech.com) — CC BY 4.0';
 
@@ -80,6 +82,7 @@ export function startMusic(): void {
     el = new Audio();
     el.preload = "auto";
     el.volume = 0.35;
+    el.muted = DEV_QUIET;
     el.addEventListener("ended", () => {
       if (playing) playRandom();
     });
