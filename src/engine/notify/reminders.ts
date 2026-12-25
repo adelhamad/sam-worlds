@@ -1,28 +1,32 @@
-// Encouragement reminders — friendly invitations about Pogo, the courses and
-// today's quests. There is no server (static build), so these are LOCAL
-// notifications scheduled through the service worker with the Notification
-// Triggers API (TimestampTrigger), which fires even when the app is closed.
-// CAVEAT (checked 2026-11-15): that API never shipped — it was an origin trial
-// and Chrome no longer pursues it; stable Chrome 157 has no TimestampTrigger.
-// So today arming is a graceful no-op almost everywhere (only a Chromium with
-// the experimental flag schedules them). It lights up by itself if a browser
-// ever ships it. When and what:
-// `schedule.ts`. Platform notes and the (unbuilt) push design: docs/NOTIFICATIONS.md.
-import { todayKey } from "../economy/gifts";
+// Pogo's notifications, device side. The web cannot set an alarm for a closed
+// app, so something has to wake the service worker:
+//   push  — the daily sender in api/ (exact enough hours, every platform), once
+//           the owner has added the keys;
+//   sync  — Chrome's periodic background sync, for an installed app on Android /
+//           desktop Chromium: no server at all, but Chrome picks the moment (at
+//           most about twice a day, and less often if the app is rarely opened).
+// Either way the worker shows what the plan on this device says (schedule.ts).
+// Platform notes and setup: docs/NOTIFICATIONS.md.
+import { dayKey, noteSlots, sampleNote, type ReminderContext } from "./schedule";
+import { clearPlan, writePlan } from "./plan";
 import { disablePush, enablePush, notePlayedToday, pushReady } from "./push";
-import { cheerPool, REMINDER_TAG, reminderSchedule, type Cheer, type ReminderContext } from "./schedule";
+import type { Feeling } from "./feelings";
+import { HOME } from "../../strings/home";
 
-export type { Cheer, ReminderContext };
+export type { ReminderContext };
 
-const ICON = "icons/icon-192.png";
 const READY_TIMEOUT_MS = 10_000;
+const SYNC_TAG = "pogo-note";
+const SYNC_EVERY_MS = 12 * 60 * 60 * 1000;
 
-/** Every cheer that rotates through the slots. */
-export const CHEERS: Cheer[] = cheerPool();
-
-export function pickCheer(i: number): Cheer {
-  return CHEERS[((i % CHEERS.length) + CHEERS.length) % CHEERS.length];
+interface PeriodicSync {
+  register: (tag: string, options: { minInterval: number }) => Promise<void>;
+  unregister: (tag: string) => Promise<void>;
 }
+type SyncRegistration = ServiceWorkerRegistration & { periodicSync?: PeriodicSync };
+
+/** How notifications reach this device while the app is closed. */
+export type ReminderWay = "push" | "sync" | "none";
 
 // Callers that do not pass a context (App start, the parent switch) get the
 // one the quest signals bridge registers, so every re-arm is context-aware.
@@ -40,22 +44,25 @@ function currentContext(): ReminderContext | undefined {
   }
 }
 
-interface TriggerCtor {
-  new (timestamp: number): unknown;
-}
-function triggerCtor(): TriggerCtor | null {
-  const w = window as unknown as { TimestampTrigger?: TriggerCtor };
-  return w.TimestampTrigger ?? null;
-}
-
 export function notificationsSupported(): boolean {
   return typeof window !== "undefined" && "Notification" in window && "serviceWorker" in navigator;
 }
 
-/** Reminders can reach a closed app: by push (when the app was built with a
- * push key) or, where a browser has it, the Notification Triggers API. */
-export function timedRemindersSupported(): boolean {
-  return notificationsSupported() && (pushReady() || triggerCtor() !== null);
+async function syncAllowed(): Promise<boolean> {
+  if (typeof window === "undefined" || !("PeriodicSyncManager" in window)) return false;
+  try {
+    // Granted by the browser itself, only to an installed app.
+    const answer = await navigator.permissions.query({ name: "periodic-background-sync" as PermissionName });
+    return answer.state === "granted";
+  } catch {
+    return false;
+  }
+}
+
+export async function reminderWay(): Promise<ReminderWay> {
+  if (!notificationsSupported()) return "none";
+  if (pushReady()) return "push";
+  return (await syncAllowed()) ? "sync" : "none";
 }
 
 export async function requestReminderPermission(): Promise<NotificationPermission> {
@@ -64,58 +71,50 @@ export async function requestReminderPermission(): Promise<NotificationPermissio
 }
 
 /** The service worker registration, or null if it never becomes ready (dev, no SW). */
-function swReady(): Promise<ServiceWorkerRegistration | null> {
+function swReady(): Promise<SyncRegistration | null> {
   const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), READY_TIMEOUT_MS));
   return Promise.race([navigator.serviceWorker.ready, timeout]);
 }
 
-async function clearScheduled(reg: ServiceWorkerRegistration): Promise<void> {
-  const opts = { includeTriggered: true } as unknown as GetNotificationOptions;
-  const existing = await reg.getNotifications(opts);
-  for (const note of existing) {
-    if (note.tag?.startsWith(REMINDER_TAG)) note.close();
-  }
+async function setSync(reg: SyncRegistration, on: boolean): Promise<boolean> {
+  if (!reg.periodicSync) return false;
+  if (!on) await reg.periodicSync.unregister(SYNC_TAG);
+  else await reg.periodicSync.register(SYNC_TAG, { minInterval: SYNC_EVERY_MS });
+  return on;
 }
 
-/** Push path: register the device; a day with a finished lesson is reported so it stays quiet. */
-async function armPush(context: ReminderContext | undefined): Promise<boolean> {
-  const ok = await enablePush();
-  if (ok && context?.playedToday) await notePlayedToday(todayKey());
-  return ok;
+function lastPlayed(now: number, context: ReminderContext | undefined): string | null {
+  const away = context?.playedToday ? 0 : context?.daysAway ?? null;
+  if (away === null) return null;
+  const day = new Date(now);
+  day.setDate(day.getDate() - away);
+  return dayKey(day);
 }
 
 async function arm(now: number, context: ReminderContext | undefined): Promise<boolean> {
   if (!notificationsSupported() || Notification.permission !== "granted") return false;
-  if (pushReady()) return armPush(context ?? currentContext());
-  const Trigger = triggerCtor();
-  if (!Trigger) return false;
   const reg = await swReady();
   if (!reg) return false;
-  await clearScheduled(reg);
-  const slots = reminderSchedule(now, context ?? currentContext());
-  for (const slot of slots) {
-    const options = {
-      body: slot.cheer.body,
-      tag: slot.tag,
-      icon: ICON,
-      badge: ICON,
-      showTrigger: new Trigger(slot.when),
-      data: { url: "." },
-    } as unknown as NotificationOptions;
-    await reg.showNotification(slot.cheer.title, options);
-  }
-  return slots.length > 0;
+  const playedDay = lastPlayed(now, context);
+  await writePlan({ playedDay, slots: noteSlots(now, context), joy: HOME.notes.joy, action: HOME.notes.action });
+  const way = await reminderWay();
+  // Never both: two wake-ups would mean two notifications.
+  if (way !== "sync") await setSync(reg, false).catch(() => false);
+  if (way === "none") return false;
+  if (way === "sync") return setSync(reg, true);
+  const ok = await enablePush();
+  if (ok && playedDay) await notePlayedToday(playedDay);
+  return ok;
 }
 
-// Re-arms run one after another so two callers can never interleave
-// clear / schedule and leave duplicates behind.
+// Re-arms run one after another so two callers can never interleave.
 let queue: Promise<unknown> = Promise.resolve();
 
-/** Clear and re-schedule the next days' cheers (≤ 2 a day, daytime only).
- * Returns false (no-op) when permission isn't granted or the platform can't
- * schedule closed-app triggers. Never throws. */
+/** Write the plan for the next days and make sure something will wake the app.
+ * Returns false when permission isn't granted or nothing can reach the closed
+ * app on this device. Never throws. */
 export function armReminders(now: number, context?: ReminderContext): Promise<boolean> {
-  const run = queue.then(() => arm(now, context)).catch(() => false);
+  const run = queue.then(() => arm(now, context ?? currentContext())).catch(() => false);
   queue = run;
   return run;
 }
@@ -124,20 +123,29 @@ export function disarmReminders(): Promise<void> {
   const run = queue
     .then(async () => {
       if (!notificationsSupported()) return;
+      await clearPlan();
       await disablePush();
       const reg = await swReady();
-      if (reg) await clearScheduled(reg);
+      if (reg) await setSync(reg, false);
     })
     .catch(() => undefined);
   queue = run;
   return run;
 }
 
-/** Show one cheer right now so the parent can confirm reminders work. */
-export async function testCheer(): Promise<void> {
+/** He is here: take Pogo's notifications off the screen. */
+export async function clearShownNotes(): Promise<void> {
   if (!notificationsSupported() || Notification.permission !== "granted") return;
+  const reg = await navigator.serviceWorker.getRegistration();
+  for (const note of (await reg?.getNotifications()) ?? []) note.close();
+}
+
+/** Show one of Pogo's notifications after `delayMs` — the worker waits, so the
+ * screen can be locked meanwhile. Resolves false when it cannot. */
+export async function testNote(feeling: Feeling, delayMs: number): Promise<boolean> {
+  if (!notificationsSupported() || (await requestReminderPermission()) !== "granted") return false;
   const reg = await swReady();
-  if (!reg) return;
-  const cheer = pickCheer(0);
-  await reg.showNotification(cheer.title, { body: cheer.body, icon: ICON, tag: `${REMINDER_TAG}-test`, data: { url: "." } });
+  if (!reg?.active) return false;
+  reg.active.postMessage({ type: "pogo-test", delayMs, note: { feeling, action: HOME.notes.action, ...sampleNote(feeling) } });
+  return true;
 }

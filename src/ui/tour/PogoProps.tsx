@@ -195,3 +195,46 @@ export function Dirt() {
     </g>
   );
 }
+
+const STREAM_L = "M80 111 C64 86 31 88 24 132 C18 168 17 196 15 224";
+const STREAM_R = "M160 111 C176 86 209 88 216 132 C222 168 223 196 225 224";
+/** Drops thrown off the top of the arcs: [x, y, size, class]. */
+const SPLASHES: [number, number, number, string][] = [
+  [28, 92, 1.05, "pg-splash pg-splash-1"], [10, 122, 0.8, "pg-splash pg-splash-2"], [48, 74, 0.75, "pg-splash pg-splash-3"],
+  [212, 92, 1.05, "pg-splash pg-splash-r pg-splash-2"], [230, 122, 0.8, "pg-splash pg-splash-r pg-splash-3"], [192, 74, 0.75, "pg-splash pg-splash-r pg-splash-1"],
+];
+
+/** Crying like a cartoon: an arc of water out of each eye, down to the ground. */
+export function Fountain() {
+  return (
+    <g className="pg-fountain" fill="none" strokeLinecap="round">
+      {[STREAM_L, STREAM_R].map((d) => (
+        <g key={d}>
+          <path d={d} stroke="#3f9be8" strokeWidth={15} />
+          <path d={d} stroke="#8fd9ff" strokeWidth={11} />
+          <path className="pg-stream" d={d} stroke="#fff" strokeWidth={3.6} strokeDasharray="16 22" opacity={0.95} />
+        </g>
+      ))}
+      {SPLASHES.map(([x, y, scale, className]) => (
+        <g key={`${x}`} transform={`translate(${x} ${y}) scale(${scale})`}>
+          <path className={className} d="M0 -9 C5 -2 6.5 1.5 6.5 4.5 A6.5 6.5 0 0 1 -6.5 4.5 C-6.5 1.5 -5 -2 0 -9 Z" fill="#a9e4ff" stroke="#3f9be8" strokeWidth={1.8} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** The puddle his tears make: he stands in it. */
+export function Puddle() {
+  return (
+    <Pivot x={120} y={228} className="pg-puddle">
+      <path d="M-4 229 Q2 217 34 219 Q60 212 94 215 Q132 210 166 215 Q202 212 214 219 Q246 219 244 230 Q232 241 184 239 Q120 245 62 239 Q4 241 -4 229 Z" fill="#8fd9ff" stroke="#3f9be8" strokeWidth={2.4} />
+      <path d="M22 227 Q40 221 62 222 M178 233 Q204 233 220 228" fill="none" stroke="#fff" strokeWidth={3.2} strokeLinecap="round" opacity={0.9} />
+      {[15, 225].map((x) => (
+        <g key={x} transform={`translate(${x} 226)`}>
+          <ellipse className={`pg-ripple ${x > 120 ? "pg-ripple-late" : ""}`} rx={15} ry={4.6} fill="none" stroke="#fff" strokeWidth={2.4} />
+        </g>
+      ))}
+    </Pivot>
+  );
+}

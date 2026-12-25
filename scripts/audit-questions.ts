@@ -16,6 +16,8 @@ import { auditPrint } from "./audit-print";
 import { auditPrintMesh } from "./audit-print-mesh";
 import { auditIcons } from "./audit-icons";
 import { auditPush } from "./audit-push";
+import { auditPushNode } from "./audit-push-node";
+import { auditNotifyWorker } from "./audit-notify-sw";
 import { auditWrite } from "./audit-write";
 import { auditVoices } from "./audit-voices";
 
@@ -24,7 +26,7 @@ const failures: string[] = [
   ...auditTraits(), ...auditTour(), ...auditChess(), ...auditCheckers(), ...auditKit(), ...auditCode(), ...auditTick(), ...auditPrint(), ...auditPrintMesh(),
   ...auditLang(), ...auditMotivators(), ...auditIcons(), ...auditWrite(), ...auditVoices(),
 ];
-failures.push(...(await auditPush()));
+failures.push(...(await auditPush()), ...(await auditPushNode()), ...(await auditNotifyWorker()));
 const stageIds = new Set<string>();
 let sessions = 0;
 let questionsChecked = 0;

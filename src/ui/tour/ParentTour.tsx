@@ -126,31 +126,6 @@ function QuestControls() {
   );
 }
 
-/** Plain-English note on what reminders can and cannot do on each device. */
-function ReminderNote() {
-  return (
-    <>
-      <h3>Reminders and the app badge</h3>
-      <p className="dim">
-        One friendly notification a day about Pogo, the courses and today’s quests — only between 8:00 and
-        19:30, and none on a day he has already finished a lesson. The on/off switch is under “Encouragement
-        reminders”.
-      </p>
-      <p className="dim">
-        They arrive as push notifications, which need a one-time setup by you (keys and a small store on the
-        hosting side — about ten minutes, steps in docs/NOTIFICATIONS.md). Until that is done nothing arrives
-        while the app is closed and the switch says this device can’t. On iPad / iPhone the app must be added
-        to the home screen first.
-      </p>
-      <p className="dim">
-        The app-icon badge works without any setup on installed apps: a number when a quest prize, the quest
-        chest or the daily gift is waiting. On iPad / iPhone, tap the reminders switch once and allow
-        notifications so the badge can show.
-      </p>
-    </>
-  );
-}
-
 /** Controls for Pogo's courses (CLAUDE.md rule 2: persisted state needs view/edit/reset). */
 export function TourControls() {
   const tourChests = useGame((s) => s.tourChests);
@@ -225,7 +200,6 @@ export function TourControls() {
       <ParentShows />
       <ParentPrint />
       <QuestControls />
-      <ReminderNote />
     </section>
   );
 }

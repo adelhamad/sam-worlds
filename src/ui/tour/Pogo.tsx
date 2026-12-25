@@ -10,6 +10,7 @@ import "./pogo-moods.css";
 import "./pogo-arc.css";
 import "./pogo-live.css";
 import "./pogo-acts.css";
+import "./pogo-missing.css";
 import "./outfits/outfits.css";
 import { PogoArt } from "./PogoArt";
 import { PogoTap } from "./PogoTap";

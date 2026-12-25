@@ -1,7 +1,7 @@
 // Push reminders — request handling with its dependencies passed in (the
 // store, the sender, the clock), so the audit can run it with fakes. The two
 // files next to api/ wire the real ones.
-import { messageFor, shouldSend, validDay, validSubscription, type PushMessage, type PushRecord } from "./pushLogic";
+import { dueNow, validDay, validSubscription, type Due, type PushRecord } from "./pushLogic.js";
 
 export interface PushStore {
   all(): Promise<Record<string, PushRecord>>;
@@ -11,7 +11,7 @@ export interface PushStore {
 }
 
 /** Sends one push. Resolves "gone" when the push service says the subscription is dead. */
-export type PushSender = (record: PushRecord, message: PushMessage) => Promise<"sent" | "gone" | "error">;
+export type PushSender = (record: PushRecord, due: Due) => Promise<"sent" | "gone" | "error">;
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -50,7 +50,7 @@ export async function handlePush(request: Request, store: PushStore | null): Pro
     const tz = typeof body.tz === "string" && body.tz.length < 64 ? body.tz : "UTC";
     const id = await subscriptionId(body.subscription.endpoint);
     const before = await store.get(id);
-    await store.set(id, { subscription: body.subscription, tz, playedDay: before?.playedDay });
+    await store.set(id, { subscription: body.subscription, tz, playedDay: before?.playedDay, sentPart: before?.sentPart });
     return json(200, { ok: true });
   }
 
@@ -76,26 +76,32 @@ export interface SendDeps {
   now: Date;
 }
 
-/** GET /api/push-send — called by the daily schedule: one reminder per device that should get one. */
+/** GET /api/push-send — called by the schedule in vercel.json: one reminder per device that should get one. */
 export async function handleSend(request: Request, deps: SendDeps): Promise<Response> {
   if (!deps.store || !deps.send || !deps.cronSecret) return json(503, { ok: false, reason: "push is not set up" });
   if (request.headers.get("authorization") !== `Bearer ${deps.cronSecret}`) return json(401, { ok: false });
   const records = await deps.store.all();
-  const message = messageFor(deps.now);
   let sent = 0;
   let removed = 0;
   let skipped = 0;
+  let failed = 0;
   for (const [id, record] of Object.entries(records)) {
-    if (!shouldSend(record, deps.now)) {
+    const due = dueNow(record, deps.now);
+    if (!due) {
       skipped += 1;
       continue;
     }
-    const outcome = await deps.send(record, message);
-    if (outcome === "sent") sent += 1;
+    const outcome = await deps.send(record, due);
+    if (outcome === "sent") {
+      sent += 1;
+      // Read again: a lesson may have been finished while we were sending.
+      await deps.store.set(id, { ...((await deps.store.get(id)) ?? record), sentPart: due.part });
+    }
+    if (outcome === "error") failed += 1;
     if (outcome === "gone") {
       await deps.store.remove(id);
       removed += 1;
     }
   }
-  return json(200, { ok: true, sent, skipped, removed });
+  return json(200, { ok: true, sent, skipped, removed, failed });
 }

@@ -35,6 +35,7 @@ export function persistSettings(get: () => GameStore): void {
     showsMaySkip: s.showsMaySkip,
     printStudio: s.printStudio,
     questDay: s.questDay,
+    lastLessonDay: s.lastLessonDay,
     questCounters: s.questCounters,
     questClaimed: s.questClaimed,
     questChestDay: s.questChestDay,
@@ -91,6 +92,7 @@ function showSettings(s: SettingsRow | undefined) {
 function questSettings(s: SettingsRow | undefined) {
   return {
     questDay: s?.questDay ?? null,
+    lastLessonDay: s?.lastLessonDay ?? null,
     questCounters: s?.questCounters ?? NO_COUNTERS,
     questClaimed: s?.questClaimed ?? [],
     questChestDay: s?.questChestDay ?? null,

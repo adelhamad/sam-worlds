@@ -1,0 +1,159 @@
+/* Pogo, part six: he misses Sam — hopeful, teary, crying, longing. Comic and
+   sweet, never a tragedy: he says how HE feels, and one lesson cheers him up.
+   Same rules as pogo.css: a static POSE plus MOTION; `.pogo-still` and reduced
+   motion keep the pose (tears stand still) and drop the motion. */
+
+/* ---------- hopeful + teary: big eyes up at him, mittens together ---------- */
+.pogo-hopeful .pg-pupil, .pogo-teary .pg-pupil { transform: translate(0, -3px); }
+.pogo-hopeful .pg-shine, .pogo-teary .pg-shine { animation: pg-shine 1.3s ease-in-out infinite alternate; }
+.pogo-hopeful .pg-arm-l, .pogo-teary .pg-arm-l { transform: rotate(-66deg); animation: pg-please-l 1.5s ease-in-out infinite alternate; }
+.pogo-hopeful .pg-arm-r, .pogo-teary .pg-arm-r { transform: rotate(66deg); animation: pg-please-r 1.5s ease-in-out infinite alternate; }
+.pogo-hopeful .pg-cheeks { opacity: 0.8; }
+.pogo-hopeful .pg-tilt { transform: rotate(-3deg); animation: pg-hope 3.2s ease-in-out infinite; }
+.pogo-hopeful .pg-ear-l { transform: rotate(10deg); }
+.pogo-hopeful .pg-ear-r { transform: rotate(-10deg); }
+
+.pogo-teary .pg-tilt { transform: translateY(3px); animation: pg-sniff 3.4s ease-in-out infinite; }
+.pogo-teary .pg-cheeks { opacity: 0.75; }
+.pogo-teary .pg-ear-l { transform: rotate(-34deg); animation: none; }
+.pogo-teary .pg-ear-r { transform: rotate(34deg); animation: none; }
+.pogo-teary .pg-bulb-dim { opacity: 0.4; }
+.pogo-teary .pg-glow { transform: scale(0.75); opacity: 0.35; animation: none; }
+.pogo-teary .pg-antenna { animation: pg-sway-small 3s ease-in-out infinite; }
+.pogo-teary .pg-scarf-tail { transform: rotate(0deg); animation: none; }
+.pogo-teary .pg-mouth { animation: pg-quiver-lip 0.22s ease-in-out infinite alternate; }
+.pogo-teary .pg-brows { animation: pg-brow-knit 1.7s ease-in-out infinite; }
+.pogo-teary .pg-water { animation: pg-brim 1.7s ease-in-out infinite; }
+.pogo-teary .pg-tear { transform: translate(-7px, 7px) scale(1.7); opacity: 1; animation: pg-well 3.4s ease-in infinite; }
+.pogo-teary .pg-tear path { stroke: #3f9be8; stroke-width: 1.1; }
+
+@keyframes pg-shine {
+  from { transform: scale(0.94) rotate(-4deg); }
+  to { transform: scale(1.07) rotate(5deg); }
+}
+@keyframes pg-please-l {
+  from { transform: rotate(-62deg); }
+  to { transform: rotate(-71deg); }
+}
+@keyframes pg-please-r {
+  from { transform: rotate(62deg); }
+  to { transform: rotate(71deg); }
+}
+@keyframes pg-hope {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg) translateY(-2px); }
+}
+/* two little sniffs, then a breath */
+@keyframes pg-sniff {
+  0%, 52%, 100% { transform: translateY(3px); }
+  58% { transform: translateY(-2px); }
+  63% { transform: translateY(2px); }
+  69% { transform: translateY(-3px); }
+  76% { transform: translateY(3px); }
+}
+@keyframes pg-brim {
+  0%, 100% { transform: translateY(1.5px); }
+  50% { transform: translateY(-1.5px); }
+}
+@keyframes pg-well {
+  0% { transform: translate(-5px, -4px) scale(0); opacity: 0; }
+  12% { opacity: 1; }
+  48% { transform: translate(-6px, 2px) scale(1.5); opacity: 1; }
+  60% { transform: translate(-7px, 7px) scale(1.7); opacity: 1; }
+  88% { transform: translate(-12px, 56px) scale(1.3); opacity: 1; }
+  96%, 100% { transform: translate(-13px, 66px) scale(0.4); opacity: 0; }
+}
+
+/* ---------- crying: the full cartoon fountain ---------- */
+.pogo-crying .pg-tilt { transform: rotate(0deg); animation: pg-bawl 0.9s ease-in-out infinite; }
+.pogo-crying .pg-squash { animation: pg-sob 0.45s ease-in-out infinite alternate; }
+.pogo-crying .pg-cheeks { opacity: 0.95; }
+.pogo-crying .pg-arm-l { transform: rotate(38deg); animation: pg-fist-l 0.45s ease-in-out infinite alternate; }
+.pogo-crying .pg-arm-r { transform: rotate(-38deg); animation: pg-fist-r 0.45s ease-in-out -0.45s infinite alternate; }
+.pogo-crying .pg-ear-l { transform: rotate(-30deg); animation: none; }
+.pogo-crying .pg-ear-r { transform: rotate(30deg); animation: none; }
+.pogo-crying .pg-antenna { animation: pg-sway-fast 0.45s ease-in-out infinite alternate; }
+.pogo-crying .pg-bulb-dim { opacity: 0.3; }
+.pogo-crying .pg-glow { transform: scale(0.8); opacity: 0.4; animation: none; }
+.pogo-crying .pg-mouth { animation: pg-wail 0.45s ease-in-out infinite alternate; }
+.pogo-crying .pg-stream { animation: pg-stream 0.42s linear infinite; }
+.pogo-crying .pg-splash { animation: pg-splash-l 0.9s ease-in infinite; }
+.pogo-crying .pg-splash-r { animation-name: pg-splash-r; }
+.pogo-crying .pg-splash-2 { animation-delay: -0.3s; }
+.pogo-crying .pg-splash-3 { animation-delay: -0.6s; }
+.pogo-crying .pg-puddle { animation: pg-puddle 1.8s ease-in-out infinite; }
+.pogo-crying .pg-ripple { animation: pg-ripple 0.9s ease-out infinite; }
+.pogo-crying .pg-ripple-late { animation-delay: -0.45s; }
+.pogo-crying .pg-shadow { opacity: 0; }
+
+@keyframes pg-bawl {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@keyframes pg-sob {
+  from { transform: scale(1.02, 0.97); }
+  to { transform: scale(0.985, 1.025); }
+}
+@keyframes pg-fist-l {
+  from { transform: rotate(26deg); }
+  to { transform: rotate(48deg); }
+}
+@keyframes pg-fist-r {
+  from { transform: rotate(-26deg); }
+  to { transform: rotate(-48deg); }
+}
+@keyframes pg-wail {
+  from { transform: scale(0.95, 0.9); }
+  to { transform: scale(1.05, 1.08); }
+}
+@keyframes pg-stream {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: -38; }
+}
+@keyframes pg-splash-l {
+  0% { transform: translate(12px, 12px) scale(0.3); opacity: 0; }
+  25% { transform: translate(0, 0) scale(1); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(-14px, 60px) scale(0.7); opacity: 0; }
+}
+@keyframes pg-splash-r {
+  0% { transform: translate(-12px, 12px) scale(0.3); opacity: 0; }
+  25% { transform: translate(0, 0) scale(1); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(14px, 60px) scale(0.7); opacity: 0; }
+}
+@keyframes pg-puddle {
+  0%, 100% { transform: scale(0.97, 1); }
+  50% { transform: scale(1.03, 1.04); }
+}
+@keyframes pg-ripple {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.5); opacity: 0; }
+}
+
+/* ---------- longing: calm, looking out for him ---------- */
+.pogo-longing .pg-tilt { transform: rotate(5deg) translateY(2px); animation: pg-long 5.2s ease-in-out infinite; }
+.pogo-longing .pg-squash { animation: pg-sigh 5.2s ease-in-out infinite; }
+.pogo-longing .pg-pupil { transform: translate(3.5px, -3.5px); }
+.pogo-longing .pg-shine { animation: pg-shine 2.6s ease-in-out infinite alternate; }
+.pogo-longing .pg-lid { animation: pg-blink-long 5.2s linear infinite; }
+.pogo-longing .pg-arm-l { transform: rotate(-8deg); }
+.pogo-longing .pg-arm-r { transform: rotate(-142deg); animation: pg-glass 5.2s ease-in-out infinite; }
+.pogo-longing .pg-ear-l { transform: rotate(-28deg); animation: none; }
+.pogo-longing .pg-ear-r { transform: rotate(28deg); animation: none; }
+.pogo-longing .pg-cheeks { opacity: 0.55; }
+.pogo-longing .pg-bulb-dim { opacity: 0.25; }
+.pogo-longing .pg-glow { transform: scale(0.85); opacity: 0.5; animation: none; }
+.pogo-longing .pg-antenna { animation: pg-sway-small 5.2s ease-in-out infinite; }
+.pogo-longing .pg-scarf-tail { transform: rotate(0deg); animation: none; }
+
+@keyframes pg-long {
+  0%, 100% { transform: rotate(5deg) translateY(2px); }
+  50% { transform: rotate(3deg) translateY(4px); }
+}
+@keyframes pg-blink-long {
+  0%, 60%, 67%, 100% { transform: scaleY(0); }
+  63% { transform: scaleY(1); }
+}
+@keyframes pg-glass {
+  0%, 100% { transform: rotate(-142deg); }
+  50% { transform: rotate(-138deg); }
+}

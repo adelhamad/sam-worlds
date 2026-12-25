@@ -2,7 +2,7 @@
 // on the 240×240 canvas of PogoArt.tsx.
 import type { ReactNode } from "react";
 import {
-  EYE_Y, GRIN_MOUTH_D, INK, LIMB_LINE, MOUTH, OPEN_MOUTH_D, STAR_D, TONGUE, type BrowKind, type Eyes, type MouthKind,
+  EYE_Y, GRIN_MOUTH_D, INK, LIMB_LINE, MOUTH, OPEN_MOUTH_D, STAR_D, TONGUE, WAIL_MOUTH_D, type BrowKind, type Eyes, type MouthKind,
 } from "./pogoPoses";
 
 /** A group whose local origin is (x, y): CSS rotate/scale on it pivots there,
@@ -50,6 +50,39 @@ function OpenEye({ x, side, fill, lid, watery }: EyePaint & { x: number; side: "
   );
 }
 
+/** Huge glossy eyes looking up (he misses Sam): most of the eye is pupil, with
+    three highlights that shimmer. `watery` fills the lower rim with tears. */
+function BigEye({ x, side, fill, lid, watery }: EyePaint & { x: number; side: "l" | "r" }) {
+  const px = x + (side === "l" ? 1.5 : -1.5);
+  const rim = EYE_Y + 11;
+  return (
+    <Pivot x={x} y={EYE_Y} className={`pg-eye pg-eye-${side}`}>
+      <ellipse cx={x} cy={EYE_Y} rx={25.5} ry={28} fill={fill} />
+      <g className="pg-gaze">
+        <Pivot x={px} y={EYE_Y - 1} className="pg-pupil">
+          <ellipse cx={px} cy={EYE_Y - 1} rx={20} ry={22} fill={INK} />
+          <path d={`M${px - 15} ${EYE_Y + 6} Q${px} ${EYE_Y + 14} ${px + 15} ${EYE_Y + 6} Q${px + 11} ${EYE_Y + 19} ${px} ${EYE_Y + 19} Q${px - 11} ${EYE_Y + 19} ${px - 15} ${EYE_Y + 6} Z`} fill="#8a6dff" opacity={0.75} />
+          <Pivot x={px} y={EYE_Y - 1} className="pg-shine">
+            <ellipse cx={px - 6.5} cy={EYE_Y - 10} rx={7.6} ry={8.4} fill="#fff" />
+            <circle cx={px + 9} cy={EYE_Y + 5} r={4.2} fill="#fff" opacity={0.95} />
+            <circle cx={px + 9.5} cy={EYE_Y - 9} r={2.2} fill="#fff" opacity={0.9} />
+          </Pivot>
+        </Pivot>
+      </g>
+      {watery && (
+        <g className="pg-water">
+          <path d={`M${x - 23.4} ${rim} Q${x - 12} ${rim - 6} ${x} ${rim} T${x + 23.4} ${rim} Q${x + 17} ${EYE_Y + 28} ${x} ${EYE_Y + 28} Q${x - 17} ${EYE_Y + 28} ${x - 23.4} ${rim} Z`} fill="#a9e4ff" opacity={0.88} />
+          <path d={`M${x - 14} ${rim + 8} Q${x - 4} ${rim + 13} ${x + 7} ${rim + 10}`} fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
+        </g>
+      )}
+      <Pivot x={x} y={EYE_Y - 29} className="pg-lid">
+        <ellipse cx={x} cy={EYE_Y} rx={26.5} ry={29} fill={lid} />
+        <path d={`M${x - 22} ${EYE_Y + 13} Q${x} ${EYE_Y + 35} ${x + 22} ${EYE_Y + 13}`} fill="none" stroke={INK} strokeWidth={4.5} strokeLinecap="round" />
+      </Pivot>
+    </Pivot>
+  );
+}
+
 /** A dizzy spiral, wound outward from the middle of the eye. */
 function spiral(x: number): string {
   return `M${x} ${EYE_Y} a3 3 0 1 1 6 0 a6 6 0 1 1 -12 0 a9 9 0 1 1 18 0 a12.5 12.5 0 1 1 -25 0`;
@@ -79,17 +112,19 @@ function StarEye({ x, fill }: { x: number; fill: string }) {
   );
 }
 
-const LINE_EYES: Record<"arc" | "shut" | "squeeze", { d: [string, string]; width: number }> = {
+const LINE_EYES: Record<"arc" | "shut" | "squeeze" | "cry", { d: [string, string]; width: number }> = {
   arc: { d: ["M75 117 Q92 93 109 117", "M131 117 Q148 93 165 117"], width: 6.5 },
   shut: { d: ["M76 109 Q92 124 108 109", "M132 109 Q148 124 164 109"], width: 5.5 },
+  cry: { d: ["M74 113 Q92 123 109 104", "M166 113 Q148 123 131 104"], width: 6.5 },
   squeeze: { d: ["M77 97 L105 110 L77 123", "M163 97 L135 110 L163 123"], width: 6.5 },
 };
 
 export function EyeSet({ kind, ...paint }: EyePaint & { kind: Eyes }) {
-  if (kind === "open") {
+  if (kind === "open" || kind === "big") {
+    const Eye = kind === "big" ? BigEye : OpenEye;
     return (
       <g className="pg-eyes">
-        {EYE_XS.map((x, i) => <OpenEye key={x} x={x} side={SIDES[i]} {...paint} />)}
+        {EYE_XS.map((x, i) => <Eye key={x} x={x} side={SIDES[i]} {...paint} />)}
       </g>
     );
   }
@@ -119,6 +154,7 @@ const BROWS: Record<BrowKind, [string, string]> = {
   level: ["M79 85 Q92 82 105 85", "M135 85 Q148 82 161 85"],
   worry: ["M78 89 Q95 86 108 70", "M162 89 Q145 86 132 70"],
   firm: ["M79 79 Q93 80 106 87", "M161 79 Q147 80 134 87"],
+  plead: ["M72 83 Q86 77 103 65", "M168 83 Q154 77 137 65"],
 };
 
 export function Brows({ kind }: { kind: BrowKind }) {
@@ -187,6 +223,23 @@ export function MouthShape({ kind, clip, grinClip }: { kind: MouthKind; clip: st
       );
     case "phew":
       return <ellipse cx={127} cy={149} rx={7.5} ry={6.5} fill={MOUTH} />;
+    case "tremble":
+      return (
+        <g>
+          <path d="M105 156 Q108 145 120 145 Q132 145 135 156 Q131 152 127.5 154.5 Q124 157 120 154.5 Q116 152 112.5 154.5 Q109 157 105 156 Z" fill={MOUTH} stroke={INK} strokeWidth={3.4} strokeLinejoin="round" />
+          <path d="M111 162 Q120 158 129 162" fill="none" stroke={LIMB_LINE} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+        </g>
+      );
+    case "wail":
+      return (
+        <g>
+          <path d={WAIL_MOUTH_D} fill={MOUTH} stroke={INK} strokeWidth={2.4} strokeLinejoin="round" />
+          <path d="M104 160.5 Q106 149 120 149 Q134 149 136 160.5 Q120 155.5 104 160.5 Z" fill={TONGUE} />
+          <path d="M108 136.5 Q120 133.5 132 136.5 L130 141 Q120 138.5 110 141 Z" fill="#fff" />
+        </g>
+      );
+    case "small":
+      return <path d="M112 151 Q120 145 128 151" fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round" />;
     case "smug":
       return (
         <g fill="none" stroke={INK} strokeWidth={5} strokeLinecap="round">

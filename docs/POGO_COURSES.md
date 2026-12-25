@@ -235,7 +235,8 @@ Shared by every course — a new course gets all of it for free.
   block (a static pose plus motion; `.pogo-still` and reduced motion keep the pose).
   Moods: idle, happy, cheer, think, wave, talk, wow, sleep, sad, dizzy, zoom, splat,
   starry; the miss arc oops, worried, focus, determined, relieved, proud, whoa; and
-  giggle, beckon, twirl, flip. Every mood is in the dev gallery `/#/tour/lab/pogo`
+  giggle, beckon, twirl, flip, and the ones for missing Sam: hopeful, teary, crying, longing
+  (see `docs/NOTIFICATIONS.md`; `/#/tour/lab/notify` shows the notification pictures). Every mood is in the dev gallery `/#/tour/lab/pogo`
   (three sizes, plus buttons that play the whole miss arc).
 - **A mistake registers — then gets fixed.** The owner asked that a miss make Pogo show
   feelings so the child senses "I need to fix this and concentrate", without any

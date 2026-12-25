@@ -3,16 +3,17 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { sfx, unlockAudio } from "../../engine/feedback/audio";
-import type { MotivatorLine } from "../../engine/quests/motivator";
+import type { MotivatorLine, Reunion } from "../../engine/quests/motivator";
 import { HOME } from "../../strings/home";
 import { pogoVoice } from "../../engine/feedback/pogoVoice";
 import { TOUR } from "../../strings/tour";
 import { CourseEmblem } from "../tour/CourseEmblem";
-import { Pogo, PogoTap, PogoWardrobe } from "../tour/Pogo";
+import { Confetti, Pogo, PogoTap, PogoWardrobe } from "../tour/Pogo";
 import { usePogoPoke } from "../tour/usePogoPoke";
 import { Glyph, Icon } from "../icons/Icon";
 import { useMedia } from "./hooks";
 import { useLive } from "./live";
+import { useReunion } from "./reunion";
 import { ChestArt } from "./QuestChest";
 import type { NextAction } from "./nextAction";
 
@@ -47,6 +48,8 @@ function HeroSky() {
 export interface PogoCardProps {
   action: NextAction;
   line: MotivatorLine;
+  /** What he says when he missed Sam (null: he did not). Plays once per visit. */
+  reunion: Reunion | null;
   /** Changes when something wonderful happened on the home (quest chest). */
   celebrate: number;
 }
@@ -57,7 +60,9 @@ const giggle = () => {
   pogoVoice.giggle();
 };
 
-export function PogoCard({ action, line, celebrate }: PogoCardProps) {
+export function PogoCard({ action, line: usual, reunion, celebrate }: PogoCardProps) {
+  const beat = useReunion(reunion);
+  const line = beat?.line ?? usual;
   const navigate = useNavigate();
   const live = useLive<HTMLElement>();
   const wide = useMedia("(min-width: 700px)");
@@ -74,7 +79,7 @@ export function PogoCard({ action, line, celebrate }: PogoCardProps) {
     const t = setTimeout(() => setWowDone(celebrate), 2600);
     return () => clearTimeout(t);
   }, [celebrate]);
-  let mood: MotivatorLine["mood"] | undefined = spoken === line.text ? line.mood : undefined;
+  let mood: MotivatorLine["mood"] | undefined = beat || spoken === line.text ? line.mood : undefined;
   if (celebrate > 0 && wowDone !== celebrate) mood = "wow";
   const { main, sub } = labels(action);
   const poke = usePogoPoke(giggle);
@@ -82,9 +87,10 @@ export function PogoCard({ action, line, celebrate }: PogoCardProps) {
   return (
     // Pogo + bubble + button share one grid (pogo-say-right gives the bubble its tail):
     // phone — the button spans the card under them; wider — it sits under the bubble.
-    <section ref={live} data-anim="" className="home-card home-hero pogo-say-right home-rise" style={{ "--i": 1 } as React.CSSProperties}>
+    <section ref={live} data-anim="" data-reunion={beat?.step} className="home-card home-hero pogo-say-right home-rise" style={{ "--i": 1 } as React.CSSProperties}>
       <span className="home-hero-glow" aria-hidden="true" />
       <HeroSky />
+      {beat?.step === "joy" && <Confetti burstKey="reunion" />}
       <PogoWardrobe course={action.course?.id}>
         <PogoTap className="home-hero-pogo" poke={poke} label={TOUR.tapPogo}>
           <Pogo mood={poke.mood ?? mood ?? "talk"} size={wide ? 172 : 124} replayKey={celebrate || undefined} />

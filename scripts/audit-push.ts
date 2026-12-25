@@ -2,7 +2,7 @@
 // an in-memory store and a fake sender: no network, no keys. Hooked into
 // scripts/audit-questions.ts; run alone with `bun scripts/audit-push.ts`.
 import { handlePush, handleSend, subscriptionId, type PushSender, type PushStore } from "../api/_lib/pushHandlers";
-import { PUSH_MESSAGES, localClock, messageFor, shouldSend, type PushRecord } from "../api/_lib/pushLogic";
+import { PUSH_MESSAGES, localClock, dueNow, type PushRecord } from "../api/_lib/pushLogic";
 
 function memoryStore(): PushStore & { data: Map<string, PushRecord> } {
   const data = new Map<string, PushRecord>();
@@ -19,7 +19,7 @@ const post = (body: unknown) => new Request("https://app.test/api/push", { metho
 const cron = (secret?: string) =>
   new Request("https://app.test/api/push-send", { headers: secret ? { authorization: `Bearer ${secret}` } : {} });
 const sub = (name: string) => ({ endpoint: `https://push.test/${name}`, keys: { p256dh: "p".repeat(80), auth: "a".repeat(20) } });
-const WORDS = /\b(wrong|fail\w*|missed|miss you|lose|lost|last chance|hurry|don't forget)\b/i;
+const WORDS = /\b(wrong|fail\w*|missed|lose|lost|last chance|hurry|don't forget)\b/i;
 
 async function checkHandlers(failures: string[]): Promise<void> {
   const must = (ok: boolean, what: string) => { if (!ok) failures.push(`push: ${what}`); };
@@ -45,6 +45,8 @@ async function checkHandlers(failures: string[]): Promise<void> {
   must((await handleSend(cron("s3cret"), { ...deps, store: null })).status === 503, "unconfigured sender answers 503");
   must((await handleSend(cron("s3cret"), deps)).status === 200, "schedule call accepted");
   must(sentTo.length === 1 && sentTo[0] === sub("a").endpoint, `only the daytime device is reached (got ${sentTo.join(", ") || "none"})`);
+  await handleSend(cron("s3cret"), deps);
+  must(sentTo.length === 1, "a repeated schedule call must not send twice");
 
   // A finished lesson keeps that local day quiet; the next day is open again.
   await handlePush(post({ action: "played", endpoint: sub("a").endpoint, day: "2026-01-15" }), store);
@@ -68,18 +70,25 @@ function checkLogic(failures: string[]): void {
   const record = (tz: string, playedDay?: string): PushRecord => ({ subscription: sub("x"), tz, playedDay });
   const at = (iso: string) => new Date(iso);
   if (localClock(at("2026-06-01T20:15:00Z"), "Asia/Dubai").day !== "2026-06-02") failures.push("push: local day must follow the time zone");
-  if (shouldSend(record("Asia/Dubai"), at("2026-06-01T02:00:00Z"))) failures.push("push: 06:00 local is quiet time");
-  if (shouldSend(record("Asia/Dubai"), at("2026-06-01T16:00:00Z"))) failures.push("push: 20:00 local is quiet time");
-  if (!shouldSend(record("Asia/Dubai"), at("2026-06-01T12:30:00Z"))) failures.push("push: 16:30 local should send");
-  if (!shouldSend(record("Not/AZone"), at("2026-06-01T12:30:00Z"))) failures.push("push: a bad time zone falls back to UTC");
-  for (const message of PUSH_MESSAGES) {
+  const due = (iso: string, playedDay?: string, tz = "Asia/Dubai") => dueNow(record(tz, playedDay), at(iso));
+  if (due("2026-06-01T02:00:00Z")) failures.push("push: 06:00 local is quiet time");
+  if (due("2026-06-01T16:00:00Z", "2026-05-30")) failures.push("push: 20:00 local is quiet time");
+  if (due("2026-06-01T12:30:00Z")?.message.feeling !== "waiting") failures.push("push: 16:30 local should send");
+  if (!due("2026-06-01T12:30:00Z", undefined, "Not/AZone")) failures.push("push: a bad time zone falls back to UTC");
+  if (due("2026-06-01T12:30:00Z", "2026-06-01")) failures.push("push: a day with a lesson stays quiet");
+  // Pogo's feelings at both scheduled hours (16:xx and 18:xx in Dubai), by last played day.
+  const story = ["2026-05-31", "2026-05-30", "2026-05-29", "2026-05-28"].map((day) =>
+    [due("2026-06-01T12:59:00Z", day), due("2026-06-01T14:59:00Z", day)].map((one) => one?.message.feeling ?? "-").join("+"));
+  if (story.join(" ") !== "waiting+teary teary+crying crying+crying window+-") failures.push(`push: feelings out of order: ${story.join(" ")}`);
+  for (const [iso, max] of [["2026-06-01T12:00:00Z", 60 * 60], ["2026-06-01T14:59:00Z", 31 * 60]] as const) {
+    if ((due(iso, "2026-05-31")?.ttl ?? Infinity) > max) failures.push(`push: ${iso} may be delivered into the evening`);
+  }
+  for (const message of Object.values(PUSH_MESSAGES)) {
     const text = `${message.title} ${message.body}`;
     if (/\p{Extended_Pictographic}/u.test(text)) failures.push(`push: emoji in "${message.title}"`);
     if (WORDS.test(text)) failures.push(`push: unkind wording in "${message.title}"`);
     if (message.title.split(/\s+/).length > 5 || message.body.split(/\s+/).length > 12) failures.push(`push: "${message.title}" is too long`);
   }
-  const week = new Set(Array.from({ length: 6 }, (_, i) => messageFor(new Date(Date.UTC(2026, 0, 1 + i))).title));
-  if (week.size !== PUSH_MESSAGES.length) failures.push("push: messages should rotate day by day");
 }
 
 export async function auditPush(): Promise<string[]> {
@@ -92,6 +101,6 @@ export async function auditPush(): Promise<string[]> {
 if (import.meta.main) {
   const failures = await auditPush();
   for (const failure of failures) console.error(failure);
-  console.log(failures.length ? `Push audit: ${failures.length} problem(s)` : `Push audit passed: ${PUSH_MESSAGES.length} messages, handlers and quiet hours checked`);
+  console.log(failures.length ? `Push audit: ${failures.length} problem(s)` : `Push audit passed: ${Object.keys(PUSH_MESSAGES).length} messages, handlers and quiet hours checked`);
   process.exit(failures.length ? 1 : 0);
 }

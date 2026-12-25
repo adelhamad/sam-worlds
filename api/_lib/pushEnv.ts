@@ -3,8 +3,8 @@
 // environment variables; when they are missing these return null and the
 // endpoints answer 503, so the feature is simply off.
 import { sendNotification, setVapidDetails, type PushSubscription } from "web-push";
-import type { PushSender, PushStore } from "./pushHandlers";
-import type { PushRecord } from "./pushLogic";
+import type { PushSender, PushStore } from "./pushHandlers.js";
+import type { PushRecord } from "./pushLogic.js";
 
 const KEY = "push:subs";
 
@@ -58,9 +58,9 @@ export function realSender(): PushSender | null {
   const subject = process.env.VAPID_SUBJECT;
   if (!publicKey || !privateKey || !subject) return null;
   setVapidDetails(subject, publicKey, privateKey);
-  return async (record, message) => {
+  return async (record, due) => {
     try {
-      await sendNotification(record.subscription as PushSubscription, JSON.stringify(message), { TTL: 6 * 60 * 60 });
+      await sendNotification(record.subscription as PushSubscription, JSON.stringify(due.message), { TTL: due.ttl, urgency: "high" });
       return "sent";
     } catch (error) {
       const status = (error as { statusCode?: number }).statusCode;

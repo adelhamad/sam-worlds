@@ -1,10 +1,11 @@
-// When the friendly reminders fire and what each one says — pure, so it can be
-// printed and audited without a browser. At most two a day (late morning and
-// after school, device local time), never in quiet hours, for the next few
-// days. A day on which Sam already finished a lesson gets no more reminders.
-// No guilt, no urgency: every cheer points at something good that is waiting.
+// What Pogo's notifications say and when they may show — pure, so it can be
+// audited without a browser. Every visit writes the next two weeks as a list of
+// time windows (see plan.ts); whoever wakes the closed app (a push, or Chrome's
+// periodic sync) finds the window it is in. At most two a day, daytime only,
+// and a day with a finished lesson stays quiet. How Pogo feels: feelings.ts.
 import { COURSES } from "../../content/courses";
 import { HOME } from "../../strings/home";
+import { feelingFor, LATE_FROM_MIN, type Feeling } from "./feelings";
 
 export interface Cheer {
   title: string;
@@ -19,97 +20,92 @@ export interface ReminderContext {
   nextLesson: string | null;
   /** A unit treasure chest is ready to open on some course path. */
   chestWaiting: boolean;
-  /** A lesson was finished today — today's remaining slots stay quiet. */
+  /** A lesson was finished today — the rest of today stays quiet. */
   playedToday?: boolean;
+  /** Whole days since the last finished lesson (null = never played). */
+  daysAway: number | null;
 }
 
-export interface ReminderSlot {
-  /** Epoch ms the notification should show. */
-  when: number;
-  /** Notification tag (`sam-reminder-<day>-<slot>`) — the same slot replaces itself. */
-  tag: string;
-  cheer: Cheer;
+export interface NoteSlot extends Cheer {
+  /** `<day>-<part>`: a window shows one note, once. */
+  id: string;
+  /** Epoch ms: the note may show from … until. */
+  from: number;
+  until: number;
+  feeling: Feeling;
 }
 
-export const REMINDER_TAG = "sam-reminder";
-/** Local times of the daily slots: late morning and after school. */
-export const REMINDER_SLOTS = [
-  { key: "am", hour: 10, minute: 30 },
-  { key: "pm", hour: 16, minute: 30 },
-] as const;
-/** Quiet hours: nothing before 08:00 or after 19:30. */
+/** Quiet hours: nothing before 08:00 or after 19:30, device time. */
 export const QUIET_BEFORE_MIN = 8 * 60;
 export const QUIET_AFTER_MIN = 19 * 60 + 30;
-/** Today plus the next three days; re-armed on every visit. */
-export const REMINDER_DAYS = 4;
-/** A slot this close to "now" is skipped (Sam is probably still here). */
+export const NOTE_DAYS = 14;
+/** He was just here: nothing for this long. */
 export const MIN_LEAD_MS = 45 * 60 * 1000;
 
-const C = HOME.cheers;
+const PARTS = [
+  { key: "day", from: QUIET_BEFORE_MIN, until: LATE_FROM_MIN },
+  { key: "eve", from: LATE_FROM_MIN, until: QUIET_AFTER_MIN },
+] as const;
 
-/** Every reminder that can rotate in (one per course, plus the general ones). */
+const C = HOME.cheers;
+const N = HOME.notes;
+
+/** The friendly invitations of a normal day (one per course, plus general ones). */
 export function cheerPool(): Cheer[] {
   const courses = COURSES.map((course, i) => C.course[i % C.course.length](course.title, course.icon));
-  return [C.quests, C.gift, ...courses, ...C.general];
+  return [...N.waiting, C.quests, C.gift, ...courses, ...C.general];
 }
 
-/** Every reminder text there is (for the audit). `lesson` fills the "next lesson" cheer. */
+/** Every notification text there is (for the audit). `lesson` fills the "next lesson" cheer. */
 export function allCheers(lesson: string): Cheer[] {
-  return [C.chest, C.next(lesson), ...cheerPool()];
+  return [C.chest, C.next(lesson), ...cheerPool(), ...N.teary, ...N.crying, ...N.window, N.joy];
 }
 
-/** The most relevant cheer for the first slot, if anything specific is waiting. */
+/** The most relevant invitation, if anything specific is waiting. */
 export function leadCheer(context: ReminderContext | undefined): Cheer | null {
   if (!context) return null;
   if (context.chestWaiting) return C.chest;
   if (context.nextLesson) return C.next(context.nextLesson);
-  if (context.questsOpenToday > 0) return C.quests;
-  return null;
+  return context.questsOpenToday > 0 ? C.quests : null;
+}
+
+/** The example the Parent Section shows and sends as a test. */
+export function sampleNote(feeling: Feeling): Cheer {
+  return feeling === "joy" ? N.joy : N[feeling][0];
 }
 
 const pad = (value: number) => String(value).padStart(2, "0");
+export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dayNumber = (d: Date) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
 
-function dayKey(d: Date): string {
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
-function inDaytime(d: Date): boolean {
-  const minutes = d.getHours() * 60 + d.getMinutes();
-  return minutes >= QUIET_BEFORE_MIN && minutes <= QUIET_AFTER_MIN;
-}
-
-function dayNumber(d: Date): number {
-  return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000);
-}
-
-/** The slots to schedule from `now` (device local time), with their cheers:
- * the next REMINDER_DAYS days that still have a slot (a quiet "played today"
- * is skipped, not counted). Each calendar slot has its own rotating cheer; the
- * first one is replaced by the most relevant cheer when something is waiting. */
-export function reminderSchedule(now: number, context?: ReminderContext): ReminderSlot[] {
-  const start = new Date(now);
-  const times: { when: number; tag: string; rotation: number }[] = [];
-  let days = 0;
-  for (let offset = 0; offset <= REMINDER_DAYS && days < REMINDER_DAYS; offset++) {
-    if (offset === 0 && context?.playedToday) continue;
-    let any = false;
-    REMINDER_SLOTS.forEach((slot, slotIndex) => {
-      const at = new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset, slot.hour, slot.minute);
-      if (at.getTime() < now + MIN_LEAD_MS || !inDaytime(at)) return;
-      const rotation = dayNumber(at) * REMINDER_SLOTS.length + slotIndex;
-      times.push({ when: at.getTime(), tag: `${REMINDER_TAG}-${dayKey(at)}-${slot.key}`, rotation });
-      any = true;
-    });
-    if (any) days++;
+function textFor(feeling: Feeling, turn: number, lead: Cheer | null): Cheer {
+  if (feeling === "waiting") {
+    const pool = cheerPool();
+    return lead ?? pool[turn % pool.length];
   }
-  const lead = leadCheer(context);
-  const pool = cheerPool();
-  const slots: ReminderSlot[] = [];
-  times.forEach(({ when, tag, rotation }, i) => {
-    let cheer = i === 0 && lead ? lead : pool[rotation % pool.length];
-    // Never the same cheer twice in a row (the lead, or a neighbour pushed along by it).
-    for (let step = 1; i > 0 && cheer === slots[i - 1].cheer && step < pool.length; step++) cheer = pool[(rotation + step) % pool.length];
-    slots.push({ when, tag, cheer });
-  });
+  return feeling === "joy" ? N.joy : N[feeling][turn % N[feeling].length];
+}
+
+/** Days when Pogo only waits (never played) or sits at his window get one note, not two. */
+const once = (feeling: Feeling) => feeling === "waiting" || feeling === "window";
+
+/** The windows of the next two weeks, as things stand now. */
+export function noteSlots(now: number, context?: ReminderContext): NoteSlot[] {
+  const start = new Date(now);
+  const away = context?.playedToday ? 0 : context?.daysAway ?? null;
+  let lead = leadCheer(context);
+  const slots: NoteSlot[] = [];
+  for (let offset = context?.playedToday ? 1 : 0; offset < NOTE_DAYS; offset++) {
+    for (const part of PARTS) {
+      const at = (minutes: number) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + offset, 0, minutes);
+      const from = Math.max(at(part.from).getTime(), now + MIN_LEAD_MS);
+      const until = at(part.until).getTime();
+      const feeling = feelingFor(away === null ? null : away + offset, part.from);
+      if (from >= until || (part.key === "eve" && once(feeling))) continue;
+      const cheer = textFor(feeling, dayNumber(at(part.from)), lead);
+      if (cheer === lead) lead = null; // what is waiting now leads once
+      slots.push({ id: `${dayKey(at(part.from))}-${part.key}`, from, until, feeling, ...cheer });
+    }
+  }
   return slots;
 }

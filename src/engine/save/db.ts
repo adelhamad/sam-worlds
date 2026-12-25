@@ -94,6 +94,8 @@ export interface SettingsRow {
   printStudio?: StudioSave;
   /** Daily quests (rides this row too): today's counters, collected quests, chest, quest days. */
   questDay?: string | null;
+  /** Local day of the last finished lesson anywhere. */
+  lastLessonDay?: string | null;
   questCounters?: { lessons: number; firstTry: number; combo: number; dust: number; perfect: number };
   questClaimed?: string[];
   questChestDay?: string | null;

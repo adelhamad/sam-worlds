@@ -1,6 +1,7 @@
 // Pogo's moods as data: which eyes, mouth, brows, antenna and props each one
 // draws. The drawing lives in PogoArt.tsx / PogoFace.tsx / PogoProps.tsx, the
-// motion in pogo.css, pogo-moods.css, pogo-arc.css, pogo-live.css and pogo-acts.css.
+// motion in pogo.css, pogo-moods.css, pogo-arc.css, pogo-live.css, pogo-acts.css
+// and pogo-missing.css.
 
 export type PogoMood =
   | "idle" // breathing, blinking, antenna sway
@@ -32,14 +33,19 @@ export type PogoMood =
   // acting, for the adventure courses (pogo-acts.css)
   | "dig" // bent over the sand, scooping with both mittens
   | "sneak" // on tiptoe, paws up, eyes going sideways
-  | "hero"; // chest out, one mitten to the sky, cape in the wind
+  | "hero" // chest out, one mitten to the sky, cape in the wind
+  // he misses Sam (home + notification pictures, pogo-missing.css; see feelings.ts)
+  | "hopeful" // looking up with big shiny eyes, mittens together: "will you come?"
+  | "teary" // the same eyes brim over: trembling lip, one tear welling up
+  | "crying" // a comic fountain from both eyes, wide mouth, a puddle
+  | "longing"; // quiet: ears down, gazing out for him, one mitten on the glass
 
-export type Eyes = "open" | "arc" | "shut" | "squeeze" | "dizzy" | "star";
+export type Eyes = "open" | "arc" | "shut" | "squeeze" | "dizzy" | "star" | "big" | "cry";
 export type MouthKind =
   | "smile" | "open" | "o" | "hmm" | "talk" | "snooze" | "frown" | "grin" | "oof" | "wavy"
-  | "flat" | "tongue" | "bite" | "phew" | "smug";
+  | "flat" | "tongue" | "bite" | "phew" | "smug" | "tremble" | "wail" | "small";
 export type AntennaKind = "curve" | "straight" | "curl" | "droop";
-export type BrowKind = "soft" | "ask" | "sad" | "high" | "bold" | "level" | "worry" | "firm";
+export type BrowKind = "soft" | "ask" | "sad" | "high" | "bold" | "level" | "worry" | "firm" | "plead";
 /** What the right mitten does beyond swinging: point a finger, a thumbs-up, or
     show its palm ("wait"). */
 export type HandKind = "point" | "thumb" | "palm";
@@ -54,6 +60,8 @@ export interface Pose {
   zzz?: boolean;
   /** A tear on the left cheek and a watery shine in the eyes. */
   tear?: boolean;
+  /** Streams of tears from both eyes and the puddle they make (comic, not sad). */
+  fountain?: boolean;
   /** Little stars circling the head. */
   orbit?: boolean;
   /** Jet-boot flames. */
@@ -99,6 +107,10 @@ export const POSES: Record<PogoMood, Pose> = {
   dig: { eyes: "open", mouth: "tongue", antenna: "curve", brows: "firm", dirt: true },
   sneak: { eyes: "open", mouth: "smug", antenna: "curl", brows: "ask" },
   hero: { eyes: "open", mouth: "grin", antenna: "straight", brows: "bold", sparkles: true, cape: true },
+  hopeful: { eyes: "big", mouth: "smile", antenna: "curve", brows: "plead" },
+  teary: { eyes: "big", mouth: "tremble", antenna: "droop", brows: "plead", tear: true },
+  crying: { eyes: "cry", mouth: "wail", antenna: "droop", brows: "plead", fountain: true },
+  longing: { eyes: "big", mouth: "small", antenna: "droop", brows: "plead" },
 };
 
 /** Stalk path from the head (120,60) and where its bulb ends up. */
@@ -125,4 +137,6 @@ export const STAR_D = "M0 -8 Q1.2 -1.2 8 0 Q1.2 1.2 0 8 Q-1.2 1.2 -8 0 Q-1.2 -1.
 export const EYE_Y = 110;
 export const OPEN_MOUTH_D = "M102 139 Q120 135 138 139 Q138 165 120 165 Q102 165 102 139 Z";
 export const GRIN_MOUTH_D = "M96 137 Q120 131 144 137 Q144 169 120 169 Q96 169 96 137 Z";
+/** The crying mouth: wide, round on top, wobbly below. */
+export const WAIL_MOUTH_D = "M95 160 Q91 133 120 132 Q149 133 145 160 Q143 167 134 163 Q120 158 106 163 Q97 167 95 160 Z";
 export const BODY_D = "M120 56 C162 56 188 92 192 140 C195 184 170 212 120 212 C70 212 45 184 48 140 C52 92 78 56 120 56 Z";

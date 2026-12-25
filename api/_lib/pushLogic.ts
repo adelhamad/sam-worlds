@@ -1,5 +1,7 @@
 // Push reminders — the pure part: who gets a reminder now, and what it says.
-// No network and no secrets here, so the audit can test it.
+// No network and no secrets here, so the audit can test it. Imports in api/ end
+// in ".js": Vercel runs these files in plain Node (scripts/audit-push-node.ts).
+import { feelingFor, LATE_FROM_MIN, type Feeling } from "../../src/engine/notify/feelings.js";
 
 /** What the server keeps per device. No name, no progress — only how to reach the app. */
 export interface PushRecord {
@@ -9,23 +11,24 @@ export interface PushRecord {
   tz: string;
   /** Local day (YYYY-MM-DD) on which a lesson was last finished; that day stays quiet. */
   playedDay?: string;
+  /** `<local day>-<day|eve>` of the last reminder sent: never two in one part of a day. */
+  sentPart?: string;
 }
 
 export interface PushMessage {
   title: string;
   body: string;
-  url: string;
+  feeling: Feeling;
 }
 
-/** Friendly, guilt-free, no emoji. One a day at most; rotates by date. */
-export const PUSH_MESSAGES: PushMessage[] = [
-  { title: "Pogo says hi!", body: "A new lesson is ready whenever you are.", url: "." },
-  { title: "Today's quests are in", body: "Three little quests are waiting at home.", url: "." },
-  { title: "A gift is waiting", body: "Your daily gift is ready to open.", url: "." },
-  { title: "Pogo found something", body: "Come and see what is next on the path.", url: "." },
-  { title: "Ready for a puzzle?", body: "A short lesson with Pogo is ready.", url: "." },
-  { title: "Tick tock!", body: "Pogo saved your spot. Come and play.", url: "." },
-];
+/** Used only when the device has no plan of its own (src/engine/notify/plan.ts): no name in here. */
+export const PUSH_MESSAGES: Record<Feeling, Omit<PushMessage, "feeling">> = {
+  waiting: { title: "Pogo is waiting for you", body: "He has a lesson ready. Will you come?" },
+  teary: { title: "Pogo misses you", body: "One little lesson makes him smile again." },
+  crying: { title: "Pogo is crying", body: "Boo hoo! One little lesson dries his tears." },
+  window: { title: "Pogo is at the window", body: "He is looking out for you. Come and say hi!" },
+  joy: { title: "Pogo is so happy", body: "You played today! He is doing a happy dance." },
+};
 
 /** Reminders are only sent between these local times. */
 export const QUIET_BEFORE_MIN = 8 * 60;
@@ -47,17 +50,28 @@ export function localClock(now: Date, tz: string): { day: string; minutes: numbe
   }
 }
 
-/** Send now? Only in the daytime, and never on a day the child already finished a lesson. */
-export function shouldSend(record: PushRecord, now: Date): boolean {
-  const { day, minutes } = localClock(now, record.tz);
-  if (minutes < QUIET_BEFORE_MIN || minutes > QUIET_AFTER_MIN) return false;
-  return record.playedDay !== day;
+export interface Due {
+  /** Goes into `sentPart`. */
+  part: string;
+  message: PushMessage;
+  /** Seconds a push service may hold it for a device that is off: never into the evening. */
+  ttl: number;
 }
 
-/** The message of the day (the same for every device on a given UTC date). */
-export function messageFor(now: Date): PushMessage {
-  const dayNumber = Math.floor(now.getTime() / 86_400_000);
-  return PUSH_MESSAGES[dayNumber % PUSH_MESSAGES.length];
+/** What this device should get now, or null: only in the daytime, once per part of the
+ *  day, never on a day the child already finished a lesson. Mirrors noteSlots() in the app. */
+export function dueNow(record: PushRecord, now: Date): Due | null {
+  const { day, minutes } = localClock(now, record.tz);
+  if (minutes < QUIET_BEFORE_MIN || minutes >= QUIET_AFTER_MIN || record.playedDay === day) return null;
+  const late = minutes >= LATE_FROM_MIN;
+  const part = `${day}-${late ? "eve" : "day"}`;
+  if (record.sentPart === part) return null;
+  const away = record.playedDay ? Math.round((Date.parse(day) - Date.parse(record.playedDay)) / 86_400_000) : null;
+  const feeling = feelingFor(away, minutes);
+  // Days when Pogo only waits, or sits at his window, get one reminder.
+  if (late && (feeling === "waiting" || feeling === "window")) return null;
+  const until = late ? QUIET_AFTER_MIN : LATE_FROM_MIN;
+  return { part, message: { ...PUSH_MESSAGES[feeling], feeling }, ttl: (until - minutes) * 60 };
 }
 
 /** A push subscription we are willing to store: an https endpoint with both keys, of sane size. */

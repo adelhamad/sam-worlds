@@ -1,9 +1,11 @@
 // What Pogo says at home — one warm, specific line picked from what is true
-// right now. Pure: the caller passes the facts. Never guilt, never a countdown.
+// right now. Pure: the caller passes the facts. Pogo may say that he missed Sam
+// (his feeling, from notify/feelings.ts); he never blames him and never counts down.
 // Priority (first match wins): quest chest ready → quests to collect → a unit
-// chest waiting on a path → welcome back after ≥ 2 days → praise for today →
+// chest waiting on a path → "one lesson together?" if he missed Sam → praise for today →
 // close to a unit chest → the next lesson → brand-new hello → time of day.
 import { HOME } from "../../strings/home";
+import type { Feeling } from "../notify/feelings";
 import { questProgress, type DailyQuest, type QuestCounters, type QuestKind } from "./daily";
 
 /** The open quest closest to done, for "one more lesson finishes a quest!". */
@@ -19,6 +21,8 @@ export interface MotivatorFacts {
   hour: number;
   /** Whole days since the last finished lesson (0 = today; null = never played). */
   daysAway: number | null;
+  /** How Pogo feels about that (`feelingFor`). */
+  feeling: Feeling;
   /** Quests finished but not collected yet. */
   questsToCollect: number;
   /** Quests still open today. */
@@ -39,7 +43,7 @@ export interface MotivatorFacts {
   nearest?: NearestQuest | null;
 }
 
-export type PogoMood = "wave" | "happy" | "cheer" | "idle" | "wow";
+export type PogoMood = "wave" | "happy" | "cheer" | "idle" | "wow" | "teary" | "crying" | "longing";
 
 export interface MotivatorLine {
   text: string;
@@ -47,9 +51,7 @@ export interface MotivatorLine {
   mood: PogoMood;
 }
 
-export const POGO_MOODS: readonly PogoMood[] = ["wave", "happy", "cheer", "idle", "wow"];
-
-const WELCOME_AFTER_DAYS = 2;
+export const POGO_MOODS: readonly PogoMood[] = ["wave", "happy", "cheer", "idle", "wow", "teary", "crying", "longing"];
 
 function rotate<T>(items: readonly T[], turn: number): T {
   const len = items.length;
@@ -75,6 +77,10 @@ export function nearestQuest(quests: DailyQuest[], counters: QuestCounters): Nea
 type Rule = (facts: MotivatorFacts) => MotivatorLine | null;
 
 const P = HOME.pogo;
+const M = HOME.missed;
+
+/** The feelings in which he missed Sam, and how each one looks. */
+const MISSING_MOODS: Partial<Record<Feeling, PogoMood>> = { teary: "teary", crying: "crying", window: "longing" };
 
 const chestReady: Rule = (f) => (f.questChestReady ? { text: rotate(P.chestReady, f.turn), mood: "cheer" } : null);
 
@@ -84,8 +90,8 @@ const toCollect: Rule = (f) =>
 const unitChest: Rule = (f) =>
   f.chestWaitingIn ? { text: rotate(P.chestWaiting, f.turn)(f.chestWaitingIn), mood: "wow" } : null;
 
-const welcomeBack: Rule = (f) =>
-  f.daysAway !== null && f.daysAway >= WELCOME_AFTER_DAYS ? { text: rotate(P.welcome, f.turn), mood: "wave" } : null;
+const together: Rule = (f) =>
+  f.lessonsToday <= 0 && MISSING_MOODS[f.feeling] ? { text: rotate(M.together, f.turn), mood: "happy" } : null;
 
 function closeLine(nearest: NearestQuest): string {
   return P.questClose[nearest.kind](nearest.left, nearest.target);
@@ -118,7 +124,7 @@ function timeOfDay(f: MotivatorFacts): MotivatorLine {
   return { text: rotate(P.evening, f.turn), mood: "wave" };
 }
 
-const RULES: Rule[] = [chestReady, toCollect, unitChest, welcomeBack, praise, nearChest, nextLesson, brandNew];
+const RULES: Rule[] = [chestReady, toCollect, unitChest, together, praise, nearChest, nextLesson, brandNew];
 
 export function pogoLine(facts: MotivatorFacts): MotivatorLine {
   for (const rule of RULES) {
@@ -127,3 +133,21 @@ export function pogoLine(facts: MotivatorFacts): MotivatorLine {
   }
   return timeOfDay(facts);
 }
+
+export interface Reunion {
+  /** For about a second, while he has not noticed Sam yet. */
+  before: MotivatorLine;
+  /** Then he sees him. */
+  joy: MotivatorLine;
+}
+
+/** The little scene when Sam opens home and Pogo missed him (null: he did not). */
+export function reunionLines(feeling: Feeling, turn: number): Reunion | null {
+  const mood = MISSING_MOODS[feeling];
+  if (!mood) return null;
+  const before = feeling === "window" ? M.beforeWindow : M.before;
+  return { before: { text: rotate(before, turn), mood }, joy: { text: rotate(M.joy, turn), mood: "cheer" } };
+}
+
+/** On "Lesson complete!", after the first lesson of the day. */
+export const gladLine = (turn: number): string => rotate(M.glad, turn);
