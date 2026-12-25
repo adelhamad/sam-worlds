@@ -1,4 +1,4 @@
-# Pogo's courses — World Tour, Chess Camp, Checkers Club, Code Lab, Tick Tock, Yalla Arabic, Bonjour French
+# Pogo's courses — World Tour, Chess Camp, Checkers Club, Print Lab, Code Lab, Tick Tock, Yalla Arabic, Bonjour French
 
 Duolingo-style lesson paths that sit next to the existing worlds (nothing was removed).
 **Pogo**, a small alien from Sam's base, is the mascot of all of them:
@@ -9,6 +9,8 @@ Duolingo-style lesson paths that sit next to the existing worlds (nothing was re
   picking the piece a pawn becomes).
 - **Checkers Club** (`/checkers`) — checkers (English draughts) from zero: stepping on the
   dark squares, jumping, double jumps, crowning a king, then "if you can jump, you must".
+- **Print Lab** (`/print`) — how a real 3D printer works, designing for it, asking an AI, and a
+  studio that saves STL files of his own chess set: `docs/PRINT_LAB.md`.
 - **Code Lab** (`/code`) — thinking like a programmer: steering Pogo on a grid with code
   blocks, reading and debugging programs, loops; plus Course Kit cards (steps in order,
   if-then rules, patterns).
