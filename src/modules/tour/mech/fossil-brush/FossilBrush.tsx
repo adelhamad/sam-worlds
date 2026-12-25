@@ -132,7 +132,7 @@ export function FossilBrushTeach({ payload }: MechTeachProps<FossilBrushPayload>
           <Icon name="arrow-right" size={26} />
           <RingedDino species={species} look="alive" />
           <strong className="fossil-brush-plate">
-            <DinoName species={species} />
+            <span><DinoName species={species} /></span>
             {payload.slots.includes("diet") && <span><Icon name={SPECIES[species].eats === "plants" ? "leaf" : "meat"} size={20} />{FOSSILBRUSH.eatsTag(SPECIES[species].eats)}</span>}
           </strong>
         </div>
@@ -196,7 +196,7 @@ export function FossilBrushDemo({ onPlay }: MechDemoProps) {
         key={round} ref={slab} fossils={[fossil]} seed={round + 11} clean={clean} silent={() => !byHand.current}
         onTouch={touched} onClean={() => { setClean(true); if (byHand.current) onPlay(); }}
       >
-        {clean && <strong className="fossil-brush-plate is-on-stone"><DinoName species={species} /></strong>}
+        {clean && <strong className="fossil-brush-plate is-on-stone"><span><DinoName species={species} /></span></strong>}
       </SandSlab>
     </div>
   );

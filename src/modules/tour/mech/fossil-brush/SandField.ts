@@ -193,7 +193,10 @@ export class SandField {
     this.tilt += (Math.max(-30, Math.min(30, dx * 2.4)) - this.tilt) * 0.35;
     const { brush } = this.parts;
     brush.setAttribute("data-busy", "");
-    brush.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${this.tilt.toFixed(1)}deg)`;
+    // a finger may slide past the edge; the brush stays near the stone
+    const bx = Math.max(-6, Math.min(this.width + 6, x));
+    const by = Math.max(4, Math.min(this.height + 10, y));
+    brush.style.transform = `translate3d(${bx}px, ${by}px, 0) rotate(${this.tilt.toFixed(1)}deg)`;
   }
 
   private play(sound: () => void): void {
