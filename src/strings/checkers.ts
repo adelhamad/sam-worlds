@@ -84,26 +84,67 @@ export const CHECKERS = {
       board: {
         title: "Checkers live on dark squares!",
         lines: ["Step one square on a slant.", "Always forward, never back."],
+        tell: [
+          { say: "Checkers live on dark squares. Pretend the light ones are lava!" },
+          { say: "They step on a slant, one square forward." },
+          { say: "Walk one! A plain checker never steps back.", ask: "Take two steps!" },
+          { say: "A star, up there! Which way will you zigzag?", ask: "Walk to the star!" },
+          { say: "Zig, zag, zig, zag. That is how checkers walk!" },
+        ],
       },
       jump: {
         title: "Jump to capture!",
         lines: ["Hop over the other checker.", "The square behind must be empty."],
+        tell: [
+          { say: "Uh-oh. Somebody is standing in the way!" },
+          { say: "Hop over and land behind. The other checker is captured!" },
+          { say: "Your turn. Play leapfrog!", ask: "Jump over the other checker!" },
+          { say: "No empty square behind it? Then you cannot jump." },
+          { say: "Two neighbours! Only one has an empty square behind it.", ask: "Jump over that one!" },
+        ],
       },
       double: {
         title: "Jump, then jump again!",
         lines: ["After a jump, look again.", "Many jumps make one move."],
+        tell: [
+          { say: "Two checkers, with empty squares behind them. Interesting…" },
+          { say: "Jump… and jump again! That is all one move." },
+          { say: "After a jump, look again. Is there another one?", ask: "Jump two in one move!" },
+          { say: "One way gets one checker. The other way gets two!", ask: "Find the double jump!" },
+          { say: "Always look twice. The best jumps like to hide!" },
+        ],
       },
       crown: {
         title: "Race to the far row!",
         lines: ["Reach the top row.", "Your checker gets a crown!"],
+        tell: [
+          { say: "The top row is glowing. What happens up there?" },
+          { say: "A checker that gets there becomes a king!" },
+          { say: "Your turn. March!", ask: "Walk to the top row!" },
+          { say: "We put a second checker on top. That is the crown!" },
+        ],
       },
       king: {
         title: "Kings go both ways!",
         lines: ["A king steps forward and back.", "Kings can jump backwards too."],
+        tell: [
+          { say: "A plain checker only goes forward. No way back!" },
+          { say: "But a king steps forward and back!" },
+          { say: "Take the king for a walk.", ask: "Step back down with the king!" },
+          { say: "Somebody is behind him! Kings can jump backwards too.", ask: "Jump backwards!" },
+          { say: "Forward, back, hop! It is good to have a king." },
+        ],
       },
       must: {
         title: "If you can jump, you must!",
         lines: ["Look for a jump first.", "Then take it!"],
+        tell: [
+          { say: "Checkers has one bossy rule. Do you know it?" },
+          { say: "If you can jump, you must jump!" },
+          { say: "Two of your checkers. Only one can jump now.", ask: "Find it and jump!" },
+          { say: "Clever players use the rule for a trap. Watch this!" },
+          { say: "See? The other side had to jump. Then we jumped!" },
+        ],
       },
     },
   },

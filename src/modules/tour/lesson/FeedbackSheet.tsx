@@ -8,6 +8,7 @@ import { countryName } from "../../../engine/tour/countries";
 import { Flag } from "../../../ui/tour/Flag";
 import { Icon } from "../../../ui/icons/Icon";
 import { TourTeach } from "../exercises/TourExercise";
+import { SHOW } from "../../../strings/show";
 import { TOUR } from "../../../strings/tour";
 import { COMBO_MILESTONES, type LessonSheet } from "./useLessonFlow";
 
@@ -57,9 +58,11 @@ interface FeedbackSheetProps {
   sheet: LessonSheet;
   onContinue: () => void;
   onSkip: () => void;
+  /** After a miss: play the show that explains this. */
+  onFilm?: () => void;
 }
 
-export function FeedbackSheet({ sheet, onContinue, onSkip }: FeedbackSheetProps) {
+export function FeedbackSheet({ sheet, onContinue, onSkip, onFilm }: FeedbackSheetProps) {
   const almost = sheet.kind === "almost";
   const unlocked = useUnlocked(sheet.id, almost ? MISS_LOCK_MS : 0);
   const label = almost ? TOUR.lesson.gotIt : TOUR.lesson.continue;
@@ -94,6 +97,11 @@ export function FeedbackSheet({ sheet, onContinue, onSkip }: FeedbackSheetProps)
             {!unlocked && <span className="tl-lock-fill" style={{ "--tl-lock-ms": `${MISS_LOCK_MS}ms` } as React.CSSProperties} />}
             <span className="tl-main-btn-label">{unlocked ? label : TOUR.lesson.lookFirst}</span>
           </button>
+          {almost && onFilm && (
+            <button type="button" className="tl-sheet-film" onClick={onFilm} data-testid="sheet-film">
+              <Icon name="film" size={26} /> {SHOW.replay}
+            </button>
+          )}
           {sheet.canSkip && (
             <button className="tl-skip" disabled={!unlocked} onClick={onSkip} aria-label={TOUR.lesson.skipLabel(REVEAL_COST)}>
               <Icon name="key" size={20} /> {TOUR.lesson.skip}

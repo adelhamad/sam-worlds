@@ -12,6 +12,8 @@ import { auditKit } from "./audit-kit";
 import { auditLang } from "./audit-lang";
 import { auditCode } from "./audit-code";
 import { auditTick } from "./audit-tick";
+import { auditPrint } from "./audit-print";
+import { auditPrintMesh } from "./audit-print-mesh";
 import { auditIcons } from "./audit-icons";
 import { auditPush } from "./audit-push";
 import { auditWrite } from "./audit-write";
@@ -19,8 +21,8 @@ import { auditVoices } from "./audit-voices";
 
 const SEEDS = [1, 3, 7, 37, 101, 509, 1009, 12345, 54321, 99991];
 const failures: string[] = [
-  ...auditTraits(), ...auditTour(), ...auditChess(), ...auditCheckers(), ...auditKit(), ...auditCode(), ...auditTick(), ...auditLang(),
-  ...auditMotivators(), ...auditIcons(), ...auditWrite(), ...auditVoices(),
+  ...auditTraits(), ...auditTour(), ...auditChess(), ...auditCheckers(), ...auditKit(), ...auditCode(), ...auditTick(), ...auditPrint(), ...auditPrintMesh(),
+  ...auditLang(), ...auditMotivators(), ...auditIcons(), ...auditWrite(), ...auditVoices(),
 ];
 failures.push(...(await auditPush()));
 const stageIds = new Set<string>();

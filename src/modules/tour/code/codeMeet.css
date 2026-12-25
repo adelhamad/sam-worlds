@@ -1,60 +1,55 @@
-/* Code Lab — the lesson's opening demo. The root also carries the lesson
-   shell's `.tl-meet` (flex: 1, gutters); everything else is prefixed `cd-`. */
+/* Code Lab — the stage of the lesson shows (ShowPlayer's stage is a size
+   container: cqw / cqh). Prefixed `cd-`. The grid takes what the program
+   leaves; on a phone lying on its side they stand next to each other. */
 .tour .cd {
-  --cg-max: min(300px, 100%, 34dvh);
-  box-sizing: border-box;
-  min-height: 0;
+  --cg-max: min(94cqw, calc(100cqh - 84px), 520px);
+  width: 100%;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 12px;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
 }
-.tour .cd > .pogo-say { align-self: stretch; flex: none; margin-top: auto; }
-.tour .cd-stage { width: 100%; flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.tour .cd-track.cp-track { --cp-size: 42px; width: auto; max-width: 100%; min-height: 0; padding: 7px 10px; }
-.tour .cd.is-sequence { --cg-max: min(260px, 100%, 28dvh); }
-.tour .cd.is-sequence .cp-palette { --cp-size: 54px; }
-.tour .cd-try {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: 900;
-  color: #a5efff;
-  animation: cd-nudge 1.3s ease-in-out 2s infinite;
-}
-.tour .cd-try.is-done { visibility: hidden; }
-.tour .cd-try-dot { width: 15px; height: 15px; border-radius: 50%; background: var(--t-go); box-shadow: inset 0 -2px 0 var(--t-go-deep); }
-@keyframes cd-nudge {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-.tour .cd-lines {
-  flex: none;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  text-align: center;
-  font-size: clamp(17px, 4.7vw, 22px);
-  font-weight: 800;
-  line-height: 1.2;
-}
-.tour .cd-lines li { animation: t-fade-up 0.4s ease both; animation-delay: calc(var(--i) * 0.9s + 0.5s); }
-.tour .cd-lines li:first-child { color: var(--t-gold); font-weight: 900; }
-.tour .cd-start { flex: none; margin-top: auto; min-height: 60px; font-size: 20px; letter-spacing: 0.06em; }
+.tour .cd.is-steer, .tour .cd.is-count { --cg-max: min(94cqw, calc(100cqh - 158px), 500px); }
+.tour .cd-grid { flex: none; }
+.tour .cd-code { position: relative; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tour .cd-track.cp-track { --cp-size: 48px; width: auto; max-width: 100%; min-height: 0; padding: 7px 10px; }
+.tour .cd.is-long .cd-track.cp-track { --cp-size: min(48px, 10.5cqw); }
+.tour .cd.is-steer .cd-track.cp-track { --cp-size: 26px; min-width: 60%; min-height: 40px; padding: 4px 8px; }
+.tour .cd.is-steer .cp-palette { --cp-size: 58px; }
+.tour .cd-counts { display: flex; gap: 12px; }
+.tour .cd-counts .cp-loop-key { min-height: 56px; min-width: 76px; }
+.tour .cd-counts .is-picked { outline: 4px solid var(--t-gold); outline-offset: 2px; }
 
-@media (min-width: 600px) and (min-height: 900px) {
-  .tour .cd { --cg-max: min(380px, 38dvh); gap: 18px; }
-  .tour .cd.is-sequence { --cg-max: min(340px, 32dvh); }
-  .tour .cd-track.cp-track { --cp-size: 52px; }
-  .tour .cd-try { font-size: 19px; }
+.tour .cd-moth { position: absolute; left: 50%; bottom: 40%; width: min(42cqw, 190px); margin-left: calc(min(42cqw, 190px) / -2); pointer-events: none; z-index: 4; animation: cd-moth 2.6s cubic-bezier(0.4, 0, 0.3, 1) both; filter: drop-shadow(0 8px 8px rgba(2, 4, 20, 0.45)); }
+@keyframes cd-moth {
+  0% { opacity: 0; transform: translate(-60cqw, -60cqh) rotate(-30deg) scale(0.6); }
+  25% { opacity: 1; transform: translate(26cqw, -44cqh) rotate(24deg) scale(0.8); }
+  50% { transform: translate(-24cqw, -26cqh) rotate(-22deg); }
+  75% { transform: translate(14cqw, -12cqh) rotate(14deg); }
+  100% { transform: none; }
+}
+.tour .cd-wing { animation: cd-flap 0.18s ease-in-out 15 alternate, cd-flap 1.4s ease-in-out 2.7s infinite alternate; }
+.tour .cd-wing.is-left { transform-origin: 48px 44px; }
+.tour .cd-wing.is-right { transform-origin: 52px 44px; }
+@keyframes cd-flap { from { transform: scaleX(1); } to { transform: scaleX(0.45); } }
+
+@media (min-width: 700px) and (min-height: 900px) {
+  .tour .cd { --cg-max: min(94cqw, calc(100cqh - 108px), 560px); gap: 20px; }
+  .tour .cd.is-steer, .tour .cd.is-count { --cg-max: min(94cqw, calc(100cqh - 214px), 520px); }
+  .tour .cd-track.cp-track { --cp-size: 62px; }
+  .tour .cd.is-steer .cd-track.cp-track { --cp-size: 40px; min-height: 56px; }
+  .tour .cd.is-steer .cp-palette { --cp-size: 76px; }
+  .tour .cd-counts .cp-loop-key { min-height: 72px; min-width: 104px; font-size: 26px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .tour .cd, .tour .cd.is-steer, .tour .cd.is-count { --cg-max: min(56cqw, 96cqh); flex-direction: row; gap: 14px; }
+  .tour .cd-grid { width: var(--cg-max); margin: 0; }
+  .tour .cd-code { flex: 1; min-width: 0; }
+  .tour .cd-track.cp-track { --cp-size: 38px; justify-content: center; }
+  .tour .cd.is-steer .cp-palette { --cp-size: 50px; }
+  .tour .cd.is-steer .cp-palette-arrows { display: grid; grid-template-columns: auto auto; gap: 8px; }
+  .tour .cd-counts { flex-direction: column; gap: 6px; }
+  .tour .cd-counts .cp-loop-key { min-height: 48px; }
 }

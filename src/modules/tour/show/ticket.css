@@ -1,0 +1,37 @@
+/* The film ticket at the end of a first showing (FilmTicket). */
+.tour .sh.sh-end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+.tour .sh-end-title { margin: 0; font-size: 40px; font-weight: 900; line-height: 1; color: #fff; }
+.tour .sh-ticket {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  color: #3a2600;
+  background: var(--t-gold);
+  border-bottom: 7px solid var(--t-gold-deep);
+  border-radius: 16px;
+  -webkit-mask: radial-gradient(circle 12px at 0 50%, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 50%, transparent 97%, #000) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle 12px at 0 50%, transparent 97%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 12px at 100% 50%, transparent 97%, #000) 100% 0 / 51% 100% no-repeat;
+  animation: sh-ticket 0.7s cubic-bezier(0.25, 1.5, 0.5, 1) both;
+}
+@keyframes sh-ticket { from { opacity: 0; transform: translateY(70px) rotate(-14deg) scale(0.6); } to { opacity: 1; transform: rotate(-3deg); } }
+.tour .sh-ticket-main { padding: 14px 20px 12px 28px; display: grid; gap: 2px; text-align: left; }
+.tour .sh-ticket-main small { font-size: 15px; font-weight: 800; }
+.tour .sh-ticket-main strong { font-size: 23px; font-weight: 900; line-height: 1.1; }
+.tour .sh-ticket-stub {
+  padding: 0 28px 0 18px;
+  border-left: 4px dashed rgba(58, 38, 0, 0.4);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 32px;
+  font-weight: 900;
+}
+@media (min-width: 700px) and (min-height: 900px) {
+  .tour .sh-end-title { font-size: 60px; }
+  .tour .sh-ticket { zoom: 1.35; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .tour .sh.sh-end { gap: 6px; }
+  .tour .sh.sh-end > .pogo { zoom: 0.7; }
+}

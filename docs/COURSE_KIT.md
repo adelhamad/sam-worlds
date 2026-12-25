@@ -64,8 +64,11 @@ export const SPACE_COURSE = defineKitCourse({
   champion lesson may also list templates from earlier units.
 - Give the first lesson that introduces an idea an `intro`: 1–4 slides, each
   `{ art?, title, lines }` — a title of ≤ 5 words, one or two lines of ≤ 9 words, and an
-  optional picture shown in a big badge (no `art` = Pogo presents the slide alone). Teach
-  first, then ask.
+  optional picture (no `art` = only big words, so prefer slides with one). Teach
+  first, then ask. The slides are played as a **show** (`docs/POGO_COURSES.md`, "Shows"):
+  the title is told while the picture hides under a cloth he pulls off, then each line is
+  told on its own, and with two or more pictures he finds one again at the end (its question
+  quotes the slide's title). So every line must make sense when it is heard alone.
 - Aim for 4–8 units. Order them so each unit only needs ideas from earlier ones.
 
 **Ids are permanent.** Saves store stage ids (`<id>-u01-l1`), so after a course ships you
@@ -177,8 +180,9 @@ Only when cards cannot teach it. Mirror `chess`, `code` or `tick`, file by file:
    payloads (`kit-pick`, `kit-pairs`, `kit-order`, …) for some slots — cards with `art`
    (icons, clocks) render through the kit widgets for free.
 4. **Widgets** — `src/modules/tour/<id>/`: `<Id>Exercise`, `<Id>Teach`, optional
-   `<Id>Meet` (opening demo). Add one branch each in
-   `src/modules/tour/exercises/TourExercise.tsx` and `openingOf` in `TourLesson.tsx`; add
+   `<Id>Meet` (the lesson's show: a stage on `ShowPlayer`). Add one branch each in
+   `src/modules/tour/exercises/TourExercise.tsx`, `openingOf` in `show/showList.ts` and
+   `OpeningShow` in `show/openings.tsx`; add
    self-submitting kinds to `SELF_SUBMITTING` in `exercises/contract.ts`. Pictures come
    from `<Icon name>` (`src/ui/icons/Icon.tsx`) and `<ClockFace>` (`src/ui/clock/`) —
    never emoji.
@@ -212,7 +216,7 @@ Only when cards cannot teach it. Mirror `chess`, `code` or `tick`, file by file:
       unique and permanent
 - [ ] No emoji anywhere; every picture is an `art` icon from `ICON_NAMES` (or a clock)
 - [ ] Added to `COURSES`
-- [ ] Every lesson that introduces an idea has intro slides
+- [ ] Every lesson that introduces an idea has intro slides (they become its show)
 - [ ] Every template has an `explain` line that teaches, and pools above the minimums
 - [ ] `bun scripts/audit-kit.ts` and `bun run check` pass
 - [ ] `bun run bot -- --course <id>` finishes a lesson with no errors; screenshots look right

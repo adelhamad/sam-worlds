@@ -64,6 +64,18 @@ const SCENES: Record<BackdropKind, () => ReactNode> = {
       <Cog className="is-b" />
     </>
   ),
+  layers: () => (
+    <>
+      <div className="lbg-build">
+        <div className="lbg-slices" />
+        <svg className="lbg-nozzle" viewBox="0 0 40 40">
+          <path d="M11 2h18v10H11zM6 12h28v14H6zM11 26h18l-6 10h-6z" />
+          <circle cx="20" cy="38" r="3" />
+        </svg>
+      </div>
+      <Motes />
+    </>
+  ),
   lattice: () => <><div className="lbg-lattice" /><Motes /></>,
   petals: () => <><div className="lbg-quilt" /><Motes /></>,
   stars: () => <Motes />,

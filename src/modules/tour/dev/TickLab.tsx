@@ -207,7 +207,7 @@ function SoloMeet({ intro }: { intro: TickIntroKey }) {
         <span className="tl-quit" aria-hidden="true" />
         <div className="tl-bar"><div className="tl-bar-fill" style={{ width: "4%" }} /></div>
       </div>
-      <TickMeet intro={intro} onStart={() => setStarted(started + 1)} />
+      <TickMeet intro={intro} again={false} onEnd={() => setStarted(started + 1)} />
       <div style={{ position: "absolute", top: 2, left: 6, ...css.status, fontSize: 9 }} data-testid="lab-meet-started">{started}</div>
     </div>
   );
@@ -265,7 +265,7 @@ export default function TickLab() {
       ))}
       {on("meet") && INTROS.filter((key) => !meet || key === meet).map((key) => (
         <section key={key} className="tour-lesson" style={{ ...css.card, minHeight: 700, height: "auto", position: "relative" }} data-testid={`lab-meet-${key}`}>
-          <TickMeet intro={key} onStart={() => undefined} />
+          <TickMeet intro={key} again={false} onEnd={() => undefined} />
         </section>
       ))}
     </div>

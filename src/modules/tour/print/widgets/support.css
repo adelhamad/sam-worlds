@@ -1,0 +1,76 @@
+/* print-support */
+.tour .pl-support-in {
+  --unit: min(100cqw / var(--wide), (100cqh - 40px) / var(--tall), 112px);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.tour .pl-support-board {
+  position: relative;
+  flex: none;
+  width: calc(var(--wide) * var(--unit));
+  height: calc(var(--tall) * var(--unit));
+}
+.tour .pl-support-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tour .pl-support-cells {
+  position: absolute;
+  left: calc(0.14 * var(--unit));
+  top: calc(0.14 * var(--unit));
+  display: grid;
+  grid-template-columns: repeat(var(--w), var(--unit));
+  grid-template-rows: repeat(var(--h), var(--unit));
+}
+.tour .pl-support-cell { padding: 0; border: 0; border-radius: 17%; background: none; cursor: pointer; touch-action: manipulation; }
+.tour .pl-support-cell:focus-visible { outline: 4px solid var(--t-go); }
+
+.tour .pl-support-block { transform-box: fill-box; transform-origin: 50% 0; transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.tour .pl-support-block.is-marked { transform-origin: 50% 100%; animation: pl-support-pop 0.4s ease; }
+.tour .pl-support-ring { stroke: var(--t-go); }
+@keyframes pl-support-pop { 0% { transform: scale(1); } 40% { transform: scale(1.06, 0.88); } 70% { transform: scale(0.97, 1.06); } 100% { transform: none; } }
+.tour .pl-support-post { transform-box: fill-box; transform-origin: 50% 100%; animation: pl-support-grow 0.34s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes pl-support-grow { from { transform: scaleY(0); } }
+
+/* ---------- payoff: print it all, then snap the posts ---------- */
+.tour .pl-support.is-won .pl-help { color: var(--t-yes); }
+.tour .is-won .pl-support-print { animation: pl-support-print var(--print-ms) linear backwards; }
+@keyframes pl-support-print { from { clip-path: inset(100% -10% 0 -10%); } to { clip-path: inset(0 -10% 0 -10%); } }
+.tour .is-won .pl-support-post {
+  opacity: 0;
+  animation: pl-support-snap 0.75s cubic-bezier(0.5, 0, 0.8, 0.6) calc(var(--print-ms) + 0.35s + var(--nth) * 0.13s) backwards;
+}
+@keyframes pl-support-snap {
+  0% { opacity: 1; transform: none; }
+  25% { opacity: 1; transform: rotate(var(--lean)); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0, 90px) rotate(calc(var(--lean) * 5)); }
+}
+.tour .pl-support-happy { transform-box: fill-box; transform-origin: 50% 100%; animation: pl-support-hop 0.6s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--print-ms) + 1.05s); }
+@keyframes pl-support-hop { 30% { transform: scale(1.04, 0.93); } 60% { transform: scale(0.98, 1.05) translateY(-14px); } }
+.tour .pl-support-climb { opacity: 0; transform: translateY(0); animation: pl-support-climb var(--print-ms) linear; }
+@keyframes pl-support-climb { 0% { opacity: 1; transform: translateY(var(--rise)); } 96% { opacity: 1; } 100% { opacity: 0; transform: translateY(0); } }
+.tour .pl-support-sweep { animation: pl-support-sweep calc(var(--row-ms) / 2) ease-in-out infinite alternate; }
+@keyframes pl-support-sweep { from { transform: translateX(0); } to { transform: translateX(var(--sweep)); } }
+
+/* ---------- teach ---------- */
+.tour .pl-support-demo { --unit: min(210px / var(--wide), clamp(150px, 23dvh, 230px) / var(--tall)); margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tour .pl-support-demo figcaption { font-size: 16px; font-weight: 900; color: var(--t-almost); }
+.tour .pl-support-demo figcaption.is-held { color: var(--t-yes); }
+.tour .pl-support-noodles { stroke: var(--t-almost-deep); }
+.tour .pl-support-block.is-sagging { transform: translateY(26px) rotate(7deg) scaleY(1.12); transition: transform 0.8s cubic-bezier(0.5, 0, 0.6, 1.3); }
+.tour .pl-support-rule { display: flex; align-items: center; gap: 12px; padding: 6px 12px; border-radius: 14px; background: var(--t-surface); font-size: 16px; line-height: 1.2; }
+.tour .pl-support-rule svg { flex: none; width: 82px; height: 64px; }
+.tour .pl-support-step { animation: pl-support-step 3s ease calc(var(--nth) * 0.25s) infinite; }
+@keyframes pl-support-step { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-14px); } 90% { transform: none; } }
+
+@container (min-aspect-ratio: 1 / 1) {
+  .tour .pl-support-in {
+    --unit: min((100cqw - 124px) / var(--wide), 100cqh / var(--tall), 112px);
+    flex-direction: row;
+    gap: 14px;
+  }
+  .tour .pl-support-in .pl-help { font-size: 17px; width: 110px; }
+}

@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from "react";
+import { useGame } from "../../../state/store";
 import { TOUR } from "../../../strings/tour";
 import { Icon } from "../../../ui/icons/Icon";
+import { hasShow } from "../show/showList";
 import { hueStyle } from "./hue";
 import type { LessonItem } from "./layout";
 
@@ -67,6 +69,7 @@ export function LessonNode({ item, amp, focus, fresh, onOpen, onLocked }: Lesson
   const [nudge, setNudge] = useState(0);
   const { state, stage } = item;
   const locked = state === "locked";
+  const unwatched = useGame((s) => s.shows[stage.id] !== "seen") && !locked && hasShow(stage);
   const style = hueStyle(item.unit.hue, { left: `calc(50% + ${(item.x * amp).toFixed(1)}px)`, top: item.y });
 
   return (
@@ -100,6 +103,7 @@ export function LessonNode({ item, amp, focus, fresh, onOpen, onLocked }: Lesson
       >
         {state === "done" && <span className="tp-shine" style={{ "--late": `${(item.slot % 5) * 0.5}s` } as CSSProperties} aria-hidden="true" />}
         <NodeIcon item={item} />
+        {unwatched && <span className="tp-film" aria-hidden="true" data-testid="film-badge"><Icon name="film" size={24} /></span>}
         {locked && <span className="tp-lock" aria-hidden="true"><Icon name="lock" size="1.3em" /></span>}
       </button>
       {fresh && <UnlockBurst />}

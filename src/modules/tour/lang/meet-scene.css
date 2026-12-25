@@ -1,4 +1,4 @@
-/* The opening slides' stage (MeetScene.tsx). The scene is cropped from the top. */
+/* The places of the language shows (MeetScene.tsx). */
 .tour .lx-stage {
   position: relative;
   isolation: isolate;
@@ -10,8 +10,6 @@
   box-shadow: 0 0 0 2px var(--t-line), 0 6px 0 rgba(3, 1, 20, 0.45);
 }
 .tour .lx-stage-art { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
-.tour .lx-stage .pogo-bubble { box-shadow: 0 0 0 3px #16123a, 0 6px 0 #16123a; }
-.tour .lx-stage .pogo-bubble::before { box-shadow: -3px 3px 0 #16123a; }
 .tour .lx-steam { animation: lx-steam 2.4s ease-in-out infinite; opacity: 0.85; }
 @keyframes lx-steam {
   0% { transform: translateY(6px); opacity: 0; }
@@ -28,50 +26,6 @@
 @keyframes lx-swing {
   from { transform: rotate(-17deg); }
   to { transform: rotate(17deg); }
-}
-/* the phrase card pops in like something put on the table */
-.tour .lx-meet .lx-meet-card { animation: lx-serve 0.45s cubic-bezier(0.2, 1.35, 0.4, 1) both; }
-@keyframes lx-serve {
-  from { opacity: 0; transform: translateY(26px) scale(0.94) rotate(-1.2deg); }
-  to { opacity: 1; transform: none; }
-}
-/* room to spare: a taller stage, Pogo at its front edge */
-@media (min-height: 720px) {
-  .tour .lx-stage { box-sizing: border-box; display: flex; align-items: flex-end; min-height: clamp(150px, 23vh, 260px); padding: 12px 14px 4px 6px; }
-}
-@media (max-height: 719px) {
-  .tour .lx-stage { padding: 5px 12px 2px 4px; }
-}
-/* with the microphone on the card (speaking practice) the phrase needs the room */
-.tour .lx-meet .lx-meet-card:has(.sp) { overflow-y: auto; justify-content: safe center; }
-@media (max-height: 1000px) {
-  .tour .lx-meet:has(.sp) .lx-stage { min-height: 112px; }
-}
-@media (max-height: 719px) {
-  .tour .tl-meet.lx-meet:has(.sp) { gap: 8px; padding-top: 0; }
-  .tour .lx-meet:has(.sp) .lx-meet-skip { margin-bottom: -10px; }
-  .tour .lx-meet:has(.sp) .lx-stage { min-height: 0; }
-  .tour .lx-meet:has(.sp) .lx-stage :is(.pogo, .pogo-svg) { width: 66px !important; height: 66px !important; }
-  .tour .lx-meet:has(.sp) .lx-meet-card { gap: 5px; padding: 6px 12px; font-size: 25px; }
-  .tour .lx-meet:has(.sp) .lx-phrase.is-letter .lx-script { font-size: 2.3em; line-height: 1.55; }
-  .tour .lx-meet:has(.sp) .lx-meet-means { font-size: 19px; }
-  .tour .lx-meet:has(.sp) .lx-meet-tip { font-size: 14px; }
-  .tour .lx-meet:has(.sp) .lx-meet-dots { display: none; }
-}
-/* a phone on its side: Pogo's stage and the button on the left, the phrase on the right */
-@media (max-height: 520px) and (min-width: 600px) {
-  .tour .tl-meet.lx-meet {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    gap: 6px 16px;
-    padding: 0 0 10px;
-  }
-  .tour .lx-meet .lx-meet-skip { grid-area: 1 / 1; justify-self: start; }
-  .tour .lx-meet .lx-stage { grid-area: 2 / 1; display: flex; align-items: flex-end; min-height: 0; border-radius: 18px; }
-  .tour .lx-meet .lx-meet-foot { grid-area: 3 / 1; }
-  .tour .lx-meet .lx-meet-card { grid-area: 1 / 2 / -1 / 3; min-height: 0; padding: 10px 14px; gap: 8px; overflow-y: auto; justify-content: safe center; }
-  .tour .lx-meet .lx-meet-card .lx-phrase.is-letter .lx-script { font-size: 2.8em; line-height: 1.65; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tour .lx-steam { opacity: 0.85 !important; animation: none; }

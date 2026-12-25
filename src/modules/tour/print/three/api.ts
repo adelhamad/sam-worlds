@@ -54,7 +54,7 @@ export interface PrintViewHandle {
   setNozzle: (at: [number, number, number] | null, ms?: number) => Promise<void>;
   /** Glow colour of the tip: 0 = cold … 1 = hot. */
   setHeat: (heat: number) => void;
-  /** A line of plastic on the plate, drawn from the first point to the last over `ms`. */
+  /** A line of plastic on the plate, drawn from the first point to the last over `ms`; a nozzle that is showing goes along with it. */
   drawLine: (id: string, points: Array<[number, number, number]>, ms?: number, color?: string) => Promise<void>;
   clearLines: () => void;
   /** A star (reward / goal) floating there, with a drop line; null hides it. */
@@ -76,3 +76,11 @@ export const PLASTIC = {
   violet: "#8b6cff", coral: "#ff7a59", gold: "#ffc34d", mint: "#5fd68b", sky: "#6ea8ff", white: "#f1eee6", night: "#3b3f63",
   amber: "#ffb454",
 } as const;
+
+/** Width (mm) of the square print bed that a view shows, centred on 0, 0 (it has a line every 10 mm, one through the middle). */
+export function plateWidth({ frame, set }: Pick<ViewOptions, "frame" | "set">): number {
+  return Math.max(20, Math.round(frame * (set === "printer" ? 0.92 : 1.36)));
+}
+
+/** With set "printer" the machine is scaled to fill `frame`; this is the tallest print (mm) that fits in it. */
+export const printerRoom = (frame: number): number => frame * 0.72;

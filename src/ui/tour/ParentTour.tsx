@@ -8,6 +8,7 @@ import { HOME } from "../../strings/home";
 import { STAMP_GOAL } from "../../state/tour";
 import { TOUR } from "../../strings/tour";
 import { Glyph, Icon } from "../icons/Icon";
+import { ParentShows } from "./ParentShows";
 
 // ParentSection draws world icons through this re-export (it is at its line cap).
 export { Glyph };
@@ -220,6 +221,7 @@ export function TourControls() {
         Resetting chests closes them again for that course only, so he can re-open each finished unit’s chest and
         collect its Star Dust once more. Star Dust already earned is kept.
       </p>
+      <ParentShows />
       <QuestControls />
       <ReminderNote />
     </section>

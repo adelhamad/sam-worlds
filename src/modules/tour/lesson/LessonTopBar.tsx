@@ -1,7 +1,8 @@
 // Top of the lesson: quit, the fat progress bar, the combo flame and the live
-// Star Dust meter — plus the small "Take a break?" sheet the quit button opens.
+// Star Dust meter, the film button (the lesson's show, any time) — plus the small "Take a break?" sheet the quit button opens.
 import { Pogo } from "../../../ui/tour/Pogo";
 import { PogoHead } from "../../../ui/tour/PogoHead";
+import { SHOW } from "../../../strings/show";
 import { TOUR } from "../../../strings/tour";
 import { Icon } from "../../../ui/icons/Icon";
 import { DustMeter } from "./DustMeter";
@@ -18,10 +19,12 @@ interface TopBarProps {
   dustBumps: number;
   /** Pogo is cheering: the bar pulses with him. */
   cheering: boolean;
+  /** Play the lesson's show again. Without it (no show, or it is on right now) there is no button. */
+  onFilm?: () => void;
   onQuit: () => void;
 }
 
-export function LessonTopBar({ done, total, combo, dust, dustBumps, cheering, onQuit }: TopBarProps) {
+export function LessonTopBar({ done, total, combo, dust, dustBumps, cheering, onFilm, onQuit }: TopBarProps) {
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
   return (
     <header className="tl-top">
@@ -48,6 +51,11 @@ export function LessonTopBar({ done, total, combo, dust, dustBumps, cheering, on
           <Icon name="flame" size="1.1em" className="tl-combo-flame" />
           {combo}
         </div>
+      )}
+      {onFilm && (
+        <button type="button" className="tl-film" aria-label={SHOW.replay} onClick={onFilm} data-testid="lesson-film">
+          <Icon name="film" size={28} />
+        </button>
       )}
       <DustMeter value={dust} bumps={dustBumps} />
     </header>

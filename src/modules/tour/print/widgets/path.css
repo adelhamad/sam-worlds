@@ -1,0 +1,106 @@
+/* print-path: board as large as the pane allows, tools under it (beside it on
+   a phone lying down). */
+.tour .pl-path-in {
+  --ratio: calc((var(--w) + 0.52) / (var(--h) + 0.66));
+  --free-w: 100cqw;
+  --free-h: calc(100cqh - 124px);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.tour .pl-path-board {
+  position: relative;
+  flex: none;
+  width: min(var(--free-w), var(--free-h) * var(--ratio), (var(--w) + 0.52) * 128px);
+  aspect-ratio: var(--ratio);
+  touch-action: none;
+  cursor: pointer;
+}
+.tour .pl-path-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tour .pl-path-cells {
+  position: absolute;
+  left: calc(100% * 0.26 / (var(--w) + 0.52));
+  right: calc(100% * 0.26 / (var(--w) + 0.52));
+  top: calc(100% * 0.26 / (var(--h) + 0.66));
+  bottom: calc(100% * 0.4 / (var(--h) + 0.66));
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+.tour .pl-path-cell { min-width: 0; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; touch-action: none; }
+.tour .pl-path-cell:focus-visible { outline: 4px solid var(--t-go); outline-offset: -6px; }
+.tour .pl-path-tools { display: flex; gap: 12px; }
+.tour .pl-path-tools .tbtn { font-size: 17px; min-height: 52px; padding: 8px 18px; white-space: nowrap; }
+
+/* fresh plastic is hot: it glows, then cools to its own colour */
+.tour .pl-path-warm { animation: pl-path-cool 1.7s ease-out; }
+@keyframes pl-path-cool { 0% { stroke: #fff0b8; } 22% { stroke: #ffc14d; } 100% { stroke: var(--cool); } }
+.tour .pl-path-nozzle { transition: transform 0.13s ease-out; }
+.tour .pl-path-heat { animation: pl-path-heat 0.9s ease-in-out infinite alternate; }
+@keyframes pl-path-heat { from { transform: scale(0.85); } to { transform: scale(1.2); } }
+.tour .is-stuck .pl-path-nozzle { animation: pl-path-stuck 0.4s ease; }
+@keyframes pl-path-stuck { 25% { translate: -9px 0; } 50% { translate: 8px 0; } 75% { translate: -5px 0; } }
+.tour .pl-path-hole rect { fill: #5a3d10; stroke: var(--t-almost); stroke-width: 7; }
+.tour .pl-path-hole { transform-box: fill-box; transform-origin: center; animation: pl-path-hole 0.8s ease-in-out infinite alternate; }
+@keyframes pl-path-hole { from { transform: scale(0.94); } to { transform: scale(1.03); } }
+
+/* ---------- payoff ---------- */
+.tour .pl-path.is-won .pl-help { color: var(--t-yes); }
+.tour .pl-path.is-won .pl-path-tools { visibility: hidden; }
+.tour .pl-path-scene { perspective: 1400px; }
+.tour .pl-path-tilt {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: translateY(6%) scale(0.74) rotateX(57deg) rotateZ(-34deg);
+  animation: pl-path-tilt 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.tour .pl-path-floor { position: absolute; inset: 0; border-radius: 9%; box-shadow: 0 0 0 5px #5a69ab; }
+.tour .pl-path-sheet { position: absolute; inset: 5%; width: 90%; height: 90%; transform: translateZ(calc(var(--nth) * 6.5px + 4px)); }
+.tour .pl-path-sheet.is-under { animation: pl-path-under 0.5s ease-out 0.75s backwards; }
+.tour .pl-path-sheet.is-top { animation: pl-path-land 1.7s cubic-bezier(0.4, 0, 0.3, 1); }
+.tour .pl-path-sheet.is-shine { opacity: 0; animation: pl-path-flash 0.7s ease-out 1.55s; }
+@keyframes pl-path-tilt { from { transform: none; } }
+@keyframes pl-path-under { from { opacity: 0; transform: translateZ(0); } }
+@keyframes pl-path-land {
+  0%, 30% { transform: translateZ(4px); }
+  60%, 72% { transform: translateZ(150px); }
+  90% { transform: translateZ(calc(var(--nth) * 6.5px)); }
+  95% { transform: translateZ(calc(var(--nth) * 6.5px + 12px)); }
+}
+@keyframes pl-path-flash { 0% { opacity: 0; } 25% { opacity: 0.85; } 100% { opacity: 0; } }
+
+/* ---------- teach ---------- */
+.tour .pl-path-pair { display: flex; gap: 14px; justify-content: center; flex: 0 1 auto; }
+.tour .pl-path-pair figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tour .pl-path-pair .pl-path-svg { height: auto; width: 160px; max-width: 100%; max-height: 210px; }
+.tour .pl-path-pair figcaption { font-size: 15px; font-weight: 800; text-align: center; }
+.tour .pl-path-pair figure:first-child:not(:last-child) figcaption { color: var(--t-almost); }
+.tour .pl-path-pair figure:last-child figcaption { color: var(--t-yes); }
+.tour .pl-path-teach .pl-teach-say { flex: 1 1 180px; }
+.tour .pl-path-draw { stroke-dasharray: 100 200; stroke-dashoffset: 0; animation: pl-path-draw var(--ms) var(--easing) infinite; }
+@keyframes pl-path-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.tour .pl-path-rider { offset-distance: 100%; offset-rotate: 0deg; animation: pl-path-ride var(--ms) var(--easing) infinite; }
+@keyframes pl-path-ride { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+
+@container (min-width: 560px) and (min-height: 560px) {
+  .tour .pl-path-tools .tbtn { font-size: 20px; min-height: 60px; padding-inline: 26px; }
+  .tour .pl-path-in { --free-h: calc(100cqh - 150px); gap: 18px; }
+}
+@container (min-aspect-ratio: 1 / 1) {
+  .tour .pl-path-in {
+    --free-w: 68cqw;
+    --free-h: 98cqh;
+    display: grid;
+    grid-template-columns: auto minmax(120px, auto);
+    grid-template-rows: 1fr 1fr;
+    justify-content: center;
+    gap: 8px 16px;
+  }
+  .tour .pl-path-board { grid-area: 1 / 1 / 3 / 2; align-self: center; }
+  .tour .pl-path-in .pl-help { align-self: end; max-width: 150px; font-size: 17px; }
+  .tour .pl-path-tools { flex-direction: column; align-self: start; gap: 8px; }
+}

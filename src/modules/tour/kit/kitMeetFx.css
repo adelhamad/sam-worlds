@@ -39,7 +39,6 @@
 .tour .kx-meet-twinkles .is-0 { left: 13%; top: 12%; }
 .tour .kx-meet-twinkles .is-1 { right: 11%; top: 4%; width: 18px; height: 18px; animation-delay: -0.9s; }
 .tour .kx-meet-twinkles .is-2 { right: 14%; top: 50%; width: 30px; height: 30px; animation-delay: -1.7s; }
-.tour .kx-meet-lines li:first-child { text-shadow: 0 2px 0 rgba(6, 4, 30, 0.6); }
 
 @keyframes kx-meet-coin {
   0% { opacity: 0; transform: translateX(80px) rotateY(-170deg) scale(0.5); }
@@ -73,11 +72,5 @@
   50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tour .kx-meet * { animation-delay: 0s !important; }
-}
-@media (max-height: 480px) {
-  .tour .kx-meet-badge { --badge: 80px; margin: 4px 0 24px; }
-  .tour .kx-meet-next { min-height: 50px; }
-  .tour .kx-meet,
-  .tour .kx-meet-slide { gap: 4px; }
+  .tour .kx-meet-slide * { animation-delay: 0s !important; }
 }

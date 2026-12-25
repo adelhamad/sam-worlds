@@ -30,6 +30,8 @@ export function persistSettings(get: () => GameStore): void {
     tourChests: s.tourChests,
     tourDays: s.tourDays,
     tourLastDay: s.tourLastDay,
+    shows: s.shows,
+    showsMaySkip: s.showsMaySkip,
     questDay: s.questDay,
     questCounters: s.questCounters,
     questClaimed: s.questClaimed,
@@ -78,6 +80,11 @@ function tourSettings(s: SettingsRow | undefined) {
   };
 }
 
+/** Lesson shows: nothing watched yet, no plain Skip. */
+function showSettings(s: SettingsRow | undefined) {
+  return { shows: s?.shows ?? {}, showsMaySkip: s?.showsMaySkip ?? false };
+}
+
 /** Daily quests defaults. */
 function questSettings(s: SettingsRow | undefined) {
   return {
@@ -104,6 +111,7 @@ export function settingsState(settings: SettingsRow | undefined) {
     ...scalarSettings(settings),
     ...giftSettings(settings),
     ...tourSettings(settings),
+    ...showSettings(settings),
     ...questSettings(settings),
     ...voiceSettings(settings),
     enabledWorlds: withWorldDefaults(settings?.enabledWorlds),

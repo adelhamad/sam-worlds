@@ -4,12 +4,12 @@
    portrait, tablets, the breaks and the finish keep their own layout. */
 
 @media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
-  .tour.tour-lesson:has(> .tl-exercise, > main.tl-meet) {
+  .tour.tour-lesson:has(> .tl-exercise) {
     display: grid;
     grid-template: auto minmax(0, 1fr) auto / minmax(0, 34fr) minmax(0, 66fr);
     grid-template-areas: "top top" "ask puzzle" "foot puzzle";
   }
-  .tour.tour-lesson:has(> .tl-exercise, > main.tl-meet) > :is(.tl-top, .tl-ask, .tl-exercise, .tl-meet, .tl-footer) { max-width: none; }
+  .tour.tour-lesson:has(> .tl-exercise) > :is(.tl-top, .tl-ask, .tl-exercise, .tl-footer) { max-width: none; }
   /* the same bar in every part of a lesson, so it never jumps in width */
   .tour.tour-lesson > .tl-top {
     grid-area: top;
@@ -29,13 +29,11 @@
   /* 34% of a small phone is narrow: the read-aloud button goes under the words */
   .tour.tour-lesson > .tl-ask .pogo-bubble { flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 12px; font-size: 16px; line-height: 1.22; }
   .tour.tour-lesson > .tl-ask .tl-hear { margin-left: 0; }
-  .tour.tour-lesson > :is(.tl-exercise, main.tl-meet) {
+  .tour.tour-lesson > .tl-exercise {
     grid-area: puzzle;
     padding: 4px max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 16px;
   }
-  .tour.tour-lesson > main.tl-meet { justify-content: safe center; gap: 8px; }
-  .tour.tour-lesson > main.tl-meet .tl-meet-card { min-height: 96px; padding: 8px 8px 6px; gap: 3px; }
-  .tour.tour-lesson:has(> .tl-exercise, > main.tl-meet) > .tl-footer {
+  .tour.tour-lesson:has(> .tl-exercise) > .tl-footer {
     grid-area: foot;
     padding-top: 4px;
     padding-right: 0;
@@ -172,29 +170,6 @@
   .tour .tl-sheet .tl-stamp-toast { padding: 4px 10px; font-size: 15px; }
   /* the streak banner rides over the middle of the puzzle's side */
   .tour .tl-sheet-correct > .tl-combo-banner { left: calc(100% + 32vw); bottom: 16px; }
-}
-
-/* ---------- the opening demos (chess, checkers, code, clocks)
-   share one build: Pogo, the stage, the lines, LET'S GO. Pogo, the lines and the
-   button go left, the stage goes right. ---------- */
-@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
-  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) {
-    --cb-max: min(100%, calc(100dvh - 130px));
-    --ckr-max: min(100%, calc(100dvh - 130px));
-    --cg-max: min(100%, calc(100dvh - 250px));
-    --tk-clock: min(100%, calc(100dvh - 190px));
-    display: grid;
-    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
-    align-content: safe center;
-    align-items: center;
-    gap: 10px 16px;
-    max-width: none;
-    padding-block: 4px max(10px, env(safe-area-inset-bottom));
-  }
-  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > * { grid-column: 1; margin-block: 0; }
-  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > :nth-child(2) { grid-column: 2; grid-row: 1 / span 4; }
-  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > .tbtn { min-height: 54px; }
-  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > ul { font-size: 17px; }
 }
 
 /* ---------- the gift: words on the left, the box on the right ---------- */

@@ -34,7 +34,7 @@ const PATHS = {
 } as const;
 
 export type BackdropKind =
-  | "globe" | "board" | "discs" | "grid" | "clock" | "lattice" | "petals" | "stars";
+  | "globe" | "board" | "discs" | "grid" | "clock" | "lattice" | "petals" | "layers" | "stars";
 
 export interface LessonTheme {
   backdrop: BackdropKind;
@@ -52,6 +52,7 @@ const THEMES: Record<string, LessonTheme> = {
   checkers: { backdrop: "discs", glow: "#ffc2a8", shapes: [GOLD_STAR, shape("disc", "#ff7a59", "#f4ead2"), shape("crown", "#ffd166")] },
   code: { backdrop: "grid", glow: "#b6f5cf", shapes: [GOLD_STAR, shape("block", "#5fd68b", "#8b6cff"), shape("chevron", "#ffb454", "#ff86b3")] },
   tick: { backdrop: "clock", glow: "#ffe09a", shapes: [GOLD_STAR, shape("cog", "#ffb454", "#b7a3ff"), shape("disc", "#ff86b3", "#7bdc4a")] },
+  print: { backdrop: "layers", glow: "#ffd2a0", shapes: [GOLD_STAR, shape("block", "#ff9f43", "#35c9b4"), shape("pawn", "#f6ead0", "#a98bff")] },
   arabic: { backdrop: "lattice", glow: "#ffe09a", shapes: [shape("star8", "#ffd166", "#ff9f6e"), shape("bubble", "#8b6cff", "#7bdc4a"), shape("spark", "#fff3c4")] },
   french: { backdrop: "petals", glow: "#ffd3e4", shapes: [GOLD_STAR, shape("heart", "#ff86b3", "#ff6f6f"), shape("bubble", "#6ea8ff", "#f2f6ff")] },
 };

@@ -1,86 +1,115 @@
-// The opening demo of a chess lesson ("Meet the Rook"), shown before the first
-// question: teach by showing. Pogo introduces the idea, a small stage plays it
-// on a loop (and lets the child try), and a big button skips ahead at once.
-import { useState, type CSSProperties } from "react";
-import { CHESS_INTROS, type HomeIntro, type ValuesIntro } from "../../../content/chess/intros";
-import { PIECE_VALUE } from "../../../engine/chess/judge";
-import type { ChessIntroKey } from "../../../engine/chess/types";
-import { CHESS } from "../../../strings/chess";
-import { ChessPiece } from "../../../ui/chess/ChessPiece";
-import { StarGlyph } from "../../../ui/chess/Glyphs";
-import { PogoSay } from "../../../ui/tour/Pogo";
-import { useCompact } from "../lesson/useCompact";
-import { BoardDemo } from "./BoardDemo";
+// The stage of a chess show ("Meet the Rook"): a small board where pieces act
+// out Pogo's lines and the child takes over on the ask beats. The beats are
+// DATA (content/chess/intros.ts); the rhythm belongs to ShowPlayer.
+import { useState } from "react";
+import { paced } from "../../../content/showBeats";
+import { CHESS_INTROS, type BoardIntro, type ChessGoal } from "../../../content/chess/intros";
+import {
+  capturedSquare, castleRookMove, inCheck, isCheckmate, isPromotion, kingSquare, legalMoves, movePiece, pieceAt,
+} from "../../../engine/chess/rules";
+import type { ChessIntroKey, Move, PieceType, Position, Side } from "../../../engine/chess/types";
+import { ChessBoard } from "../../../ui/chess/ChessBoard";
+import { playKeys, tintAll, type MarkTone, type SquareTint } from "../../../ui/chess/boardTypes";
+import { ShowPlayer } from "../show/ShowPlayer";
+import type { OpeningProps, ShowStageProps } from "../show/types";
+import { boardMs, useBoardShow, type BoardRules, type BoardShow } from "../show/useBoardShow";
 import { chessSound } from "./chessSound";
-import { HomeRow } from "./HomeRow";
+import { HomeShow } from "./HomeShow";
+import { fireLines, jumpArrows } from "./missionLook";
+import { PromoTray } from "./PromoTray";
+import { ValuesShow } from "./ValuesShow";
 import "../../../ui/tour/tour-base.css";
 import "./chess.css";
 import "./chessMeet.css";
 
-const M = CHESS.meet;
+type Taken = { type: PieceType; side: Side };
 
-export interface ChessMeetProps {
-  /** What to demonstrate (ChessParams.intro). */
-  intro: ChessIntroKey;
-  /** Called when the child taps the start button. */
-  onStart: () => void;
+function reached(goal: ChessGoal, before: Position, move: Move, after: Position, nth: number, times: number): boolean {
+  switch (goal) {
+    case "move": return nth >= times;
+    case "take": return capturedSquare(before, move) !== null;
+    case "crown": return isPromotion(before, move);
+    case "castle": return castleRookMove(before, move) !== null;
+    case "check": return inCheck(after, "b");
+    case "mate": return isCheckmate(after, "b");
+    case "stars": return false; // counted by useBoardShow
+  }
 }
 
-/** The pieces lined up; their points pop in one by one. */
-function ValuesDemo({ intro }: { intro: ValuesIntro }) {
+function sound(before: Position, move: Move, after: Position): void {
+  if (pieceAt(before, move.from)?.type === "N") chessSound.hop();
+  else chessSound.slide();
+  if (capturedSquare(before, move) !== null) chessSound.capture();
+  if (isPromotion(before, move)) chessSound.crown();
+  else if (inCheck(after, "b")) chessSound.check();
+}
+
+const RULES: BoardRules<Position, Move, ChessGoal, Taken> = {
+  squares: (position) => position.pieces.map((piece) => piece.sq),
+  play: (position, keys, move) => {
+    const taken = capturedSquare(position, move);
+    const victim = taken === null ? undefined : pieceAt(position, taken);
+    return {
+      board: movePiece(position, move), keys: playKeys(position, keys, move), crowned: isPromotion(position, move),
+      ...(victim && taken !== null ? { puff: { sq: taken, piece: { type: victim.type, side: victim.side } } } : {}),
+    };
+  },
+  mine: (position) => position.pieces.filter((piece) => piece.side === "w").map((piece) => piece.sq),
+  dests: (position, from) => {
+    const piece = pieceAt(position, from);
+    return piece ? legalMoves(position, piece) : [];
+  },
+  reached,
+  // The other king would have walked off: try the mating move again.
+  lost: (goal, { nth }) => goal === "mate" && nth > 0,
+  sound,
+};
+
+function tintsOf({ board, from, won }: BoardShow<Position, Taken>, glow: number[] = []): Record<number, SquareTint> {
+  const tints: Record<number, SquareTint> = won ? {} : tintAll(glow, "goal");
+  if (from !== null) tints[from] = "trail";
+  const king = kingSquare(board, "b");
+  if (king !== null && inCheck(board, "b")) {
+    Object.assign(tints, tintAll(fireLines(board, "b"), "fire"));
+    tints[king] = "danger";
+  }
+  return tints;
+}
+
+/** He drives the piece the show is about (White's first one), not its friends. */
+function rulesFor(board: Position): typeof RULES {
+  const hero = board.pieces.find((piece) => piece.side === "w")?.type;
+  return { ...RULES, mine: (position) => RULES.mine(position).filter((sq) => pieceAt(position, sq)?.type === hero) };
+}
+
+function BoardStage({ intro, beat, still, onDid }: { intro: BoardIntro } & ShowStageProps) {
+  const scene = intro.beats[beat];
+  const demo = useBoardShow({ rules: rulesFor(scene.board), scene, beat, still, onDid });
+  const marks: Record<number, MarkTone> = {};
+  if (!demo.won) for (const sq of scene.no ?? []) marks[sq] = "no";
+  const king = kingSquare(demo.board, "b");
+  if (scene.tray) return <PromoTray key={beat} position={scene.board} sq={scene.tray.sq} right={scene.tray.right} live={Boolean(scene.goal)} onDid={onDid} />;
   return (
-    <div className="cm-values">
-      {intro.order.map((type, i) => {
-        const points = PIECE_VALUE[type];
-        return (
-          <div key={type} className="cm-value" style={{ "--i": i } as CSSProperties} data-testid={`meet-value-${type}`}>
-            <span className="cm-value-piece"><ChessPiece type={type} fit /></span>
-            <span className={`cm-value-coin ${type === "K" ? "is-king" : ""}`} aria-label={type === "K" ? M.priceless : M.points(points)}>
-              {type === "K" ? <StarGlyph size={22} /> : points}
-            </span>
-            <span className="cm-value-name">{CHESS.piece[type]}</span>
-          </div>
-        );
-      })}
-    </div>
+    <ChessBoard
+      position={demo.board} pieceKeys={demo.keys} stars={demo.stars} bursts={demo.bursts} dots={demo.dots} hints={demo.hints}
+      tints={tintsOf(demo, scene.glow)} marks={marks} arrows={[...(scene.arrows ?? []), ...jumpArrows(demo.board)]}
+      fallen={king !== null && isCheckmate(demo.board, "b") ? king : null} selected={demo.movable.length > 1 ? demo.held : null}
+      onSquare={demo.tap} draggable={demo.movable} onGrab={demo.grab} onDrop={demo.drop} className={`cm-board ${scene.enter ? "is-enter" : ""}`}
+    />
   );
 }
 
-/** White's back row filling in piece by piece; tap to watch again. */
-function HomeDemo({ intro }: { intro: HomeIntro }) {
-  const [run, setRun] = useState(0);
-  const order = intro.row.map((_, square) => intro.order.indexOf(square));
-  return (
-    <div className="cm-home">
-      <HomeRow key={run} row={intro.row} dropOrder={order} />
-      <button type="button" className="tbtn tbtn-ghost cm-again" onClick={() => { chessSound.pick(); setRun(run + 1); }}>
-        {M.again}
-      </button>
-    </div>
-  );
-}
-
-export function ChessMeet({ intro, onStart }: ChessMeetProps) {
+export function ChessMeet({ intro, ...show }: OpeningProps & { intro: ChessIntroKey }) {
   const data = CHESS_INTROS[intro];
-  const compact = useCompact();
-  const [cheers, setCheers] = useState(0);
-  let stage: React.ReactNode;
-  if (data.kind === "values") stage = <ValuesDemo intro={data} />;
-  else if (data.kind === "home") stage = <HomeDemo intro={data} />;
-  else stage = <BoardDemo intro={data} onPlay={() => setCheers((n) => n + 1)} />;
-
+  const [beats] = useState(() => (data.kind === "board" ? paced(data.beats, boardMs) : data.beats));
   return (
-    <div className={`tl-meet cm is-${data.kind}`} data-testid="chess-meet" data-intro={intro}>
-      <PogoSay mood={cheers > 0 ? "happy" : "wave"} replayKey={cheers} size={compact ? 84 : 116} text={data.title} />
-      <div className="cm-stage">{stage}</div>
-      <ul className="cm-lines">
-        {data.lines.map((line, i) => (
-          <li key={line} style={{ "--i": i } as CSSProperties}>{line}</li>
-        ))}
-      </ul>
-      <button type="button" className="tbtn tbtn-go tbtn-wide cm-start" onClick={onStart} data-testid="chess-meet-start">
-        {M.letsGo}
-      </button>
-    </div>
+    <ShowPlayer
+      {...show} title={data.title} beats={beats} testId="chess-meet"
+      stage={(stage) => {
+        if (data.kind === "values") return <ValuesShow intro={data} {...stage} />;
+        if (data.kind === "home") return <HomeShow intro={data} {...stage} />;
+        return <BoardStage intro={data} {...stage} />;
+      }}
+    />
   );
 }

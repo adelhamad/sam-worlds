@@ -4,6 +4,12 @@ import type { PogoOutfitId } from "./outfitIds";
 
 const MINI_HATS: Partial<Record<PogoOutfitId, () => JSX.Element>> = {
   royal: () => <path d="M12 14.5 L10.8 6.8 L16 10.2 L20 5.6 L24 10.2 L29.2 6.8 L28 14.5 Q20 17 12 14.5 Z" fill="#ffcb3f" stroke="#a8640c" strokeWidth={1} strokeLinejoin="round" />,
+  maker: () => (
+    <g>
+      <path d="M11 14 Q8 16 7.5 20 M29 14 Q32 16 32.5 20" fill="none" stroke="#c96a12" strokeWidth={1.6} />
+      <g fill="#dff6ff" stroke="#f0962a" strokeWidth={1.8}><circle cx={15.6} cy={13} r={3.6} /><circle cx={24.4} cy={13} r={3.6} /></g>
+    </g>
+  ),
   coder: () => (
     <g>
       <path d="M8.6 18 Q10 13 14 11.5 M31.4 18 Q30 13 26 11.5" fill="none" stroke="#4a2f86" strokeWidth={2.4} />
@@ -15,7 +21,7 @@ const MINI_HATS: Partial<Record<PogoOutfitId, () => JSX.Element>> = {
 /** Colours of the band at his neck: [main, second (stripes)]. */
 const MINI_NECK: Partial<Record<PogoOutfitId, [string, string?]>> = {
   royal: ["#fff8ea", "#d8345f"], checkers: ["#fff1e6", "#f0564f"],
-  timekeeper: ["#f7f4ff"], traveller: ["#ff8b3d"], vest: ["#9b2242", "#ffc94d"], breton: ["#fbfaff", "#2c3f8f"],
+  timekeeper: ["#f7f4ff"], traveller: ["#ff8b3d"], vest: ["#9b2242", "#ffc94d"], breton: ["#fbfaff", "#2c3f8f"], maker: ["#1f7a80"],
 };
 
 export function HeadOutfit({ id }: { id: PogoOutfitId }) {

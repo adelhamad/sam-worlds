@@ -93,6 +93,22 @@
 .tour .lbg-cog.is-a { right: -70px; bottom: -48px; width: 230px; animation: lbg-turn 60s linear infinite; }
 .tour .lbg-cog.is-b { left: -56px; top: 12%; width: 150px; animation: lbg-turn 40s linear infinite reverse; }
 
+/* ---------- Print Lab: thin layers piling up from the floor under a print head ---------- */
+.tour .lbg-build { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; animation: lbg-build 90s steps(30) infinite alternate; }
+.tour .lbg-slices {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--lbg-hue) 70%, transparent) 0 3px, transparent 3px 9px);
+  opacity: 0.2;
+  mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.35));
+}
+.tour .lbg-build .lbg-nozzle { position: absolute; top: -40px; left: 50%; width: 40px; height: 40px; margin-left: -20px; fill: #ffd9a8; opacity: 0.3; animation: lbg-print 9s ease-in-out infinite alternate; }
+/* At rest the pile is half built. */
+.tour .lbg-build { transform: translateY(30%); }
+@keyframes lbg-build { from { transform: translateY(55%); } to { transform: translateY(0); } }
+@keyframes lbg-print { from { transform: translateX(-38vw); } to { transform: translateX(38vw); } }
+.tour .lbg-on-layers .lbg-motes i { width: calc(16px * var(--lbg-s)); height: calc(5px * var(--lbg-s)); border-radius: 99px; opacity: 0.22; }
+
 /* ---------- Yalla Arabic: an eight-pointed star lattice ---------- */
 .tour .lbg-lattice {
   position: absolute;

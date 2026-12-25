@@ -1,5 +1,7 @@
+import { SHOW } from "../../../strings/show";
 import { TOUR } from "../../../strings/tour";
 import { Glyph, Icon } from "../../../ui/icons/Icon";
+import { hasShow } from "../show/showList";
 import { lessonTeaser } from "./courseFamilies";
 import { hueStyle } from "./hue";
 import type { LessonItem } from "./layout";
@@ -9,6 +11,8 @@ interface LessonPopoverProps {
   /** A saved, unfinished run of this very lesson exists. */
   inProgress: boolean;
   onStart: () => void;
+  /** Watch the lesson's show without playing the lesson. */
+  onWatch: () => void;
   onClose: () => void;
 }
 
@@ -18,7 +22,7 @@ function startLabel(done: boolean, inProgress: boolean): string {
 }
 
 /** Bottom card for a tapped lesson: what's inside, and the big start button. */
-export function LessonPopover({ item, inProgress, onStart, onClose }: LessonPopoverProps) {
+export function LessonPopover({ item, inProgress, onStart, onWatch, onClose }: LessonPopoverProps) {
   const { stage, unit, slot } = item;
   const done = item.state === "done";
 
@@ -45,6 +49,11 @@ export function LessonPopover({ item, inProgress, onStart, onClose }: LessonPopo
         <button type="button" className="tbtn tbtn-go tbtn-wide tp-sheet-go" onClick={onStart}>
           {startLabel(done, inProgress)}
         </button>
+        {hasShow(stage) && (
+          <button type="button" className="tbtn tbtn-ghost tbtn-wide tp-sheet-watch" onClick={onWatch} data-testid="watch-show">
+            <Icon name="film" size={26} /> {SHOW.watch}
+          </button>
+        )}
       </div>
     </div>
   );

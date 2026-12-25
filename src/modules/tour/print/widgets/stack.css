@@ -1,0 +1,87 @@
+/* print-stack */
+.tour .pl-stack-views { flex: 1 1 0; min-height: 0; align-self: stretch; display: flex; gap: 10px; }
+.tour .pl-stack-goal { flex: 41 1 0; }
+.tour .pl-stack-mine { flex: 59 1 0; transition: border-color 0.2s ease, transform 0.2s ease; }
+.tour .pl-stack-mine.is-over { border-color: var(--t-go); transform: scale(1.02); }
+.tour .pl-stack-press { position: absolute; inset: 0; }
+.tour .pl-stack-tag {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 11px 3px;
+  border-radius: 999px;
+  background: rgba(10, 23, 48, 0.72);
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tour .pl-stack-goal .pl-stack-tag { color: var(--t-gold); }
+.tour .pl-stack-steps { position: absolute; left: 11px; bottom: 12px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column-reverse; gap: 5px; pointer-events: none; }
+.tour .pl-stack-steps li { width: 24px; height: 9px; border-radius: 4px; background: rgba(159, 179, 222, 0.24); }
+.tour .pl-stack-steps li.is-on { background: var(--t-yes); animation: t-pop 0.3s ease; }
+.tour .pl-stack-undo {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-bottom: 4px solid var(--t-line-deep);
+  border-radius: 16px;
+  background: var(--t-line);
+  color: var(--t-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity 0.2s ease;
+}
+.tour .pl-stack-undo:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 1px; }
+.tour .pl-stack-undo:disabled { opacity: 0; cursor: default; }
+
+.tour .pl-stack-side { flex: none; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tour .pl-stack-cards { --card: min((100cqw - (var(--cols) - 1) * 10px) / var(--cols), 17.5cqh, 138px); display: grid; grid-template-columns: repeat(var(--cols), var(--card)); gap: 10px; }
+.tour .pl-stack-card {
+  position: relative;
+  height: var(--card);
+  padding: 7px 7px 5px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--t-line);
+  border-bottom-width: 6px;
+  border-radius: 18px;
+  background: var(--t-surface);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 0.08s ease, background 0.2s ease, border-color 0.2s ease;
+}
+.tour .pl-stack-card:active:not(:disabled) { border-color: var(--t-go); }
+.tour .pl-stack-card.is-dragging { z-index: 8; cursor: grabbing; border-color: var(--t-go); transition: none; box-shadow: 0 16px 28px rgba(2, 6, 18, 0.5); }
+.tour .pl-stack-card .pl-top { width: 100%; height: 100%; min-height: 0; pointer-events: none; }
+.tour .pl-stack-card.is-used { background: transparent; border-style: dashed; border-bottom-width: 2px; }
+.tour .pl-stack-card.is-used .pl-top { opacity: 0.22; }
+.tour .pl-stack-nth { position: absolute; inset: 0; margin: auto; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--t-yes); color: var(--t-yes-ink); font-size: 23px; font-weight: 900; animation: t-pop 0.3s ease; }
+
+/* ---------- teach: apart, then down, one by one ---------- */
+.tour .pl-stack-teach .pl-iso { flex: none; width: min(190px, 52cqw); height: 200px; }
+.tour .pl-stack-layer { animation: pl-stack-build 6s cubic-bezier(0.3, 0, 0.3, 1) calc(var(--z) * 0.45s) infinite backwards; }
+@keyframes pl-stack-build {
+  0% { opacity: 0; transform: translateY(-60px); }
+  7% { opacity: 1; transform: translateY(0); }
+  9% { transform: translateY(-4px); }
+  11%, 88% { opacity: 1; transform: none; }
+  94%, 100% { opacity: 0; transform: none; }
+}
+.tour .pl-stack-teach .pl-teach-side { flex-basis: 120px; }
+
+@container (min-aspect-ratio: 1 / 1) {
+  .tour .pl-stack-views { flex-direction: column; gap: 8px; }
+  .tour .pl-stack-goal { flex: 42 1 0; }
+  .tour .pl-stack-mine { flex: 58 1 0; }
+  .tour .pl-stack-side { width: auto; height: 100%; justify-content: center; }
+  .tour .pl-stack-side .pl-help { width: 100%; }
+  .tour .pl-stack-cards { --cols: 2 !important; --rows: calc((var(--n) + 1) / 2); --card: clamp(62px, (100cqh - 64px) / 3.6, 120px); }
+}

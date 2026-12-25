@@ -1,0 +1,3 @@
+/* Checkers Club — the board of the lesson shows, on ShowPlayer's stage (a size
+   container). The tray under the board needs a little room. */
+.tour .km-board { --ckr-max: min(94cqw, 84cqh, 620px); }

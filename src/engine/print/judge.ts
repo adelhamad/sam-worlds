@@ -62,7 +62,7 @@ export function turnVerdict(payload: TurnPayload, ways: Tumble[]): string {
 export const KNOB_LEVELS: Record<KnobId, { labels: string[]; ok: number }> = {
   heat: { labels: ["170°", "210°", "250°"], ok: 1 },
   bed: { labels: ["20°", "60°"], ok: 1 },
-  gap: { labels: ["Too low", "Just right", "Too high"], ok: 1 },
+  gap: { labels: ["Low", "Middle", "High"], ok: 1 },
   speed: { labels: ["Slow", "Normal", "Turbo"], ok: 1 },
   support: { labels: ["Off", "On"], ok: 1 },
   fill: { labels: ["0%", "15%", "100%"], ok: 1 },

@@ -86,6 +86,9 @@ export interface SettingsRow {
   tourChests?: string[];
   tourDays?: number;
   tourLastDay?: string | null;
+  /** Lesson shows (rides this row too): how each one ended, and the parent's "he may skip". */
+  shows?: Record<string, "seen" | "skipped">;
+  showsMaySkip?: boolean;
   /** Daily quests (rides this row too): today's counters, collected quests, chest, quest days. */
   questDay?: string | null;
   questCounters?: { lessons: number; firstTry: number; combo: number; dust: number; perfect: number };

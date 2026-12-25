@@ -4,10 +4,13 @@
 // per-course flavour lives in path/courseFamilies.ts.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import type { StageDef } from "../../content/types";
 import { COURSES, stageRoute, type Course, type CourseUnit } from "../../content/courses";
 import { sfx, unlockAudio } from "../../engine/feedback/audio";
+import { primeSpeech } from "../../engine/feedback/speech";
 import { tourSfx } from "../../engine/feedback/tourSfx";
 import { useGame } from "../../state/store";
+import { SHOW } from "../../strings/show";
 import { TOUR } from "../../strings/tour";
 import { LockedScreen } from "../../ui/LockedScreen";
 import { PogoSay, PogoWardrobe } from "../../ui/tour/Pogo";
@@ -26,6 +29,9 @@ import { LessonNode } from "./path/PathNode";
 import { Landmarks } from "./path/scenery/Landmarks";
 import { Scenery } from "./path/scenery/Scenery";
 import { useLive } from "./path/scenery/useLive";
+import { FilmShelf } from "./show/FilmShelf";
+import { ShowOverlay } from "./show/openings";
+import { showStages } from "./show/showList";
 import { TopBar } from "./path/TopBar";
 import { Trail } from "./path/Trail";
 import { UnitBanner } from "./path/UnitBanner";
@@ -66,6 +72,8 @@ function CoursePath({ course }: { course: Course }) {
   const [toast, say] = useToast();
   const [pickedId, setPickedId] = useState<string | null>(null);
   const [collectionOpen, setCollectionOpen] = useState(false);
+  const [filmsOpen, setFilmsOpen] = useState(false);
+  const [film, setFilm] = useState<StageDef | null>(null);
   const [opening, setOpening] = useState<{ unit: CourseUnit; paid: number } | null>(null);
   const trailRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -99,6 +107,14 @@ function CoursePath({ course }: { course: Course }) {
     if (paid > 0) setOpening({ unit: item.unit, paid });
   }, [tourOpenChest]);
 
+  /** Plays a show over the path. The tap is also what lets iOS speak in it. */
+  const watch = (stage: StageDef) => {
+    unlockAudio();
+    primeSpeech();
+    tourSfx.pop();
+    setFilm(stage);
+  };
+
   /** A locked node or chest was tapped: a little boing and one friendly line. */
   const nudge = (text: string) => {
     unlockAudio();
@@ -115,6 +131,7 @@ function CoursePath({ course }: { course: Course }) {
         course={course}
         courses={pickable}
         onCollection={() => { unlockAudio(); tourSfx.whoosh(); setCollectionOpen(true); }}
+        onFilms={showStages(course).length > 0 ? () => { unlockAudio(); tourSfx.whoosh(); setFilmsOpen(true); } : undefined}
       />
       <h1 className="tp-title-inline">{text.title}</h1>
 
@@ -162,12 +179,15 @@ function CoursePath({ course }: { course: Course }) {
           item={picked}
           inProgress={Boolean(session && !session.result && session.stageId === picked.stage.id)}
           onClose={() => setPickedId(null)}
-          onStart={() => { unlockAudio(); sfx.tap(); navigate(stageRoute(picked.stage.id)); }}
+          onWatch={() => watch(picked.stage)}
+          onStart={() => { unlockAudio(); primeSpeech(); sfx.tap(); navigate(stageRoute(picked.stage.id)); }}
         />
       )}
       {collectionOpen && (
         <family.Sheet course={course} text={family.shelfText(course)} onClose={() => setCollectionOpen(false)} />
       )}
+      {filmsOpen && <FilmShelf course={course} onPlay={watch} onClose={() => setFilmsOpen(false)} />}
+      {film && <ShowOverlay key={film.id} stage={film} course={course} endLabel={SHOW.done} onEnd={() => setFilm(null)} />}
       {opening && (
         <ChestOpening
           unit={opening.unit}
