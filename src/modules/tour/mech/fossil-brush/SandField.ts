@@ -7,9 +7,11 @@ import { SandGrains } from "./sandGrains";
 import { makeStamp, paintSand } from "./sandPaint";
 
 /** Room around the stone where grains may still fly (CSS px; same as the CSS inset). */
-export const GRAIN_PAD = 26;
+const GRAIN_PAD = 26;
 /** Share of the stone that must be clean before the wind takes the rest. */
 const CLEAN_ENOUGH = 0.55;
+/** Less room below, so the canvas never makes a tight lesson screen scroll. */
+const GRAIN_FOOT = 6;
 const COLS = 26;
 const SWEEP_MS = 420;
 const GUST_MS = 700;
@@ -95,13 +97,13 @@ export class SandField {
       canvas.getContext("2d")?.drawImage(source, 0, 0);
     }
     this.parts.grains.width = Math.round((width + GRAIN_PAD * 2) * this.dpr);
-    this.parts.grains.height = Math.round((height + GRAIN_PAD * 2) * this.dpr);
+    this.parts.grains.height = Math.round((height + GRAIN_PAD + GRAIN_FOOT) * this.dpr);
     this.rows = Math.max(6, Math.round((COLS * height) / width));
     this.cells = new Uint8Array(COLS * this.rows);
     this.cleaned = 0;
     this.last = null;
     this.dabs.forEach((dab) => this.print(dab));
-    if (!this.touched) this.parts.brush.style.transform = `translate3d(${width * 0.76}px, ${height * 0.76}px, 0)`;
+    this.parts.brush.style.transform = `translate3d(${width * 0.76}px, ${height * 0.76}px, 0)`;
   }
 
   /** Wipe one brush print out of both layers; the damp one a little less, which leaves the rim. */

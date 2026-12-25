@@ -38,6 +38,8 @@ function FieldGuide({ guide, showFood }: { guide: SpeciesId[]; showFood: boolean
 }
 
 function TileFace({ tile }: { tile: BrushTile }) {
+  const whole = SPECIES_IDS.find((id) => SPECIES[id].name === tile.text);
+  if (whole) return <span><DinoName species={whole} /></span>;
   if (tile.kind === "name") return <>{tile.text}</>;
   const plants = tile.text === "plants";
   return <><Icon name={plants ? "leaf" : "meat"} size={20} />{plants ? FOSSILBRUSH.plants : FOSSILBRUSH.meat}</>;

@@ -39,7 +39,7 @@
   position: absolute; inset: 3px; z-index: 2; cursor: none;
   touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
-.tour .fossil-brush-grains { position: absolute; left: -26px; top: -26px; width: calc(100% + 52px); height: calc(100% + 52px); pointer-events: none; }
+.tour .fossil-brush-grains { position: absolute; left: -26px; top: -26px; width: calc(100% + 52px); height: calc(100% + 32px); pointer-events: none; }
 .tour .fossil-brush-brush { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; transition: opacity 0.3s ease; }
 .tour .fossil-brush-brush svg {
   position: absolute; left: -32px; top: -94px; transform-origin: 32px 94px; rotate: 24deg;
@@ -165,18 +165,31 @@
   .tour .fossil-brush-tray { gap: 10px; }
   .tour .fossil-brush-eats { font-size: 20px; }
 }
-/* a phone on its side: stone left, guide and tiles right */
+/* a phone on its side (about 140 px high in a lesson): stone, guide, tiles side by side */
 @media (orientation: landscape) and (max-height: 520px) {
-  .tour .fossil-brush-puzzle { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: 6px 10px; align-items: center; }
-  .tour .fossil-brush-puzzle .fossil-brush-slab, .tour [data-phase="name"] .fossil-brush-slab { grid-row: 1 / span 2; height: clamp(150px, 46dvh, 220px); }
-  .tour .fossil-brush-big { justify-self: center; }
-  .tour .fossil-brush-tile, .tour .fossil-brush-tray[data-count="4"] .fossil-brush-tile, .tour .fossil-brush-tag[data-two] .fossil-brush-laid { font-size: 15px; padding-inline: 1px; }
-  .tour .fossil-brush-slot { min-width: 56px; }
-  .tour .fossil-brush-slot[data-kind="diet"] { min-width: 70px; }
-  .tour .fossil-brush-tag { margin-inline: 3px; max-width: calc(100% - 6px); }
-  .tour .fossil-brush-tile[data-kind="diet"], .tour .fossil-brush-slot[data-kind="diet"] .fossil-brush-laid { font-size: 14px; }
-  .tour .fossil-brush-tile svg, .tour .fossil-brush-laid svg { width: 16px; height: 16px; }
-  .tour .fossil-brush-demo .fossil-brush-slab { height: 40dvh; max-width: 340px; }
+  .tour .fossil-brush-puzzle { display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr) minmax(0, 1.86fr); gap: 7px; align-items: center; }
+  .tour .fossil-brush-puzzle .fossil-brush-slab, .tour [data-phase="name"] .fossil-brush-slab { height: clamp(136px, calc(100dvh - 254px), 220px); }
+  .tour .fossil-brush-bones { padding: 3px 2px 0; }
+  .tour .fossil-brush-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .tour .fossil-brush-card { padding: 1px 1px 3px; }
+  .tour .fossil-brush-puzzle:not([data-level="1"]) .fossil-brush-card { min-height: 64px; }
+  .tour .fossil-brush-card svg.dino-art { height: 34px; }
+  .tour .fossil-brush-card-name { font-size: 10.5px; }
+  .tour [data-level="1"] .fossil-brush-guide { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .tour [data-level="1"] .fossil-brush-card { min-height: 0; height: 43px; flex-direction: row; justify-content: flex-start; gap: 3px; }
+  .tour [data-level="1"] .fossil-brush-card svg.dino-art { flex: none; width: 54px; }
+  .tour .fossil-brush-food svg { width: 17px; height: 17px; }
+  .tour .fossil-brush-big { justify-self: center; padding-inline: 12px; }
+  .tour .fossil-brush-tray { gap: 4px; }
+  .tour .fossil-brush-tile, .tour .fossil-brush-laid, .tour .fossil-brush-tile[data-kind="diet"], .tour .fossil-brush-slot[data-kind="diet"] .fossil-brush-laid,
+  .tour .fossil-brush-tray[data-count="4"] .fossil-brush-tile, .tour .fossil-brush-tag[data-two] .fossil-brush-laid { font-size: 14px; letter-spacing: -0.03em; padding-inline: 0; }
+  .tour .fossil-brush-tag[data-two] .fossil-brush-laid { white-space: normal; }
+  .tour .fossil-brush-tile svg, .tour .fossil-brush-laid svg { width: 14px; height: 14px; }
+  .tour .fossil-brush-tag { margin: 0 2px 5px; padding: 2px; gap: 2px; max-width: calc(100% - 4px); }
+  .tour .fossil-brush-tag[data-two] { gap: 5px; }
+  .tour .fossil-brush-slot { min-width: 48px; }
+  .tour .fossil-brush-slot[data-kind="diet"] { min-width: 58px; margin-left: 2px; }
+  .tour .fossil-brush-demo .fossil-brush-slab { height: clamp(100px, 27dvh, 160px); max-width: 340px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tour .fossil-brush-slab { transition: none; }
