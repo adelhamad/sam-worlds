@@ -16,12 +16,13 @@ export function hop(holder: Element | null | undefined): void {
 /** Fly the thing in `holder` in from where it was, over an arc, and land with a squash. */
 export function flyIn(holder: Element | null | undefined, from: DOMRect | undefined, ms = 380): void {
   const art = holder?.querySelector(".spy-recall-thing");
-  if (!art || !from || reducedMotion()) return;
+  if (!holder || !art || !from || reducedMotion()) return;
   const to = art.getBoundingClientRect();
   if (!to.width) return;
   const dx = from.left + from.width / 2 - to.left - to.width / 2;
   const dy = from.top + from.height / 2 - to.top - to.height / 2;
   const size = from.width / to.width;
+  holder.animate([{ zIndex: 4 }, { zIndex: 4 }], { duration: ms }); // above its neighbours on the way
   const lift = Math.min(40, Math.hypot(dx, dy) * 0.25);
   art.animate(
     [

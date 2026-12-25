@@ -10,6 +10,7 @@
 // in the localStorage mirror and a progress reset never clears them.
 import { db, logEvent, type VoiceClipRow } from "../save/db";
 import { unlockAudio } from "./audio";
+import { DEV_QUIET } from "./devQuiet";
 
 export interface ClipMeta {
   lang: string;
@@ -123,6 +124,7 @@ function audio(): HTMLAudioElement | null {
   if (!player) {
     player = new Audio();
     player.preload = "auto";
+    player.muted = DEV_QUIET;
   }
   return player;
 }
