@@ -20,6 +20,7 @@ const KitLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/KitLa
 const LangLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/LangLab")) : null;
 const CodeLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/CodeLab")) : null;
 const TickLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/TickLab")) : null;
+const SoundLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/SoundLab")) : null;
 const IconLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/IconLab")) : null;
 // Parent Section → Voices (device voice + the parent's recordings), loaded on demand.
 const VoicesPage = lazy(() => import("./ui/voices/VoicesPage").then((m) => ({ default: m.VoicesPage })));
@@ -53,11 +54,13 @@ function BlockBrowserNav() {
   return null;
 }
 import { STR } from "./strings/en";
-import { unlockAudio } from "./engine/feedback/audio";
+import { audioCtx, unlockAudio } from "./engine/feedback/audio";
 import { loadClipIndex, primeClips } from "./engine/feedback/clips";
 import { startMusic } from "./engine/feedback/music";
 import { keepScreenAwake } from "./engine/wakeLock";
 import { armReminders } from "./engine/notify/reminders";
+
+const TAP_EVENTS = ["pointerdown", "pointerup", "click"] as const;
 
 export default function App() {
   const loaded = useGame((s) => s.loaded);
@@ -90,15 +93,18 @@ export default function App() {
     return () => window.removeEventListener("click", onClick, true);
   }, []);
 
-  // First tap anywhere unlocks audio and starts the background loop.
+  // First tap anywhere unlocks audio and starts the background loop. A finger
+  // only counts as a tap when it lifts, so keep listening until it has worked.
   useEffect(() => {
-    const onFirstTap = () => {
+    const stop = () => TAP_EVENTS.forEach((name) => window.removeEventListener(name, onTap));
+    const onTap = () => {
       unlockAudio();
+      if (!audioCtx()) return;
       if (useGame.getState().musicOn) startMusic();
-      window.removeEventListener("pointerdown", onFirstTap);
+      stop();
     };
-    window.addEventListener("pointerdown", onFirstTap);
-    return () => window.removeEventListener("pointerdown", onFirstTap);
+    TAP_EVENTS.forEach((name) => window.addEventListener(name, onTap));
+    return stop;
   }, []);
 
   if (!loaded) {
@@ -131,6 +137,7 @@ export default function App() {
         {LangLab && <Route path="/tour/lab/lang" element={<Suspense fallback={null}><LangLab /></Suspense>} />}
         {CodeLab && <Route path="/tour/lab/code" element={<Suspense fallback={null}><CodeLab /></Suspense>} />}
         {TickLab && <Route path="/tour/lab/tick" element={<Suspense fallback={null}><TickLab /></Suspense>} />}
+        {SoundLab && <Route path="/tour/lab/sound" element={<Suspense fallback={null}><SoundLab /></Suspense>} />}
         {IconLab && <Route path="/tour/lab/icons" element={<Suspense fallback={null}><IconLab /></Suspense>} />}
         {WriteLab && <Route path="/tour/lab/write" element={<Suspense fallback={null}><WriteLab /></Suspense>} />}
         {ChessLab && <Route path="/tour/lab/chess" element={<Suspense fallback={null}><ChessLab /></Suspense>} />}

@@ -2,7 +2,7 @@
 // the teach card's replay light the board the same way.
 import type { MissionState } from "../../../engine/checkers/judge";
 import { crownRow, pieceAt } from "../../../engine/checkers/rules";
-import type { MissionPayload } from "../../../engine/checkers/types";
+import type { Board, MissionPayload } from "../../../engine/checkers/types";
 import type { SquareTint } from "../../../ui/checkers/boardTypes";
 
 /** The far row glows while a crown is the goal; the last step's start square is lit. */
@@ -18,4 +18,9 @@ export function missionTints(payload: Pick<MissionPayload, "goal">, state: Missi
     }
   }
   return tints;
+}
+
+/** There are checkers to jump, so the board needs its tray. */
+export function hasRivals(board: Board): boolean {
+  return board.pieces.some((piece) => piece.side === "b");
 }

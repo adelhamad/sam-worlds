@@ -5,6 +5,8 @@
 // src/assets/audio/ and it joins the random rotation on the next build.
 // Songs are NOT precached (keeps first load light); the service worker
 // caches each one the first time it plays (CacheFirst, see vite.config.ts).
+import { DEV_QUIET } from "./devQuiet";
+
 
 export const MUSIC_CREDIT = '♪ Music: Kevin MacLeod (incompetech.com) — CC BY 4.0';
 
@@ -20,6 +22,18 @@ let el: HTMLAudioElement | null = null;
 let playing = false;
 let ducked = false;
 let lastIndex = -1;
+const listeners = new Set<() => void>();
+
+/** Runs whenever the music starts or stops. */
+export function onMusicChange(listen: () => void): void {
+  listeners.add(listen);
+}
+
+function setPlaying(on: boolean): void {
+  if (playing === on) return;
+  playing = on;
+  listeners.forEach((listen) => listen());
+}
 
 // Leaving the app (home screen, app switcher, tab switch) must silence the
 // music — and coming back resumes it.
@@ -58,7 +72,7 @@ function playRandom(): void {
   el.src = nextTrack();
   el.play().catch(() => {
     // Autoplay blocked — a later user gesture will retry via startMusic().
-    playing = false;
+    setPlaying(false);
   });
 }
 
@@ -68,15 +82,16 @@ export function startMusic(): void {
     el = new Audio();
     el.preload = "auto";
     el.volume = 0.35;
+    el.muted = DEV_QUIET;
     el.addEventListener("ended", () => {
       if (playing) playRandom();
     });
   }
-  playing = true;
+  setPlaying(true);
   if (ducked) return; // resumes via unduckMusic()
   if (el.src && !el.ended) {
     el.play().catch(() => {
-      playing = false;
+      setPlaying(false);
     });
   } else {
     playRandom();
@@ -84,7 +99,7 @@ export function startMusic(): void {
 }
 
 export function stopMusic(): void {
-  playing = false;
+  setPlaying(false);
   el?.pause();
 }
 

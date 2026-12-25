@@ -14,6 +14,7 @@ import { chessSound } from "./chessSound";
 
 /** The piece needs ~300ms to arrive; then the beat the brief asks for. */
 const WIN_BEAT_MS = 1000;
+const MATE_BEAT_MS = 1200; // a checkmated king needs a moment to topple
 const OUT_BEAT_MS = 900;
 
 export type MissionPhase = "play" | "won" | "out";
@@ -53,7 +54,7 @@ export interface Mission {
 }
 
 interface MoveFx {
-  burst: Omit<BoardBurst, "id"> | null;
+  bursts: Array<Omit<BoardBurst, "id">>;
   star: boolean;
 }
 
@@ -71,10 +72,11 @@ function moveFx(payload: MissionPayload, before: MissionState, next: MissionStat
   if (crowned) chessSound.crown();
   else if (next.won && !star) chessSound.win();
 
-  if (victim && taken !== null) return { star, burst: { sq: taken, kind: "puff", piece: { type: victim.type, side: victim.side } } };
-  if (crowned) return { star, burst: { sq: move.to, kind: "crown" } };
-  if (star || next.won) return { star, burst: { sq: move.to, kind: "sparkle" } };
-  return { star, burst: null };
+  const bursts: MoveFx["bursts"] = [];
+  if (victim && taken !== null) bursts.push({ sq: taken, kind: "puff", piece: { type: victim.type, side: victim.side } });
+  if (crowned) bursts.push({ sq: move.to, kind: "crown" });
+  else if (star || (next.won && !victim)) bursts.push({ sq: move.to, kind: "sparkle" });
+  return { star, bursts };
 }
 
 /** The picked piece if it can still move; otherwise the only piece that can. */
@@ -127,12 +129,12 @@ export function useMission(
     if (next === state) return;
     const trail = [...moves, move];
     const fx = moveFx(payload, state, next, move);
-    if (fx.burst) setBursts((now) => [...now, { ...fx.burst, id: now.length } as BoardBurst]);
+    if (fx.bursts.length > 0) setBursts((now) => [...now, ...fx.bursts.map((burst, i) => ({ ...burst, id: now.length + i }))]);
     if (fx.star) onStar(move.to);
     setPlay({ state: next, moves: trail, keys: playKeys(state.position, keys, move) });
     setPicked(move.to); // carry on with the same piece
     const open = missionOpen(payload, next) && missionMovers(payload, next).length > 0;
-    if (next.won) later(() => submit.current(missionVerdict(payload, trail)), WIN_BEAT_MS);
+    if (next.won) later(() => submit.current(missionVerdict(payload, trail)), payload.goal === "mate" ? MATE_BEAT_MS : WIN_BEAT_MS);
     else if (!open) later(() => submit.current(missionVerdict(payload, trail)), OUT_BEAT_MS);
   };
 

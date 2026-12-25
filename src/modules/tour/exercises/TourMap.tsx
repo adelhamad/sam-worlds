@@ -43,6 +43,8 @@ function Pin({ country, view }: { country: Country; view: View }) {
   const scale = view[2] * 0.042;
   return (
     <g transform={`translate(${country.worldPoint[0]} ${country.worldPoint[1]}) scale(${scale})`} pointerEvents="none">
+      <circle className="tx-map-ripple" r="3.4" />
+      <circle className="tx-map-ripple is-late" r="5" />
       <ellipse className="tx-map-pin-shadow" cx="0" cy="0" rx="0.55" ry="0.2" />
       <g className="tx-map-pin">
         <path d="M0,0C-0.45,-0.75 -0.78,-1.1 -0.78,-1.62A0.78,0.78 0 1 1 0.78,-1.62C0.78,-1.1 0.45,-0.75 0,0Z" />

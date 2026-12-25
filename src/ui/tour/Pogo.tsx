@@ -1,13 +1,16 @@
 // Pogo — the World Tour mascot: a small violet visitor from Sam's space base
 // with one glowing amber antenna. Sam is the guide; Pogo is the curious learner.
 // The drawing lives in PogoArt.tsx, the moods in pogoPoses.ts, the motion in
-// pogo.css and pogo-moods.css.
+// pogo.css and the other pogo-*.css, the course costumes in outfits/ (wrap a
+// screen in <PogoWardrobe course={course.id}> and every Pogo inside dresses up).
 import { useEffect, useState, type ReactNode } from "react";
 import "./tour-base.css";
 import "./pogo.css";
 import "./pogo-moods.css";
 import "./pogo-arc.css";
 import "./pogo-live.css";
+import "./pogo-acts.css";
+import "./outfits/outfits.css";
 import { PogoArt } from "./PogoArt";
 import { PogoTap } from "./PogoTap";
 import type { PogoPoke } from "./usePogoPoke";
@@ -15,6 +18,7 @@ import type { PogoMood } from "./pogoPoses";
 
 export { Confetti } from "./Confetti";
 export { PogoTap } from "./PogoTap";
+export { PogoOutfit, PogoWardrobe } from "./outfits/PogoOutfit";
 
 export type { PogoMood } from "./pogoPoses";
 

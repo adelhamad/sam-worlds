@@ -107,7 +107,7 @@ function MissionTeach({ payload }: { payload: MissionPayload }) {
     <div className="ct-split">
       <ChessBoard
         position={state.position} pieceKeys={keys} stars={state.starsLeft} targets={look.targets}
-        tints={look.tints} marks={marks} arrows={[...look.arrows, ...arrows]} className="ct-board"
+        tints={look.tints} marks={marks} arrows={[...look.arrows, ...arrows]} fallen={look.fallen} className="ct-board"
       />
       <div className="ct-text">
         <strong className="ct-rule">{goalLine ?? note}</strong>

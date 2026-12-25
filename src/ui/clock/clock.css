@@ -39,3 +39,5 @@
 @media (prefers-reduced-motion: reduce) {
   .tclock * { animation: none !important; transition: none !important; }
 }
+.tclock .tclock-glow,
+.tclock .tclock-num { transform-box: fill-box; transform-origin: center; }

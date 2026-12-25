@@ -1,32 +1,70 @@
 /* The checkers board. Scoped under `.tour` (uses its tokens), prefixed `ckr-`.
-   A chunky wooden tray; buff and green squares (the tournament colours) so the
-   coral and indigo checkers both pop. Only the green (dark) squares are played
-   on. Motion is transform/opacity only. */
+   A carved wooden tray with grain and a routed edge; buff and green tiles (the
+   tournament colours) so the coral and indigo checkers both pop. Only the green
+   (dark) squares are played on. The frame grows OUTWARD (box-shadow rings), so
+   the squares keep every pixel on a small phone. Motion is transform/opacity
+   only; what the chess board shares lives in ui/chess/boardFx.css. */
 .tour .ckr-board {
-  --ckr-light: #f4e6c4;
-  --ckr-dark: #4f9b70;
-  --ckr-frame: #a35a24;
-  --ckr-frame-deep: #66330f;
+  --ckr-light: #f7e8c4;
+  --ckr-dark: #47996a;
+  --ckr-frame: #b0652a;
+  --ckr-frame-deep: #6b3512;
+  --ckr-edge: 4px; /* how far the frame reaches past the box */
+  --ckr-grain:
+    repeating-linear-gradient(91deg, rgba(86, 38, 8, 0.2) 0 1px, transparent 1px 7px, rgba(255, 214, 150, 0.16) 7px 8px, transparent 8px 13px),
+    repeating-linear-gradient(88deg, transparent 0 17px, rgba(86, 38, 8, 0.16) 17px 19px, transparent 19px 31px);
+  --fx-dust: #ead3a6;
+  --fx-trail: rgba(255, 244, 205, 0.8);
+  --foot: 73%;
+  position: relative;
+  isolation: isolate;
   box-sizing: border-box;
   width: 100%;
   max-width: var(--ckr-max, 520px);
   margin: 0 auto;
   padding: 5px;
-  border-radius: 20px;
-  background: var(--ckr-frame);
+  border-radius: 18px;
+  background: var(--ckr-grain), linear-gradient(160deg, #d28a48, var(--ckr-frame) 40%, #8d4b1b);
   border-bottom: 7px solid var(--ckr-frame-deep);
-  box-shadow: 0 10px 22px rgba(2, 6, 18, 0.35);
+  box-shadow:
+    0 0 0 var(--ckr-edge) #b86e32,
+    0 -1px 0 calc(var(--ckr-edge) + 1px) #eeb478,
+    0 3px 0 calc(var(--ckr-edge) + 2px) #16123a,
+    0 9px 0 calc(var(--ckr-edge) - 1px) #4c230a,
+    0 20px 26px 4px rgba(2, 4, 20, 0.5);
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 .tour .ckr-field { position: relative; }
 .tour .ckr-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-  border-radius: 15px;
+  border-radius: 13px;
   overflow: hidden;
   background: var(--ckr-dark);
+  box-shadow: 0 0 0 2px #5a2a0c, 0 2px 0 2px #eeb478;
+}
+/* light over the whole board, and the frame's shadow falling onto it */
+.tour .ckr-grid::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(140deg, rgba(255, 250, 220, 0.32), rgba(255, 255, 255, 0) 42%, rgba(40, 18, 4, 0.24));
+  box-shadow: inset 0 5px 7px rgba(44, 20, 4, 0.45), inset 3px 0 5px rgba(44, 20, 4, 0.24);
+}
+/* the groove where jumped checkers come to rest (half a square deep) */
+.tour .ckr-tray {
+  position: relative;
+  box-sizing: border-box;
+  margin-top: 7px;
+  aspect-ratio: calc(var(--n) * 2) / 1;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #4a230b, #743c17);
+  box-shadow: inset 0 4px 5px rgba(24, 8, 0, 0.65), 0 1.5px 0 #eeb478;
 }
 
 /* ---------- squares ---------- */
@@ -39,11 +77,17 @@
   border: 0;
   border-radius: 0;
   background: var(--ckr-light);
+  /* a bevelled tile: lit from the top left */
+  box-shadow: inset 1.5px 1.5px 0 #fff8e4, inset -1.5px -2.5px 0 rgba(158, 112, 48, 0.4);
   font: inherit;
   color: inherit;
   touch-action: manipulation;
 }
-.tour .ckr-sq.is-dark { background: var(--ckr-dark); cursor: pointer; }
+.tour .ckr-sq.is-dark {
+  background: var(--ckr-dark);
+  box-shadow: inset 1.5px 1.5px 0 rgba(160, 224, 180, 0.7), inset -1.5px -2.5px 0 rgba(14, 70, 42, 0.5);
+  cursor: pointer;
+}
 .tour .ckr-board.is-carry .ckr-sq { touch-action: none; -webkit-touch-callout: none; }
 .tour .ckr-sq:disabled { cursor: default; }
 .tour .ckr-sq:focus-visible { outline: 3px solid var(--t-go); outline-offset: -3px; z-index: 1; }
@@ -82,12 +126,13 @@
 
 /* ---------- destination dots ---------- */
 .tour .ckr-dot {
+  --pop: calc(var(--far, 0) * 45ms);
   width: 36%;
   height: 36%;
   border-radius: 50%;
-  background: var(--t-go);
-  box-shadow: inset 0 -3px 0 var(--t-go-deep), 0 0 0 3px rgba(9, 24, 68, 0.72);
-  animation: ckr-pop-in 0.22s cubic-bezier(0.3, 1.6, 0.5, 1) both, ckr-pulse 1.3s ease-in-out 0.22s infinite;
+  background: radial-gradient(circle at 36% 28%, #d4fbff 0 11%, var(--t-go) 34%);
+  box-shadow: inset 0 -3px 0 var(--t-go-deep), 0 0 0 3px rgba(9, 24, 68, 0.72), 0 4px 0 3px rgba(9, 24, 68, 0.3);
+  animation: ckr-pop-in 0.26s cubic-bezier(0.3, 1.8, 0.5, 1) var(--pop) both, ckr-pulse 1.7s ease-in-out calc(var(--pop) + 0.26s) infinite;
 }
 .tour .ckr-dot.is-ring {
   width: 90%;
@@ -103,7 +148,7 @@
 }
 @keyframes ckr-pulse {
   0%, 100% { transform: scale(1); }
-  50% { transform: scale(0.84); }
+  50% { transform: scale(0.86); }
 }
 
 /* ---------- marks ---------- */
@@ -169,43 +214,19 @@
 .tour .ckg-star-body { fill: var(--t-gold); stroke: #8a5a00; stroke-width: 3.6; stroke-linejoin: round; paint-order: stroke; }
 .tour .ckg-star-shine { fill: none; stroke: #fff7d6; stroke-width: 3; stroke-linecap: round; }
 
-/* ---------- checkers ---------- */
+/* ---------- checkers (lifting, carrying, shadows: boardFx.css) ---------- */
 .tour .ckr-men { position: absolute; inset: 0; pointer-events: none; }
-.tour .ckr-man,
-.tour .ckr-burst {
+.tour .ckr-cell {
   position: absolute;
   top: 0;
   left: 0;
   width: calc(100% / var(--n));
-  height: calc(100% / var(--n));
+  /* not a height in %: the tray under the squares belongs to the field too */
+  aspect-ratio: 1;
   /* --dx / --dy: the offset while a checker is carried (usePieceDrag) */
   transform: translate(calc(var(--c) * 100% + var(--dx, 0px)), calc(var(--r) * 100% + var(--dy, 0px)));
-  display: grid;
-  place-items: center;
 }
-.tour .ckr-man { z-index: 1; transition: transform 0.3s cubic-bezier(0.3, 1.2, 0.45, 1); }
-.tour .ckr-man-art {
-  width: 88%;
-  height: 88%;
-  transform-origin: 50% 80%;
-  transition: transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1);
-}
-.tour .ckr-man.is-selected { z-index: 3; }
-.tour .ckr-man.is-selected .ckr-man-art { transform: translateY(-8%) scale(1.13); }
-.tour .ckr-man.is-focus .ckr-man-art,
-.tour .ckr-man.is-hint .ckr-man-art { animation: ckr-bob 1.2s ease-in-out infinite; }
-.tour .ckr-man.is-hint:nth-child(even) .ckr-man-art { animation-delay: 0.6s; }
-@keyframes ckr-bob {
-  0%, 100% { transform: translateY(0) scale(1); }
-  40% { transform: translateY(-7%) scale(1.06); }
-  70% { transform: translateY(0) scale(1.03, 0.96); }
-}
-.tour .ckr-man[data-dragging] { z-index: 10; }
-.tour .ckr-man[data-dragging] .ckr-man-art {
-  transform: scale(1.18);
-  animation: none;
-  filter: drop-shadow(0 12px 7px rgba(4, 8, 30, 0.45));
-}
+.tour .ckr-man-art { inset: 2% 4% 6%; transform-origin: 50% 80%; }
 .tour .ckr-sq[data-over]::before {
   opacity: 1;
   background: var(--t-go);
@@ -215,48 +236,38 @@
 .tour .ckr-sq[data-over] .ckr-dot:not(.is-ring) { animation: none; transform: scale(1.4); background: #eafcff; }
 .tour .ckr-sq[data-over] .ckr-dot.is-ring { animation: none; border-color: #eafcff; }
 
-/* ---------- one-shot bursts ---------- */
-.tour .ckr-burst { z-index: 6; pointer-events: none; }
-.tour .ckr-burst > * { position: absolute; }
-.tour .ckr-burst-ghost { inset: 6%; animation: ckr-ghost 0.42s ease-in 0.18s both; }
-@keyframes ckr-ghost {
-  0% { transform: scale(1) rotate(0); opacity: 1; }
-  35% { transform: scale(1.15) rotate(-8deg); opacity: 1; }
-  100% { transform: scale(0.1) rotate(40deg); opacity: 0; }
+/* ---------- a jumped checker pops off in a spin and comes to rest in the tray (bursts: boardFx.css) ---------- */
+.tour .ckr-jumped { z-index: 4; }
+.tour .ckr-pop-x { --from: calc(var(--wait, 0.2s) * 0.55); inset: 0; animation: ckr-pop-x 0.72s linear var(--from) both; }
+.tour .ckr-pop-y { display: block; width: 100%; height: 100%; animation: ckr-pop-y 0.72s linear var(--from) both; }
+.tour .ckr-pop-y .ckr-piece { animation: ckr-pop-spin 0.72s ease-out var(--from) both; }
+.tour .ckr-pop-y .ckr-ground { display: none; }
+@keyframes ckr-pop-x {
+  0%, 10% { transform: translateX(0); }
+  78%, 100% { transform: translateX(var(--tx, 0)); }
 }
-.tour .ckr-burst-ring {
-  inset: 8%;
-  border-radius: 50%;
-  border: 5px solid var(--burst, #fff);
-  opacity: 0;
-  animation: ckr-ring 0.55s ease-out 0.24s both;
+@keyframes ckr-pop-y {
+  0% { transform: translateY(0); }
+  10% { transform: translateY(6%); animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1); }
+  36% { transform: translateY(-95%); animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6); }
+  78% { transform: translateY(var(--ty, 0)); animation-timing-function: ease-out; }
+  89% { transform: translateY(calc(var(--ty, 0%) - 16%)); animation-timing-function: ease-in; }
+  100% { transform: translateY(var(--ty, 0)); }
 }
-@keyframes ckr-ring {
-  0% { transform: scale(0.3); opacity: 0.95; }
-  100% { transform: scale(1.7); opacity: 0; }
+@keyframes ckr-pop-spin {
+  0% { transform: scale(0.88) rotate(0); }
+  10% { transform: scale(1, 0.72) rotate(0); }
+  36% { transform: scale(1.12) rotate(-200deg); }
+  78% { transform: scale(0.63, 0.52) rotate(-360deg); }
+  89% { transform: scale(0.57, 0.62) rotate(-360deg); }
+  100% { transform: scale(0.6) rotate(-360deg); }
 }
-.tour .ckr-burst i {
-  left: 50%;
-  top: 50%;
-  width: 18%;
-  height: 18%;
-  margin: -9%;
-  border-radius: 50%;
-  background: var(--burst, #fff);
-  opacity: 0;
-  animation: ckr-ray 0.6s cubic-bezier(0.2, 0.8, 0.4, 1) 0.24s both;
+/* no tray: it spins up and vanishes */
+.tour .ckr-pop-x.is-gone { animation-name: ckr-pop-gone; }
+@keyframes ckr-pop-gone {
+  0%, 60% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.2); opacity: 0; }
 }
-@keyframes ckr-ray {
-  0% { transform: rotate(var(--a)) translateY(0) scale(0.6); opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: rotate(var(--a)) translateY(-420%) scale(0.2); opacity: 0; }
-}
-.tour .ckr-burst-puff { --burst: #e6e9ff; }
-.tour .ckr-burst-sparkle { --burst: var(--t-gold); }
-.tour .ckr-burst-sparkle i { box-shadow: 0 0 0 2px #8a5a00; }
-.tour .ckr-burst-crown { --burst: var(--t-gold); }
-.tour .ckr-burst-crown .ckr-burst-ring { border-width: 7px; animation-duration: 0.8s; animation-delay: 0.3s; }
-.tour .ckr-burst-crown i { border-radius: 2px; animation-duration: 0.85s; animation-delay: 0.3s; }
 
 /* ---------- arrows ---------- */
 .tour .ckr-arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -266,3 +277,11 @@
 .tour .ckr-arrow-head { fill: var(--t-almost); stroke: var(--t-almost); stroke-width: 6; stroke-linejoin: round; }
 .tour .ckr-arrow-badge { fill: #2e1a02; stroke: var(--t-almost); stroke-width: 4.5; }
 .tour .ckr-arrow-num { fill: #ffe9c4; font-size: 27px; font-weight: 900; text-anchor: middle; }
+
+/* index.css turns every animation OFF here, so the end pictures are spelled out */
+@media (prefers-reduced-motion: reduce) {
+  .tour .ckr-pop-x { transform: translateX(var(--tx, 0)); }
+  .tour .ckr-pop-y { transform: translateY(var(--ty, 0)); }
+  .tour .ckr-pop-y .ckr-piece { transform: scale(0.6); }
+  .tour .ckr-pop-x.is-gone { display: none; }
+}

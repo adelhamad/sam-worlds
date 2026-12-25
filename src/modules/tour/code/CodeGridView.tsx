@@ -6,12 +6,15 @@ import type { CSSProperties } from "react";
 import type { CodeGrid, Dir } from "../../../engine/code/types";
 import { CODE } from "../../../strings/code";
 import { Pogo } from "../../../ui/tour/Pogo";
-import { FlagIcon, PinIcon, StarIcon } from "./CodeGlyphs";
+import { BumpIcon, FlagIcon, PinIcon, RockFace, StarIcon } from "./CodeGlyphs";
 import { colOf, rowOf } from "./codeRun";
 import type { PogoPose } from "./useRun";
 import "./code.css";
+import "./codeFx.css";
 
 const S = CODE.exercise;
+
+const RAYS = [0, 1, 2, 3, 4, 5, 6, 7];
 
 const DELTA: Record<Dir, readonly [number, number]> = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 
@@ -55,13 +58,84 @@ function Token({ pose, size, ghost = false }: { pose: PogoPose; size: number; gh
   return (
     <span
       className={["cgd-token", ghost ? "is-ghost" : "", pose.dir ? "lean-" + pose.dir : "", pose.hop === 0 ? "is-rest" : ""].join(" ")}
-      style={at(pose.at, size, { "--dx": dx, "--dy": dy })} data-testid={ghost ? "code-ghost" : "code-pogo"} data-at={pose.at}
+      style={at(pose.at, size, { "--dx": dx, "--dy": dy, "--ax": Math.abs(dx), "--ay": Math.abs(dy) })} data-testid={ghost ? "code-ghost" : "code-pogo"} data-at={pose.at}
     >
+      <span className={`cgd-shadow ${pose.bonk ? "" : animClass(pose)}`} />
       <span className={`cgd-hop ${animClass(pose)}`}>
         <Pogo mood={mood} still={mood === "idle"} size={40} replayKey={pose.hop} />
       </span>
-      {pose.bonk && !ghost && <span key={pose.hop} className="cgd-bonk" aria-hidden="true" />}
+      {pose.hop > 0 && !pose.bonk && <span key={pose.hop} className="cgd-dust"><i /><i /><i /><i /></span>}
+      {pose.bonk && (
+        <span key={`b${pose.hop}`} className="cgd-ouch">
+          <BumpIcon />
+          <span className="cgd-dizzy"><StarIcon /><StarIcon /><StarIcon /></span>
+        </span>
+      )}
     </span>
+  );
+}
+
+/** What Pogo's last step did to the ground: the stone he landed on, the rock (or edge) he ran into. */
+function impact(pose: PogoPose, size: number): { landed: number; bumped: number; edge: boolean } {
+  if (pose.hop === 0) return { landed: -1, bumped: -1, edge: false };
+  if (!pose.bonk || !pose.dir) return { landed: pose.at, bumped: -1, edge: false };
+  const [dx, dy] = DELTA[pose.dir];
+  const col = colOf(pose.at, size) + dx;
+  const row = rowOf(pose.at, size) + dy;
+  const inside = col >= 0 && row >= 0 && col < size && row < size;
+  return { landed: -1, bumped: inside ? row * size + col : -1, edge: !inside };
+}
+
+/** The flag dances when it is reached and perks up when Pogo is one hop away. */
+function flagMood(grid: CodeGrid, pose: PogoPose, won: boolean): string {
+  if (won) return "is-won";
+  if (pose.hop === 0 || grid.goal < 0) return "";
+  const { size, goal } = grid;
+  const hops = Math.abs(colOf(goal, size) - colOf(pose.at, size)) + Math.abs(rowOf(goal, size) - rowOf(pose.at, size));
+  return hops <= 1 ? "is-eager" : "";
+}
+
+function StarSpot({ got }: { got: boolean }) {
+  return (
+    <>
+      <StarIcon className={`cgd-star ${got ? "is-got" : ""}`} />
+      {got && <span className="cgd-star-pop">{RAYS.slice(0, 6).map((i) => <i key={i} style={{ "--a": `${i * 60}deg` } as CSSProperties} />)}</span>}
+    </>
+  );
+}
+
+function tileClass(grid: CodeGrid, sq: number): string {
+  const tone = (rowOf(sq, grid.size) + colOf(sq, grid.size)) % 2 === 0 ? "is-a" : "is-b";
+  return `cgd-tile ${tone} ${grid.walls.includes(sq) ? "is-wall" : ""} ${sq === grid.start ? "is-start" : ""}`;
+}
+
+interface TileArtProps {
+  grid: CodeGrid;
+  sq: number;
+  /** Its star has been picked up. */
+  got: boolean;
+  /** Pogo just ran into this rock. */
+  bumped: boolean;
+  ringed: boolean;
+  /** Class of the goal flag, when it stands here. */
+  flag: string | null;
+}
+
+/** What stands on one stone: a rock, the start pad, a star, the flag, a ring. */
+function TileArt({ grid, sq, got, bumped, ringed, flag }: TileArtProps) {
+  return (
+    <>
+      {grid.walls.includes(sq) && (
+        <>
+          <span className={`cgd-rock rock-${sq % 3} ${bumped ? "is-bumped" : ""}`} />
+          <RockFace awake={bumped} />
+        </>
+      )}
+      {sq === grid.start && <span className="cgd-pad" />}
+      {grid.stars.includes(sq) && <StarSpot got={got} />}
+      {flag !== null && <FlagIcon className={flag} />}
+      {ringed && <span className="cgd-ring" />}
+    </>
   );
 }
 
@@ -119,34 +193,34 @@ export function CodeGridView({
   const left = stars ?? grid.stars;
   const tappable = Boolean(onSquare);
 
+  const hit = impact(ghost?.bonk ? ghost : pogo, size);
+  const landing = `is-land-${pogo.hop % 2}`;
+  const flag = flagMood(grid, pogo, won);
+
   const tiles = Array.from({ length: size * size }, (_, sq) => {
-    const wall = grid.walls.includes(sq);
-    const tone = (rowOf(sq, size) + colOf(sq, size)) % 2 === 0 ? "is-a" : "is-b";
-    const cls = `cgd-tile ${tone} ${wall ? "is-wall" : ""} ${sq === grid.start ? "is-start" : ""} ${sq === pin ? "is-pinned" : ""}`;
-    const inner = (
-      <>
-        {wall && <span className={`cgd-rock rock-${sq % 3}`} />}
-        {sq === grid.start && <span className="cgd-pad" />}
-        {grid.stars.includes(sq) && <StarIcon className={`cgd-star ${left.includes(sq) ? "" : "is-got"}`} />}
-        {sq === grid.goal && <FlagIcon className={`cgd-flag ${won ? "is-won" : ""}`} />}
-        {sq === ring && <span className="cgd-ring" />}
-      </>
+    const tile = (
+      <TileArt
+        grid={grid} sq={sq} got={!left.includes(sq)} bumped={sq === hit.bumped} ringed={sq === ring}
+        flag={sq === grid.goal ? `cgd-flag ${flag}` : null}
+      />
     );
-    if (!tappable || wall) return <div key={sq} className={cls}>{inner}</div>;
+    const landed = sq === hit.landed ? landing : "";
+    const cls = `${tileClass(grid, sq)} ${sq === pin ? "is-pinned" : ""} ${landed}`;
+    if (!tappable || grid.walls.includes(sq)) return <div key={sq} className={cls}>{tile}</div>;
     return (
       <button
         key={sq} type="button" className={cls} disabled={disabled} data-testid={`code-sq-${sq}`}
         aria-label={squareLabel(grid, sq, pogo.at, left)} aria-pressed={sq === pin}
         onClick={() => onSquare?.(sq)}
       >
-        {inner}
+        {tile}
       </button>
     );
   });
 
   return (
     <div
-      className={`cgd ${tappable ? "is-tappable" : ""} ${className}`} style={{ "--n": size } as CSSProperties}
+      className={`cgd ${hit.edge ? "is-thud" : ""} ${tappable ? "is-tappable" : ""} ${className}`} style={{ "--n": size } as CSSProperties}
       data-testid="code-grid"
     >
       <div className="cgd-field">
@@ -156,7 +230,7 @@ export function CodeGridView({
           {trail && <Trail trail={trail} size={size} />}
           {won && grid.goal >= 0 && (
             <span className="cgd-burst" style={at(grid.goal, size)}>
-              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <i key={i} style={{ "--a": `${i * 45}deg` } as CSSProperties} />)}
+              {RAYS.map((i) => <i key={i} style={{ "--a": `${i * 45}deg` } as CSSProperties} />)}
             </span>
           )}
           {ghost && <Token pose={ghost} size={size} ghost />}

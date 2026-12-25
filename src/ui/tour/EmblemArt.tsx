@@ -141,3 +141,57 @@ export function FrenchArt() {
     </svg>
   );
 }
+
+/** Checkers Club — a crowned checker standing on two others. */
+export function CheckersArt() {
+  const disc = (y: number, fill: string, side: string, shine: string) => (
+    <g>
+      <path d={`M 14 ${y} V ${y + 12} A 36 17 0 0 0 86 ${y + 12} V ${y} Z`} fill={side} stroke={LINE} strokeWidth="4.5" strokeLinejoin="round" />
+      <ellipse cx="50" cy={y} rx="36" ry="17" fill={fill} stroke={LINE} strokeWidth="4.5" />
+      <ellipse cx="50" cy={y} rx="25" ry="10.5" fill="none" stroke={side} strokeWidth="4" />
+      <path d={`M 21 ${y + 13} L 21 ${y + 16}`} stroke={shine} strokeWidth="4" strokeLinecap="round" />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 100 100" className="ce-svg" aria-hidden="true" focusable="false">
+      <ellipse cx="50" cy="93" rx="40" ry="6" fill="rgba(6,10,38,0.25)" />
+      {disc(68, "#fff4dc", "#dcbf87", "#fff")}
+      {disc(56, "#5b52b8", "#352e80", "#a9a1ff")}
+      {disc(44, "#ff6f5e", "#c93a2c", "#ffd2c4")}
+      {/* crown */}
+      <path d="M 28 40 L 24 13 L 38 24 L 50 6 L 62 24 L 76 13 L 72 40 Q 50 49 28 40 Z" fill="#ffd166" stroke={LINE} strokeWidth="4.5" strokeLinejoin="round" />
+      <path d="M 31 36 Q 50 43 69 36" fill="none" stroke="#e0962a" strokeWidth="4" strokeLinecap="round" />
+      <circle cx="50" cy="27" r="4.6" fill="#ff5d73" stroke={LINE} strokeWidth="3" />
+      <path d="M 31 22 L 32.5 31" stroke={SHINE} strokeWidth="3.6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** Tick Tock — a smiling alarm clock. `hands={false}` leaves the face empty. */
+export function TickArt({ hands = true }: { hands?: boolean }) {
+  return (
+    <svg viewBox="0 0 100 100" className="ce-svg" aria-hidden="true" focusable="false">
+      <ellipse cx="50" cy="95" rx="30" ry="4.5" fill="rgba(6,10,38,0.25)" />
+      <g stroke={LINE} strokeLinejoin="round" strokeLinecap="round">
+        {/* feet, bells, handle */}
+        <path d="M 28 82 L 20 93 M 72 82 L 80 93" strokeWidth="9" />
+        <path d="M 40 13 Q 50 2 60 13" fill="none" strokeWidth="5" />
+        <path d="M 14 34 C 8 20 22 8 36 15 Z" fill="#ff7a59" strokeWidth="4.5" />
+        <path d="M 86 34 C 92 20 78 8 64 15 Z" fill="#ff7a59" strokeWidth="4.5" />
+        <circle cx="50" cy="54" r="37" fill="#3f8cff" strokeWidth="5" />
+        <circle cx="50" cy="54" r="27" fill="#fff8ec" strokeWidth="4" />
+        <path d="M 50 32 V 35 M 72 54 H 69 M 28 54 H 31" strokeWidth="3.5" />
+        <path d="M 41 68 Q 50 75 59 68" fill="none" strokeWidth="3.6" />
+      </g>
+      <circle cx="37" cy="62" r="3" fill="#ff9db0" />
+      <circle cx="63" cy="62" r="3" fill="#ff9db0" />
+      {hands && (
+        <>
+          <path d="M 50 54 L 50 39 M 50 54 L 60 48" stroke={LINE} strokeWidth="5" strokeLinecap="round" />
+          <circle cx="50" cy="54" r="4" fill="#ff5d73" stroke={LINE} strokeWidth="2.5" />
+        </>
+      )}
+      <path d="M 18 48 C 20 37 27 29 36 25 M 18 26 C 18 21 22 18 26 18" fill="none" stroke={SHINE} strokeWidth="4" strokeLinecap="round" />
+    </svg>
+  );
+}

@@ -14,6 +14,7 @@ import { FlagBands } from "./FlagBands";
 import { locatorView } from "./mapGeo";
 import { ContinentIcon, Outline } from "./Outline";
 import { TourMap } from "./TourMap";
+import "./widgetFx.css";
 
 const S = TOUR.exercise;
 

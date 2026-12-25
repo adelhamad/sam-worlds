@@ -1,0 +1,50 @@
+/* Pogo's costumes. Almost everything simply rides on his own moving parts; only
+   the loose things move by themselves (cape, watch, camera) plus the glasses,
+   which glide between their places when the mood changes. The end of pogo.css
+   switches animations off for `.pogo-still` and reduced motion; the poses stay. */
+
+/* ---------- glasses and goggles: on, down, up, askew ---------- */
+.pgo-shades, .pgo-goggles { transition: transform 0.36s cubic-bezier(0.2, 1.5, 0.45, 1); }
+.pgo-shades.pgo-at-down { transform: translateY(24px); }
+.pgo-shades.pgo-at-up { transform: translate(-7px, -61px) rotate(-8deg) scale(0.68); }
+.pgo-shades.pgo-at-askew { transform: translate(-7px, -60px) rotate(-24deg) scale(0.68); }
+.pgo-goggles.pgo-at-up { transform: translateY(-60px) scale(0.72); }
+.pgo-goggles.pgo-at-askew { transform: translate(-3px, -60px) rotate(-13deg) scale(0.72); }
+
+/* ---------- cape: a slow sway; joy and speed make it fly ---------- */
+.pgo-cape { animation: pgo-sway 3.6s ease-in-out infinite; }
+.pogo-happy .pgo-cape, .pogo-cheer .pgo-cape, .pogo-starry .pgo-cape, .pogo-twirl .pgo-cape, .pogo-flip .pgo-cape { animation: pgo-flap 0.62s ease-in-out infinite; }
+.pogo-zoom .pgo-cape { transform: scale(0.86, 1.18); animation: pgo-rush 0.16s linear infinite alternate; }
+.pogo-sad .pgo-cape, .pogo-worried .pgo-cape, .pogo-sleep .pgo-cape { transform: scale(0.93, 1); animation: none; }
+@keyframes pgo-sway {
+  0%, 100% { transform: skewX(-2deg); }
+  50% { transform: skewX(3deg) scale(1.02, 1); }
+}
+@keyframes pgo-flap {
+  0%, 100% { transform: scale(1.02, 1); }
+  50% { transform: scale(1.12, 0.9); }
+}
+@keyframes pgo-rush {
+  from { transform: scale(0.84, 1.16) skewX(-2deg); }
+  to { transform: scale(0.9, 1.2) skewX(2deg); }
+}
+
+/* ---------- things that dangle ---------- */
+.pgo-watch { animation: pgo-swing 2.2s ease-in-out infinite; }
+.pgo-camera { animation: pgo-swing-small 3.4s ease-in-out infinite; }
+.pogo-happy .pgo-watch, .pogo-cheer .pgo-watch, .pogo-starry .pgo-watch, .pogo-twirl .pgo-watch, .pogo-flip .pgo-watch { animation-duration: 0.62s; }
+.pogo-happy .pgo-camera, .pogo-cheer .pgo-camera, .pogo-starry .pgo-camera, .pogo-twirl .pgo-camera, .pogo-flip .pgo-camera { animation-duration: 0.8s; }
+.pogo-sad .pgo-watch, .pogo-worried .pgo-watch, .pogo-sad .pgo-camera, .pogo-worried .pgo-camera { animation: none; }
+@keyframes pgo-swing {
+  0%, 100% { transform: rotate(-9deg); }
+  50% { transform: rotate(9deg); }
+}
+@keyframes pgo-swing-small {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+
+.pogo-still .pgo-shades, .pogo-still .pgo-goggles { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pgo-shades, .pgo-goggles { transition: none; }
+}

@@ -130,3 +130,8 @@
   font-variant-numeric: tabular-nums;
   animation: t-pop 0.4s ease 0.3s both;
 }
+
+/* narrow phones: one pair per line, so long words are never split */
+@media (max-width: 480px) {
+  .tour .kx-teach-pairs.is-grid { grid-template-columns: minmax(0, 1fr); }
+}

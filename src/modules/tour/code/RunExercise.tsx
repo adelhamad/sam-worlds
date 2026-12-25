@@ -1,6 +1,7 @@
 // code-run — build a program from arrow (and loop) blocks, then RUN: Pogo
 // follows it for real. Self-submitting: after the run lands, the widget
 // reports codeVerdict(payload, program) — win or not; the engine judges.
+import { useRef } from "react";
 import { flatten, codeVerdict, runProgram } from "../../../engine/code/judge";
 import type { Dir, RunPayload } from "../../../engine/code/types";
 import { CODE } from "../../../strings/code";
@@ -11,6 +12,7 @@ import { BlockPalette } from "./BlockPalette";
 import { hasSteps } from "./codeRun";
 import { codeSound } from "./codeSound";
 import { ProgramTrack } from "./ProgramTrack";
+import { useBlockFly } from "./useBlockFly";
 import { addArrow, addLoop, removeArrow, removeBlock, useProgram, type Build, type BuildResult } from "./useProgram";
 import { usePlayRun, type WidgetPhase } from "./usePlayRun";
 import { activeRef, currentStep, poseOf, starsLeft, type RunState } from "./useRun";
@@ -41,6 +43,8 @@ function previewOf(payload: RunPayload, build: Build, on: boolean) {
 export function RunExercise({ payload, disabled, onSubmit }: WidgetProps<RunPayload>) {
   const { grid } = payload;
   const { build, setBuild } = useProgram();
+  const root = useRef<HTMLDivElement>(null);
+  const launch = useBlockFly(root);
   const { runner, phase, start } = usePlayRun(grid, onSubmit);
   const { run } = runner;
   const locked = disabled || phase !== "build";
@@ -49,11 +53,14 @@ export function RunExercise({ payload, disabled, onSubmit }: WidgetProps<RunPayl
   const left = starsLeft(grid, run);
   const won = phase === "done" && Boolean(currentStep(run)?.won);
 
-  const edit = (change: (now: Build) => [Build, BuildResult]) => {
+  const edit = (from: HTMLElement, change: (now: Build) => [Build, BuildResult]) => {
     if (locked) return;
     const [next, result] = change(build);
     if (result === "full") codeSound.nudge();
-    else codeSound.add();
+    else {
+      launch(from);
+      codeSound.add();
+    }
     setBuild(next);
   };
   const tapArrow = (key: string) => {
@@ -81,7 +88,7 @@ export function RunExercise({ payload, disabled, onSubmit }: WidgetProps<RunPayl
   };
 
   return (
-    <div className={`cw cw-run is-${phase} ${payload.loops.length > 0 ? "has-loops" : ""}`} data-testid="code-run-widget" data-phase={phase}>
+    <div className={`cw cw-run is-${phase} ${payload.loops.length > 0 ? "has-loops" : ""}`} data-testid="code-run-widget" data-phase={phase} ref={root}>
       <HelpBar text={helpText(payload, phase, run)} stars={grid.stars.length} got={grid.stars.length - left.length} />
       <CodeGridView
         grid={grid} pogo={pose} stars={left} won={won}
@@ -95,8 +102,8 @@ export function RunExercise({ payload, disabled, onSubmit }: WidgetProps<RunPayl
       />
       <BlockPalette
         loops={payload.loops} into={build.open !== null} disabled={locked}
-        onArrow={(dir) => edit((now) => addArrow(now, dir, payload.maxBlocks))}
-        onLoop={(times) => edit((now) => addLoop(now, times, payload.maxBlocks))}
+        onArrow={(dir, from) => edit(from, (now) => addArrow(now, dir, payload.maxBlocks))}
+        onLoop={(times, from) => edit(from, (now) => addLoop(now, times, payload.maxBlocks))}
       />
       <RunButton onRun={go} disabled={locked || !hasSteps(build.program)} />
     </div>

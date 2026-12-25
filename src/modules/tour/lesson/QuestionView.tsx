@@ -11,6 +11,7 @@ import { TourExercise } from "../exercises/TourExercise";
 import { selfSubmitting } from "../exercises/contract";
 import { TOUR } from "../../../strings/tour";
 import { lessonSound } from "./lessonSound";
+import { PuzzlePane, type PaneState } from "./PuzzlePane";
 import { useLessonPogoSize, usePogoLive } from "./usePogoLive";
 
 interface QuestionViewProps {
@@ -24,14 +25,15 @@ interface QuestionViewProps {
   reactionKey: number | undefined;
   /** Replaces the prompt in Pogo's bubble (the warm slow-down line). */
   aside: string | null;
-  /** The miss sheet is open: the board steps back so the teach card leads. */
-  dimmed: boolean;
+  /** `solved`: a right answer is on show. `missed`: the miss sheet is open and
+      the board steps back so the teach card leads. */
+  state: PaneState;
   /** This slot already had a miss: Pogo stays determined until it is done. */
   retry: boolean;
   onSubmit: (value: string) => void;
 }
 
-export function QuestionView({ question, locked, reaction, reactionKey, aside, dimmed, retry, onSubmit }: QuestionViewProps) {
+export function QuestionView({ question, locked, reaction, reactionKey, aside, state, retry, onSubmit }: QuestionViewProps) {
   const size = useLessonPogoSize();
   const askRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<{ id: string; value: string | null }>({ id: "", value: null });
@@ -61,9 +63,9 @@ export function QuestionView({ question, locked, reaction, reactionKey, aside, d
           )}
         </PogoSay>
       </div>
-      <main className={`tl-exercise ${dimmed ? "is-dimmed" : ""}`}>
-        <TourExercise key={question.id} question={question} disabled={locked} onDraft={onDraft} onSubmit={onSubmit} />
-      </main>
+      <PuzzlePane key={question.id} state={state}>
+        <TourExercise question={question} disabled={locked} onDraft={onDraft} onSubmit={onSubmit} />
+      </PuzzlePane>
       <footer className="tl-footer">
         {!selfSubmitting(question) && (
           <button

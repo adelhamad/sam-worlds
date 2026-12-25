@@ -1,0 +1,118 @@
+/* The scene behind a lesson (LessonBackdrop.tsx). Prefix `lbg-`. Everything here
+   is dim, sits under the whole screen and moves by transform only. */
+
+.tour .lbg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.tour .lbg svg { display: block; overflow: visible; }
+
+/* ---------- drifting specks ---------- */
+.tour .lbg-motes { position: absolute; inset: 0; }
+.tour .lbg-motes i {
+  position: absolute;
+  left: var(--lbg-x);
+  top: var(--lbg-y);
+  width: calc(7px * var(--lbg-s));
+  height: calc(7px * var(--lbg-s));
+  border-radius: 50%;
+  background: var(--lbg-hue);
+  opacity: 0.28;
+  animation: lbg-drift var(--lbg-t) ease-in-out var(--lbg-w) infinite alternate;
+}
+@keyframes lbg-drift {
+  from { transform: translate(-22px, 26px) rotate(0deg); }
+  to { transform: translate(34px, -46px) rotate(140deg); }
+}
+
+/* ---------- World Tour: the round Earth, a plane going about its day ---------- */
+.tour .lbg-globe, .tour .lbg-orbit {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(112vw, 620px);
+  aspect-ratio: 1;
+  translate: -50% 58%;
+}
+.tour .lbg-globe { fill: none; stroke: #8fbaff; stroke-width: 1.1; stroke-opacity: 0.2; }
+.tour .lbg-sea { fill: #2f62c4; fill-opacity: 0.17; stroke: none; }
+.tour .lbg-orbit { animation: lbg-turn 70s linear infinite; }
+.tour .lbg-orbit svg { position: absolute; left: 50%; top: -52px; width: 30px; margin-left: -15px; fill: #cfe0ff; opacity: 0.34; }
+@keyframes lbg-turn { to { transform: rotate(360deg); } }
+
+/* ---------- Chess Camp: a board floor running off into the dark ---------- */
+.tour .lbg-floor {
+  position: absolute;
+  inset: 46% 0 0;
+  perspective: 300px;
+  perspective-origin: 50% -20%;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, transparent 2%, #000 75%);
+}
+.tour .lbg-tiles {
+  position: absolute;
+  left: 50%;
+  bottom: -30px;
+  width: 400vmax;
+  height: 1500px;
+  margin-left: -200vmax;
+  transform-origin: 50% 100%;
+  transform: rotateX(62deg);
+  background: conic-gradient(rgba(255, 224, 154, 0.12) 25%, transparent 0 50%, rgba(255, 224, 154, 0.12) 0 75%, transparent 0) 50% 0 / 120px 120px;
+  animation: lbg-floor 30s linear infinite;
+}
+@keyframes lbg-floor {
+  from { transform: rotateX(62deg) translateY(0); }
+  to { transform: rotateX(62deg) translateY(120px); }
+}
+
+/* ---------- Checkers Club: rows of quiet discs ---------- */
+.tour .lbg-discs {
+  position: absolute;
+  inset: -120px;
+  opacity: 0.07;
+  background:
+    radial-gradient(circle, transparent 13px, var(--lbg-hue) 14px 17px, transparent 18px 23px, var(--lbg-hue) 24px 30px, transparent 31px) 0 0 / 120px 120px,
+    radial-gradient(circle, transparent 13px, #f4ead2 14px 17px, transparent 18px 23px, #f4ead2 24px 30px, transparent 31px) 60px 60px / 120px 120px;
+  animation: lbg-slide 48s linear infinite;
+}
+@keyframes lbg-slide { to { transform: translate(120px, -120px); } }
+
+/* ---------- Code Lab: graph paper dots, blocks floating by ---------- */
+.tour .lbg-dots { position: absolute; inset: 0; background: radial-gradient(circle, rgba(160, 240, 196, 0.2) 1.6px, transparent 2.2px) 50% 0 / 26px 26px; mask-image: linear-gradient(180deg, #000, rgba(0, 0, 0, 0.35)); }
+.tour .lbg-on-grid .lbg-motes i { width: calc(22px * var(--lbg-s)); height: calc(22px * var(--lbg-s)); border-radius: 6px; background: none; border: 3px solid var(--lbg-hue); opacity: 0.15; }
+.tour .lbg-on-grid .lbg-motes i:nth-child(3n) { border-color: #b7a3ff; }
+
+/* ---------- Tick Tock: a great dial (no hands: it must never look like an answer) and its cogs ---------- */
+.tour .lbg-dial { position: absolute; left: 50%; top: 52%; width: max(118vmin, 460px); translate: -50% -50%; fill: none; stroke: #ffd9a0; stroke-width: 2; stroke-linecap: round; opacity: 0.11; }
+.tour .lbg-cog { position: absolute; fill: var(--lbg-hue); opacity: 0.075; }
+.tour .lbg-cog.is-a { right: -70px; bottom: -48px; width: 230px; animation: lbg-turn 60s linear infinite; }
+.tour .lbg-cog.is-b { left: -56px; top: 12%; width: 150px; animation: lbg-turn 40s linear infinite reverse; }
+
+/* ---------- Yalla Arabic: an eight-pointed star lattice ---------- */
+.tour .lbg-lattice {
+  position: absolute;
+  inset: 0;
+  opacity: 0.13;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='none' stroke='%23ffd9a0' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M27 27h42v42H27zM48 18.3L77.7 48 48 77.7 18.3 48zM48 0v18.3M48 77.7V96M0 48h18.3M77.7 48H96'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3C/svg%3E") 50% 0 / 96px 96px;
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.4) 60%, #000 100%);
+}
+
+/* ---------- Bonjour French: a quilted pattern, petals on the air ---------- */
+.tour .lbg-quilt {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(45deg, transparent calc(50% - 1px), rgba(255, 196, 220, 0.1) 0 calc(50% + 1px), transparent 0) 50% 0 / 58px 58px,
+    linear-gradient(-45deg, transparent calc(50% - 1px), rgba(255, 196, 220, 0.1) 0 calc(50% + 1px), transparent 0) 50% 0 / 58px 58px;
+}
+.tour .lbg-on-petals .lbg-motes i { width: calc(15px * var(--lbg-s)); height: calc(15px * var(--lbg-s)); border-radius: 85% 0 85% 0; background: #ff9cc4; opacity: 0.2; }
+
+@media (min-width: 700px) {
+  .tour .lbg-plan { width: 320px; }
+  .tour .lbg-plan.is-low { width: 340px; }
+}

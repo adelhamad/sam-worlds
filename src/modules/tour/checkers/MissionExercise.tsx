@@ -10,7 +10,7 @@ import { CheckerPiece } from "../../../ui/checkers/CheckerPiece";
 import { CheckersBoard } from "../../../ui/checkers/CheckersBoard";
 import { AimGlyph, StarGlyph } from "../../../ui/checkers/Glyphs";
 import type { WidgetProps } from "../exercises/shared";
-import { missionTints } from "./missionLook";
+import { hasRivals, missionTints } from "./missionLook";
 import { useMission, type Mission } from "./useMission";
 
 const S = CHECKERS.exercise;
@@ -103,7 +103,7 @@ export function MissionExercise({ payload, disabled, onSubmit }: WidgetProps<Mis
       <CheckersBoard
         board={state.board} pieceKeys={mission.keys} selected={mission.active} hints={mission.hints} dots={mission.dots}
         stars={state.starsLeft} targets={targets} tints={missionTints(payload, state, mission.last?.from ?? null)}
-        bursts={mission.bursts} wobble={mission.wobble} onSquare={mission.tap} draggable={mission.movable}
+        bursts={mission.bursts} tray={hasRivals(payload.board)} wobble={mission.wobble} onSquare={mission.tap} draggable={mission.movable}
         onGrab={mission.grab} onDrop={mission.drop} disabled={disabled || phase !== "play"}
       />
       {flights.map((flight) => (
@@ -111,7 +111,9 @@ export function MissionExercise({ payload, disabled, onSubmit }: WidgetProps<Mis
           key={flight.id} className="ckr-fly" aria-hidden="true"
           style={{ left: flight.x, top: flight.y, width: flight.size, height: flight.size, "--dx": `${flight.dx}px`, "--dy": `${flight.dy}px` } as CSSProperties}
         >
-          <StarGlyph />
+          <span><StarGlyph /></span>
+          <span><StarGlyph /></span>
+          <span><StarGlyph /></span>
         </span>
       ))}
     </div>

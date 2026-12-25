@@ -47,7 +47,7 @@ export interface Mission {
 }
 
 interface StepFx {
-  burst: Omit<BoardBurst, "id"> | null;
+  bursts: Array<Omit<BoardBurst, "id">>;
   star: boolean;
 }
 
@@ -69,10 +69,11 @@ function stepFx(payload: MissionPayload, before: MissionState, next: MissionStat
   if (crowned) checkersSound.crown();
   else if (next.won && !star) checkersSound.win();
 
-  if (crowned) return { star, burst: { sq: step.to, kind: "crown" } };
-  if (victim && gone !== null) return { star, burst: { sq: gone, kind: "puff", piece: { kind: victim.kind, side: victim.side } } };
-  if (star || next.won) return { star, burst: { sq: step.to, kind: "sparkle" } };
-  return { star, burst: null };
+  const bursts: StepFx["bursts"] = [];
+  if (victim && gone !== null) bursts.push({ sq: gone, kind: "puff", piece: { kind: victim.kind, side: victim.side } });
+  if (crowned) bursts.push({ sq: step.to, kind: "crown" });
+  else if (star || (next.won && !victim)) bursts.push({ sq: step.to, kind: "sparkle" });
+  return { star, bursts };
 }
 
 function pieceInHand(picked: number | null, movers: number[]): number | null {
@@ -116,7 +117,7 @@ export function useMission(
     if (next === state) return;
     const trail = [...steps, step];
     const fx = stepFx(payload, state, next, step);
-    if (fx.burst) setBursts((now) => [...now, { ...fx.burst, id: now.length } as BoardBurst]);
+    if (fx.bursts.length > 0) setBursts((now) => [...now, ...fx.bursts.map((burst, i) => ({ ...burst, id: now.length + i }))]);
     if (fx.star) onStar(step.to);
     setPlay({ state: next, steps: trail, keys: moveKeys(keys, step, state.board.size) });
     setPicked(step.to); // carry on with the same checker

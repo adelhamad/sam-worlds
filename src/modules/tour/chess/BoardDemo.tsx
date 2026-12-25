@@ -15,7 +15,7 @@ export function BoardDemo({ intro, onPlay }: { intro: BoardIntro; onPlay: () => 
     <>
       <ChessBoard
         position={demo.position} pieceKeys={demo.keys} dots={demo.dots} tints={demo.tints} marks={demo.marks}
-        bursts={demo.bursts} arrows={demo.arrows} onSquare={tap} className="cm-board"
+        bursts={demo.bursts} arrows={demo.arrows} fallen={demo.fallen} onSquare={tap} className="cm-board"
         draggable={demo.hero === null ? [] : [demo.hero]} onGrab={demo.grab} onDrop={(_, to) => tap(to)}
       />
       {intro.kind === "piece" && (

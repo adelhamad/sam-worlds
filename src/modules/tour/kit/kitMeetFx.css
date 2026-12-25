@@ -1,0 +1,83 @@
+/* Course Kit slides — depth: the badge is a thick coin that sways in space,
+   its picture floats above it, small planets circle it and sparkles twinkle. */
+.tour .kx-meet-slide { position: relative; perspective: 760px; }
+.tour .kx-meet-badge {
+  transform-style: preserve-3d;
+  background: radial-gradient(circle at 50% 30%, #5a49c4 0%, #35298a 52%, #1f1862 100%);
+  box-shadow: 0 0 0 4px #16123a, 0 0 0 10px #8b6cff, 0 0 0 14px #16123a, 0 16px 0 8px #3d2aa0, 0 19px 0 10px #16123a, 0 34px 34px rgba(3, 2, 18, 0.55);
+  margin: 14px 0 24px;
+  animation: kx-meet-coin 0.7s cubic-bezier(0.3, 1.35, 0.5, 1) backwards, kx-meet-sway 6s 0.7s ease-in-out infinite;
+}
+.tour .kx-meet-badge:active { transform: none; scale: 0.96; }
+.tour .kx-meet-glow { transform: translateZ(-30px); }
+.tour .kx-meet-rim {
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.26);
+  animation: kx-meet-spin 26s linear infinite;
+}
+.tour .kx-meet-art { animation: kx-meet-pop-3d 0.65s 0.14s cubic-bezier(0.3, 1.5, 0.5, 1) both, kx-meet-float 3.1s 0.8s ease-in-out infinite; filter: drop-shadow(0 9px 0 rgba(10, 6, 44, 0.4)); }
+.tour .kx-meet-art.is-boing { animation: kx-meet-boing-3d 0.7s ease-out both, kx-meet-float 3.1s 0.7s ease-in-out infinite; }
+.tour .kx-meet-orbit { position: absolute; inset: -4%; border-radius: 50%; animation: kx-meet-spin 9s linear infinite; pointer-events: none; }
+.tour .kx-meet-orbit i {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 17px;
+  height: 17px;
+  margin: -8.5px;
+  border-radius: 50%;
+  border: 2.5px solid #16123a;
+  background: radial-gradient(circle at 32% 28%, #fff 0 16%, var(--t-gold) 20%);
+}
+.tour .kx-meet-orbit i:nth-child(2) { left: 93.3%; top: 75%; width: 13px; height: 13px; background: radial-gradient(circle at 32% 28%, #fff 0 16%, #ff8fb4 20%); }
+.tour .kx-meet-orbit i:nth-child(3) { left: 6.7%; top: 75%; width: 21px; height: 21px; background: radial-gradient(circle at 32% 28%, #fff 0 16%, #9fe07b 20%); }
+.tour .kx-meet-twinkles { position: absolute; inset: 0; pointer-events: none; }
+.tour .kx-meet-twinkles svg { position: absolute; width: 26px; height: 26px; overflow: visible; animation: kx-meet-twinkle 2.6s ease-in-out infinite; }
+.tour .kx-meet-twinkles path { fill: #fff1b8; stroke: #16123a; stroke-width: 2; stroke-linejoin: round; }
+.tour .kx-meet-twinkles .is-0 { left: 13%; top: 12%; }
+.tour .kx-meet-twinkles .is-1 { right: 11%; top: 4%; width: 18px; height: 18px; animation-delay: -0.9s; }
+.tour .kx-meet-twinkles .is-2 { right: 14%; top: 50%; width: 30px; height: 30px; animation-delay: -1.7s; }
+.tour .kx-meet-lines li:first-child { text-shadow: 0 2px 0 rgba(6, 4, 30, 0.6); }
+
+@keyframes kx-meet-coin {
+  0% { opacity: 0; transform: translateX(80px) rotateY(-170deg) scale(0.5); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes kx-meet-sway {
+  0%, 100% { transform: none; }
+  25% { transform: rotateY(-15deg) rotateX(5deg); }
+  75% { transform: rotateY(15deg) rotateX(-4deg); }
+}
+@keyframes kx-meet-spin { to { transform: rotate(360deg); } }
+@keyframes kx-meet-pop-3d {
+  0% { opacity: 0; transform: translateZ(0) scale(0.2) rotate(-40deg); }
+  65% { opacity: 1; transform: translateZ(60px) scale(1.12) rotate(6deg); }
+  100% { opacity: 1; transform: translateZ(34px); }
+}
+@keyframes kx-meet-float {
+  0%, 100% { transform: translateZ(34px) translateY(0) rotate(0); }
+  30% { transform: translateZ(44px) translateY(-6%) rotate(-4deg); }
+  70% { transform: translateZ(38px) translateY(-1%) rotate(4deg); }
+}
+@keyframes kx-meet-boing-3d {
+  0% { transform: translateZ(34px); }
+  18% { transform: translateZ(20px) translateY(6%) scale(1.22, 0.78); }
+  48% { transform: translateZ(90px) translateY(-28%) scale(0.9, 1.14) rotate(-10deg); }
+  76% { transform: translateZ(30px) scale(1.1, 0.9) rotate(4deg); }
+  100% { transform: translateZ(34px); }
+}
+@keyframes kx-meet-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.5) rotate(0); }
+  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour .kx-meet * { animation-delay: 0s !important; }
+}
+@media (max-height: 480px) {
+  .tour .kx-meet-badge { --badge: 80px; margin: 4px 0 24px; }
+  .tour .kx-meet-next { min-height: 50px; }
+  .tour .kx-meet,
+  .tour .kx-meet-slide { gap: 4px; }
+}

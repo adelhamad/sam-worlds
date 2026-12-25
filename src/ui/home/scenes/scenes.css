@@ -1,0 +1,175 @@
+/* The living pictures on the course cards (prefix `hs`). Transform/opacity
+   only, one compositor layer per moving part, long rests between moves. They
+   run only while the card carries `data-live` (home-motion.css). */
+.home .hs {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--hue) 45%, #fff), var(--hue));
+}
+.home .hs-stage {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: 100%;
+  aspect-ratio: 1.6;
+  translate: -50% 0;
+}
+.home .hs-still { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.home .hs-layer { position: absolute; display: block; }
+.home .hs-svg { display: block; width: 100%; height: 100%; overflow: visible; fill: none; }
+.home .hs-plain { position: absolute; inset: 0; display: grid; place-items: center; }
+.home .hs-arabic { font-family: "Noto Sans Arabic Variable", "Geeza Pro", sans-serif; }
+
+.home .hs-is-tour { background: linear-gradient(180deg, #4f86f0, #a9d2ff); }
+.home .hs-is-chess { background: linear-gradient(180deg, #ffe9a8, #ffc65c); }
+.home .hs-is-checkers { background: linear-gradient(180deg, #ffc9b0, #ff9572); }
+.home .hs-is-code { background: linear-gradient(180deg, #a5f0c1, #5fd68b); }
+.home .hs-is-tick { background: linear-gradient(180deg, #ffe7a3, #ffcf66); }
+.home .hs-is-arabic { background: linear-gradient(180deg, #ffd08a, #ff9f6e 60%, #f27b62); }
+.home .hs-is-french { background: linear-gradient(180deg, #7fb4ff, #d3e6ff); }
+
+/* shared */
+.home .hs-sway { transform-origin: 50% 90%; animation: hs-sway 5s ease-in-out infinite; }
+@keyframes hs-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(-3%); } }
+.home .hs-drift { animation: hs-drift 14s ease-in-out infinite; }
+.home .hs-drift.is-back { animation-direction: reverse; animation-duration: 18s; }
+@keyframes hs-drift { 0%, 100% { transform: translateX(-22%); } 50% { transform: translateX(26%); } }
+.home .hs-talk { transform-origin: 30% 92%; animation: hs-talk 4.2s ease-in-out infinite; }
+@keyframes hs-talk {
+  0%, 40%, 100% { transform: none; }
+  47% { transform: scale(1.06, 0.95); }
+  54% { transform: scale(0.96, 1.06) rotate(-3deg); }
+  61% { transform: scale(1.04, 0.97) rotate(2deg); }
+  70% { transform: none; }
+}
+
+/* World Tour — the paper plane crosses the sky, then rests out of sight */
+.home .hs-fly { animation: hs-fly 7s ease-in-out infinite; }
+@keyframes hs-fly {
+  0% { transform: translate(-420%, 60%) rotate(6deg); }
+  55% { transform: translate(0, 30%) rotate(-4deg); }
+  85%, 100% { transform: translate(430%, -50%) rotate(-14deg); }
+}
+
+/* Languages */
+.home .hs-letter { opacity: 0; animation: hs-letter 6s ease-out infinite; }
+.home .hs-letter.is-2 { animation-delay: 0.5s; }
+.home .hs-letter.is-3 { animation-delay: 1s; }
+@keyframes hs-letter {
+  0%, 38% { opacity: 0; transform: translateY(40%) scale(0.4); }
+  48% { opacity: 1; transform: translateY(-20%) scale(1.15) rotate(-8deg); }
+  70% { opacity: 1; transform: translateY(-50%) rotate(7deg); }
+  86%, 100% { opacity: 0; transform: translateY(-90%) rotate(-4deg); }
+}
+.home .hs-balloon { animation: hs-balloon 9s ease-in-out infinite; }
+@keyframes hs-balloon { 0%, 100% { transform: translateY(12%) rotate(-3deg); } 50% { transform: translate(-14%, -34%) rotate(4deg); } }
+
+/* Chess Camp — the knight's hop */
+.home .hs-hop { transform-origin: 50% 96%; animation: hs-hop 5.4s ease-in-out infinite; }
+@keyframes hs-hop {
+  0%, 16% { transform: none; }
+  20% { transform: scale(1.08, 0.9); }
+  27% { transform: translate(24%, -34%) rotate(8deg); }
+  34% { transform: translate(52%, 0) scale(1.08, 0.9); }
+  38%, 62% { transform: translate(52%, 0); }
+  66% { transform: translate(52%, 0) scale(1.08, 0.9); }
+  73% { transform: translate(26%, -34%) rotate(-8deg); }
+  80% { transform: scale(1.08, 0.9); }
+  84%, 100% { transform: none; }
+}
+.home .hs-hop-shadow { animation: hs-hop-shadow 5.4s ease-in-out infinite; }
+@keyframes hs-hop-shadow {
+  0%, 20% { transform: none; }
+  27% { transform: translate(35%, 0) scale(0.6); }
+  34%, 66% { transform: translate(75%, 0); }
+  73% { transform: translate(38%, 0) scale(0.6); }
+  80%, 100% { transform: none; }
+}
+
+/* Checkers Club — a jump over the dark checker and back */
+.home .hs-leap { transform-origin: 50% 90%; animation: hs-leap 5s ease-in-out infinite; }
+@keyframes hs-leap {
+  0%, 14% { transform: none; }
+  18% { transform: scale(1.1, 0.86); }
+  28% { transform: translate(78%, -62%) rotate(10deg); }
+  38% { transform: translate(152%, 0) scale(1.1, 0.86); }
+  43%, 60% { transform: translate(152%, 0); }
+  64% { transform: translate(152%, 0) scale(1.1, 0.86); }
+  74% { transform: translate(78%, -62%) rotate(-10deg); }
+  84% { transform: scale(1.1, 0.86); }
+  89%, 100% { transform: none; }
+}
+.home .hs-squash { transform-origin: 50% 90%; animation: hs-squash 5s ease-in-out infinite; }
+@keyframes hs-squash {
+  0%, 22%, 36%, 68%, 82%, 100% { transform: none; }
+  29%, 75% { transform: scale(1.1, 0.78); }
+}
+
+/* Code Lab */
+.home .hs-block { opacity: 0; animation: hs-block-1 6s ease-out infinite; }
+.home .hs-block.is-2 { animation-name: hs-block-2; }
+.home .hs-block.is-3 { animation-name: hs-block-3; }
+@keyframes hs-block-1 { 0%, 7% { opacity: 0; transform: scale(0.8); } 11% { opacity: 1; transform: scale(1.16); } 15%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
+@keyframes hs-block-2 { 0%, 25% { opacity: 0; transform: scale(0.8); } 29% { opacity: 1; transform: scale(1.16); } 33%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
+@keyframes hs-block-3 { 0%, 43% { opacity: 0; transform: scale(0.8); } 47% { opacity: 1; transform: scale(1.16); } 51%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; transform: none; } }
+.home .hs-walk { transform-origin: 50% 94%; animation: hs-walk 6s ease-in-out infinite; }
+@keyframes hs-walk {
+  0%, 11% { transform: none; opacity: 1; }
+  16% { transform: translate(45%, -14%) rotate(4deg); }
+  21%, 29% { transform: translate(90%, 0); }
+  34% { transform: translate(135%, -14%) rotate(4deg); }
+  39%, 47% { transform: translate(180%, 0); }
+  52% { transform: translate(225%, -14%) rotate(4deg); }
+  57% { transform: translate(262%, 0); }
+  64% { transform: translate(262%, -18%) rotate(-6deg); }
+  70%, 84% { transform: translate(262%, 0); opacity: 1; }
+  90% { transform: translate(262%, 0); opacity: 0; }
+  91% { transform: translateY(-20%); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+.home .hs-goal { animation: hs-goal 6s ease-out infinite; }
+@keyframes hs-goal {
+  0%, 48%, 90%, 100% { transform: none; }
+  58%, 84% { transform: translateY(-74%) scale(0.8); }
+  64% { transform: translateY(-84%) scale(1) rotate(24deg); }
+}
+
+/* Tick Tock — hands move in ticks; the bells ring now and then */
+.home .hs-hand {
+  position: absolute;
+  left: 50%;
+  bottom: 46%;
+  width: 6.2%;
+  margin-left: -3.1%;
+  border-radius: 99px;
+  background: #16123a;
+  transform-origin: 50% 100%;
+}
+.home .hs-hand.is-minute { height: 21%; transform: rotate(60deg); animation: hs-spin 12s steps(12) infinite; }
+.home .hs-hand.is-hour { height: 14%; width: 7.4%; margin-left: -3.7%; transform: rotate(-60deg); animation: hs-spin-slow 48s steps(24) infinite; }
+@keyframes hs-spin { from { transform: rotate(60deg); } to { transform: rotate(420deg); } }
+@keyframes hs-spin-slow { from { transform: rotate(-60deg); } to { transform: rotate(300deg); } }
+.home .hs-pin {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 8.5%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #ff5d73;
+  border: 2px solid #16123a;
+}
+.home .hs-ring { transform-origin: 50% 92%; animation: hs-ring 6s ease-in-out infinite; }
+@keyframes hs-ring {
+  0%, 66%, 84%, 100% { transform: none; }
+  68%, 72%, 76%, 80% { transform: rotate(-5deg) translateY(-2%); }
+  70%, 74%, 78%, 82% { transform: rotate(5deg) translateY(-2%); }
+}
+.home .hs-sun { animation: hs-sun 12s linear infinite; }
+@keyframes hs-sun { to { transform: rotate(360deg); } }
+.home .hs-moon { animation: hs-sway 6s ease-in-out infinite; }

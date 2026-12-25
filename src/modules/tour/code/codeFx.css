@@ -1,0 +1,205 @@
+/* Code Lab — the garden comes alive (loaded after code.css): Pogo has weight
+   and a shadow, stones sink when he lands, stars burst, the flag perks up, and
+   bumping a sleeping rock wakes it up. Transform / opacity only. */
+
+/* ---------- ink + depth ---------- */
+.tour .cgd { box-shadow: 0 0 0 3px #16123a, 0 14px 22px rgba(2, 6, 18, 0.45), inset 0 3px 0 rgba(255, 255, 255, 0.3); }
+.tour .cgd-field { box-shadow: 0 0 0 2.5px rgba(22, 18, 58, 0.75), inset 0 5px 0 rgba(22, 50, 30, 0.35); }
+
+/* ---------- Pogo's hop: crouch, stretch, land heavy ---------- */
+.tour .cgd-shadow {
+  position: absolute;
+  left: 20%;
+  bottom: 5%;
+  width: 60%;
+  height: 17%;
+  border-radius: 50%;
+  background: rgba(20, 44, 28, 0.42);
+}
+.tour .is-ghost .cgd-shadow { opacity: 0.4; }
+.tour .cgd-shadow.is-hop-0 { animation: cgd-shade-0 0.34s ease-out; }
+.tour .cgd-shadow.is-hop-1 { animation: cgd-shade-1 0.34s ease-out; }
+@keyframes cgd-shade-0 { 0%, 100% { transform: scale(1); opacity: 1; } 45% { transform: scale(0.5); opacity: 0.5; } 80% { transform: scale(1.25, 1.1); opacity: 1; } }
+@keyframes cgd-shade-1 { 0%, 100% { transform: scale(1); opacity: 1; } 45% { transform: scale(0.5); opacity: 0.5; } 80% { transform: scale(1.25, 1.1); opacity: 1; } }
+.tour .cgd-hop { position: relative; transform-origin: 50% 92%; }
+.tour .cgd-hop.is-hop-0 { animation-name: cgd-leap-0; animation-duration: 0.36s; }
+.tour .cgd-hop.is-hop-1 { animation-name: cgd-leap-1; animation-duration: 0.36s; }
+@keyframes cgd-leap-0 {
+  0% { transform: scale(1.14, 0.8); }
+  42% { transform: translateY(-46%) scale(0.88, 1.16); }
+  74% { transform: translateY(0) scale(1.24, 0.72); }
+  90% { transform: translateY(-5%) scale(0.95, 1.07); }
+  100% { transform: none; }
+}
+@keyframes cgd-leap-1 {
+  0% { transform: scale(1.14, 0.8); }
+  42% { transform: translateY(-46%) scale(0.88, 1.16); }
+  74% { transform: translateY(0) scale(1.24, 0.72); }
+  90% { transform: translateY(-5%) scale(0.95, 1.07); }
+  100% { transform: none; }
+}
+.tour .cgd-dust { position: absolute; left: 50%; bottom: 12%; }
+.tour .cgd-dust i {
+  position: absolute;
+  width: calc(100cqi / var(--n) * 0.15);
+  height: calc(100cqi / var(--n) * 0.15);
+  margin: calc(100cqi / var(--n) * -0.075);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  opacity: 0;
+  animation: cgd-dust 0.42s 0.23s ease-out backwards;
+}
+.tour .is-ghost .cgd-dust { display: none; }
+.tour .cgd-dust i:nth-child(1) { --to: -330%, -60%; }
+.tour .cgd-dust i:nth-child(2) { --to: 330%, -60%; }
+.tour .cgd-dust i:nth-child(3) { --to: -210%, -190%; }
+.tour .cgd-dust i:nth-child(4) { --to: 210%, -190%; }
+@keyframes cgd-dust {
+  0% { opacity: 0; transform: scale(0.4); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--to)) scale(1.3); }
+}
+/* the stone gives way under him */
+.tour .cgd-tile.is-land-0::before { animation: cgd-sink-0 0.36s 0.18s ease-out; }
+.tour .cgd-tile.is-land-1::before { animation: cgd-sink-1 0.36s 0.18s ease-out; }
+@keyframes cgd-sink-0 { 0%, 100% { transform: none; } 30% { transform: translateY(5%) scale(0.9); } 65% { transform: scale(1.04); } }
+@keyframes cgd-sink-1 { 0%, 100% { transform: none; } 30% { transform: translateY(5%) scale(0.9); } 65% { transform: scale(1.04); } }
+
+/* ---------- stars + goal ---------- */
+.tour .cgl-star-body { stroke: #16123a; }
+.tour .cgd-star { filter: drop-shadow(0 3px 0 rgba(22, 50, 30, 0.35)); }
+.tour .cgd-star.is-got { z-index: 1; animation: cgd-star-leap 0.62s 0.12s ease-out both; }
+@keyframes cgd-star-leap {
+  0% { transform: scale(1); opacity: 1; }
+  25% { transform: scale(1.35, 0.8); opacity: 1; }
+  60% { transform: translateY(-105%) scale(1.45) rotate(150deg); opacity: 1; }
+  100% { transform: translateY(-150%) scale(0) rotate(360deg); opacity: 0; }
+}
+.tour .cgd-star-pop { inset: 0; }
+.tour .cgd-star-pop i {
+  position: absolute;
+  left: 44%;
+  top: 34%;
+  width: 12%;
+  height: 32%;
+  border-radius: 99px;
+  background: #ffe38f;
+  box-shadow: 0 0 0 1.5px #16123a;
+  opacity: 0;
+  animation: cgd-star-ray 0.5s 0.16s ease-out backwards;
+}
+@keyframes cgd-star-ray {
+  0% { opacity: 1; transform: rotate(var(--a)) translateY(-40%) scaleY(0.3); }
+  55% { opacity: 1; transform: rotate(var(--a)) translateY(-150%) scaleY(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-210%) scaleY(0.2); }
+}
+.tour .cgl-flag-cloth, .tour .cgl-flag-pole, .tour .cgl-flag-knob { stroke: #16123a; }
+.tour .cgl-flag-cloth {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: cgd-cloth 1.5s ease-in-out infinite;
+}
+@keyframes cgd-cloth {
+  0%, 100% { transform: scaleX(1) skewY(0); }
+  30% { transform: scaleX(0.9) skewY(5deg); }
+  70% { transform: scaleX(1.05) skewY(-5deg); }
+}
+.tour .cgd-flag.is-eager { animation: cgd-eager 0.36s ease-in-out infinite alternate; }
+.tour .cgd-flag.is-eager .cgl-flag-cloth,
+.tour .cgd-flag.is-won .cgl-flag-cloth { animation-duration: 0.45s; }
+@keyframes cgd-eager { from { transform: rotate(-6deg) scale(1.02); } to { transform: translateY(-7%) rotate(7deg) scale(1.1); } }
+
+/* ---------- rocks: asleep, until ---------- */
+.tour .cgd-rock { box-shadow: 0 0 0 2px #16123a, inset 0 -6px 0 #565f84, inset 4px 4px 0 rgba(255, 255, 255, 0.3), 0 5px 0 1px rgba(20, 40, 25, 0.4); }
+.tour .cgd-face { inset: 22%; width: 56%; height: 56%; animation: cgd-snooze 3.4s ease-in-out infinite; }
+.tour .cgl-lids { fill: none; stroke: #2b2f52; stroke-width: 3.4; stroke-linecap: round; }
+.tour .cgl-eye { fill: #fffdf2; stroke: #16123a; stroke-width: 2.6; }
+.tour .cgl-pupil { fill: #16123a; }
+@keyframes cgd-snooze { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4%) scaleY(0.94); } }
+.tour .cgd-rock.is-bumped { animation: cgd-rock-jolt 0.62s 0.13s ease-out; }
+.tour .cgd-face.is-awake { z-index: 1; animation: cgd-face-jolt 0.62s 0.13s ease-out backwards; }
+@keyframes cgd-rock-jolt {
+  0%, 100% { transform: none; }
+  15% { transform: scale(0.86, 1.12); }
+  38% { transform: translateY(-14%) rotate(7deg) scale(1.06); }
+  62% { transform: scale(1.12, 0.86) rotate(-4deg); }
+  82% { transform: rotate(3deg); }
+}
+@keyframes cgd-face-jolt {
+  0% { transform: scale(1, 0.1); }
+  38% { transform: translateY(-24%) scale(1.45); }
+  62% { transform: scale(1.2, 0.95); }
+  100% { transform: none; }
+}
+.tour .cgd.is-thud { animation: cgd-thud 0.4s 0.12s ease-out; }
+@keyframes cgd-thud { 0%, 100% { transform: none; } 25% { transform: translateY(-4px) rotate(0.7deg); } 55% { transform: translateY(2px) rotate(-0.5deg); } }
+
+/* ---------- Pogo runs into it: flat as a pancake, then dizzy ---------- */
+.tour .cgd-hop.is-bonk-0 { animation: cgd-splat-0 0.78s ease-out; }
+.tour .cgd-hop.is-bonk-1 { animation: cgd-splat-1 0.78s ease-out; }
+@keyframes cgd-splat-0 {
+  0% { transform: translate(calc(var(--dx) * -10%), calc(var(--dy) * -10%)); }
+  16% { transform: translate(calc(var(--dx) * 36%), calc(var(--dy) * 36%)) scale(calc(1 - 0.48 * var(--ax) + 0.2 * var(--ay)), calc(1 - 0.48 * var(--ay) + 0.2 * var(--ax))); }
+  32% { transform: translate(calc(var(--dx) * 36%), calc(var(--dy) * 36%)) scale(calc(1 - 0.42 * var(--ax) + 0.16 * var(--ay)), calc(1 - 0.42 * var(--ay) + 0.16 * var(--ax))); }
+  50% { transform: translate(calc(var(--dx) * -14%), calc(var(--dy) * -14% - 12%)) rotate(calc(var(--dx) * -22deg - var(--ay) * 12deg)) scale(1.05); }
+  64% { transform: rotate(13deg) scale(1.08, 0.92); }
+  78% { transform: rotate(-9deg); }
+  90% { transform: rotate(5deg); }
+  100% { transform: none; }
+}
+@keyframes cgd-splat-1 {
+  0% { transform: translate(calc(var(--dx) * -10%), calc(var(--dy) * -10%)); }
+  16% { transform: translate(calc(var(--dx) * 36%), calc(var(--dy) * 36%)) scale(calc(1 - 0.48 * var(--ax) + 0.2 * var(--ay)), calc(1 - 0.48 * var(--ay) + 0.2 * var(--ax))); }
+  32% { transform: translate(calc(var(--dx) * 36%), calc(var(--dy) * 36%)) scale(calc(1 - 0.42 * var(--ax) + 0.16 * var(--ay)), calc(1 - 0.42 * var(--ay) + 0.16 * var(--ax))); }
+  50% { transform: translate(calc(var(--dx) * -14%), calc(var(--dy) * -14% - 12%)) rotate(calc(var(--dx) * -22deg - var(--ay) * 12deg)) scale(1.05); }
+  64% { transform: rotate(13deg) scale(1.08, 0.92); }
+  78% { transform: rotate(-9deg); }
+  90% { transform: rotate(5deg); }
+  100% { transform: none; }
+}
+.tour .cgd-ouch { position: absolute; inset: 0; }
+.tour .cgd-bonk {
+  position: absolute;
+  left: calc(50% + var(--dx) * 52% - 29%);
+  top: calc(50% + var(--dy) * 52% - 29%);
+  width: 58%;
+  height: 58%;
+  border-radius: 0;
+  background: none;
+  animation: cgd-bonk-burst 0.62s 0.1s ease-out both;
+}
+.tour .cgl-bump-out { fill: #ffd166; stroke: #16123a; stroke-width: 2.6; stroke-linejoin: round; }
+.tour .cgl-bump-in { fill: #fff8dc; }
+@keyframes cgd-bonk-burst {
+  0% { transform: scale(0) rotate(-30deg); opacity: 0; }
+  22% { transform: scale(1.35) rotate(8deg); opacity: 1; }
+  55% { transform: scale(1.1) rotate(0); opacity: 1; }
+  100% { transform: scale(1.4) rotate(12deg); opacity: 0; }
+}
+.tour .cgd-dizzy { position: absolute; left: 50%; top: 2%; animation: cgd-dizzy-in 2.6s 0.42s ease-in backwards; opacity: 0; }
+.tour .cgd-dizzy .cgl-star {
+  position: absolute;
+  width: calc(100cqi / var(--n) * 0.3);
+  height: calc(100cqi / var(--n) * 0.3);
+  margin: calc(100cqi / var(--n) * -0.15);
+  animation: cgd-circle 0.9s linear infinite;
+}
+.tour .cgd-dizzy .cgl-star:nth-child(2) { animation-delay: -0.3s; }
+.tour .cgd-dizzy .cgl-star:nth-child(3) { animation-delay: -0.6s; }
+@keyframes cgd-dizzy-in { 0% { opacity: 0; } 8%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes cgd-circle {
+  0% { transform: translate(-120%, 0) scale(0.85); }
+  12.5% { transform: translate(-85%, 28%) scale(1); }
+  25% { transform: translate(0, 40%) scale(1.1); }
+  37.5% { transform: translate(85%, 28%) scale(1); }
+  50% { transform: translate(120%, 0) scale(0.85); }
+  62.5% { transform: translate(85%, -28%) scale(0.7); }
+  75% { transform: translate(0, -40%) scale(0.6); }
+  87.5% { transform: translate(-85%, -28%) scale(0.7); }
+  100% { transform: translate(-120%, 0) scale(0.85); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour .cgd * { animation-delay: 0s !important; }
+  .tour .cgd-dizzy { display: none; }
+  .tour .cgd-star.is-got { opacity: 0; }
+}

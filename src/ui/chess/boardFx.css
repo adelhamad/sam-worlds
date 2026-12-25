@@ -1,0 +1,173 @@
+/* What the chess and the checkers board share: how a piece sits, lifts, is
+   carried and casts its shadow, and the one-shot effects (dust, trails, bursts,
+   the light beam, twinkles). Prefix `bfx-`, scoped under `.tour`. Loops use
+   transform / opacity only. */
+.tour .bfx-piece { z-index: 1; transition: transform 0.3s cubic-bezier(0.3, 1.2, 0.45, 1); }
+.tour .bfx-piece > * { position: absolute; }
+.tour .bfx-art { transition: transform 0.18s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.tour .bfx-body { display: block; width: 100%; height: 100%; transform-origin: 50% 90%; }
+/* the drawn ground belongs to pieces off the board; here the shadow is its own layer */
+.tour .bfx-piece .pc-ground,
+.tour .bfx-piece .ckr-ground { display: none; }
+.tour .bfx-piece .pc-dot { transform-box: fill-box; transform-origin: center; }
+
+/* light falls from the top left: the shadow leans right, and runs away when a piece is lifted */
+.tour .bfx-shadow {
+  left: 10%;
+  top: var(--foot, 78%);
+  width: 90%;
+  height: 21%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(16, 10, 48, 0.62) 0 38%, rgba(16, 10, 48, 0.3) 66%, rgba(16, 10, 48, 0));
+  transition: transform 0.18s ease-out, opacity 0.18s ease-out;
+}
+.tour .bfx-piece.is-selected { z-index: 3; }
+.tour .bfx-piece.is-selected .bfx-art { transform: translateY(-13%) rotate(-4deg) scale(1.13); }
+.tour .bfx-piece.is-selected .bfx-shadow { transform: translate(11%, 26%) scale(1.02, 1.1); opacity: 0.72; }
+.tour .bfx-piece[data-dragging] { z-index: 10; }
+.tour .bfx-piece[data-dragging] .bfx-art { transform: rotate(var(--tilt, 0deg)) scale(1.24); animation: none; }
+.tour .bfx-piece[data-dragging] .bfx-shadow { transform: translate(24%, 128%) scale(1.02, 1.25); opacity: 0.5; }
+
+/* "pick me" */
+.tour .bfx-piece.is-focus .bfx-art,
+.tour .bfx-piece.is-hint .bfx-art { animation: bfx-bob 1.4s ease-in-out infinite; }
+.tour .bfx-piece.is-hint:nth-child(even) .bfx-art { animation-delay: 0.7s; }
+.tour .bfx-piece.is-hint .bfx-shadow::after {
+  content: "";
+  position: absolute;
+  inset: -22% -8% -22% -14%;
+  border-radius: 50%;
+  border: 3px solid var(--t-go);
+  background: rgba(34, 211, 238, 0.35);
+  animation: bfx-breathe 1.4s ease-in-out infinite;
+}
+.tour .bfx-piece.is-hint:nth-child(even) .bfx-shadow::after { animation-delay: 0.7s; }
+@keyframes bfx-bob {
+  0%, 62%, 100% { transform: translateY(0) scale(1); }
+  12% { transform: translateY(0) scale(1.05, 0.93); }
+  34% { transform: translateY(-10%) scale(0.99, 1.05); }
+  52% { transform: translateY(0) scale(1.06, 0.93); }
+}
+@keyframes bfx-breathe {
+  0%, 100% { transform: scale(0.86); opacity: 0.35; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+
+/* ---------- drawn by boardFx.ts ---------- */
+.tour .bfx-layer { position: absolute; inset: 0; pointer-events: none; }
+.tour .bfx-layer > i { position: absolute; display: block; }
+.tour .bfx-dust { border-radius: 50%; background: radial-gradient(circle at 38% 32%, #fff 0 30%, var(--fx-dust, #cfd6ff) 78%); opacity: 0; }
+.tour .bfx-streak {
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--fx-trail, rgba(255, 255, 255, 0.85)));
+  transform-origin: 0 50%;
+  opacity: 0;
+}
+
+/* ---------- stars twinkle ---------- */
+.tour .bfx-twinkle { width: 88%; height: 88%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 226, 130, 0.85), rgba(255, 209, 102, 0)); }
+.tour .bfx-twinkle::before,
+.tour .bfx-twinkle::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 27%;
+  height: 27%;
+  background: #fffdf0;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  animation: bfx-twinkle 1.9s ease-in-out infinite;
+}
+.tour .bfx-twinkle::before { right: 1%; top: 3%; }
+.tour .bfx-twinkle::after { left: 2%; bottom: 10%; width: 20%; height: 20%; animation-delay: 0.95s; }
+@keyframes bfx-twinkle {
+  0%, 55%, 100% { transform: scale(0) rotate(0); opacity: 0; }
+  27% { transform: scale(1.15) rotate(45deg); opacity: 1; }
+}
+
+/* ---------- one-shot bursts; --wait = when the piece lands (boardMotion.ts) ---------- */
+.tour .bfx-burst { --at: var(--wait, 0.2s); z-index: 6; pointer-events: none; }
+.tour .bfx-burst > * { position: absolute; }
+.tour .bfx-burst.is-puff { --burst: #eef0ff; }
+.tour .bfx-burst.is-sparkle,
+.tour .bfx-burst.is-crown { --burst: var(--t-gold); }
+.tour .bfx-ring {
+  inset: 8%;
+  border-radius: 50%;
+  border: 5px solid var(--burst, #fff);
+  opacity: 0;
+  animation: bfx-ring 0.5s ease-out var(--at) both;
+}
+@keyframes bfx-ring {
+  0% { transform: scale(0.3); opacity: 0; }
+  8% { opacity: 0.95; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+.tour .bfx-burst > i {
+  left: 41%;
+  top: 41%;
+  width: 18%;
+  height: 18%;
+  border-radius: 50%;
+  background: var(--burst, #fff);
+  opacity: 0;
+  animation: bfx-ray 0.62s cubic-bezier(0.15, 0.8, 0.4, 1) var(--at) both;
+}
+.tour .bfx-burst > i:nth-of-type(odd) { width: 13%; height: 13%; left: 43.5%; top: 43.5%; animation-duration: 0.48s; }
+.tour .bfx-burst.is-sparkle > i,
+.tour .bfx-burst.is-crown > i {
+  width: 27%;
+  height: 27%;
+  left: 36.5%;
+  top: 36.5%;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+.tour .bfx-burst.is-sparkle > i:nth-of-type(odd),
+.tour .bfx-burst.is-crown > i:nth-of-type(odd) { background: #fffbe6; }
+@keyframes bfx-ray {
+  0% { transform: rotate(var(--a)) translateY(0) scale(0.5); opacity: 0; }
+  12% { opacity: 1; }
+  65% { opacity: 1; }
+  100% { transform: rotate(var(--a)) translateY(-330%) scale(0.2); opacity: 0; }
+}
+.tour .bfx-burst.is-crown { --at: calc(var(--wait, 0.2s) + 0.36s); }
+.tour .bfx-burst.is-crown .bfx-ring { border-width: 7px; animation-duration: 0.7s; }
+.tour .bfx-burst.is-crown > i { animation-duration: 0.85s; }
+
+/* a crowning: light pours down on the square and a crown drops in */
+.tour .bfx-beam {
+  left: -8%;
+  bottom: 2%;
+  width: 116%;
+  height: 215%;
+  background:
+    radial-gradient(50% 9% at 50% 95%, rgba(255, 246, 200, 0.95), rgba(255, 220, 120, 0) 100%),
+    linear-gradient(180deg, rgba(255, 236, 160, 0), rgba(255, 232, 150, 0.62) 45%, rgba(255, 246, 205, 0.85) 95%);
+  clip-path: polygon(33% 0, 67% 0, 100% 95%, 84% 100%, 16% 100%, 0 95%);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: bfx-beam 1.15s ease-out var(--wait, 0.2s) both;
+}
+@keyframes bfx-beam {
+  0% { transform: scale(0.1, 1); opacity: 0; }
+  18% { transform: scale(1.12, 1); opacity: 1; }
+  62% { transform: scale(1, 1); opacity: 0.85; }
+  100% { transform: scale(0.5, 1); opacity: 0; }
+}
+.tour .bfx-crown {
+  left: 21%;
+  top: -14%;
+  width: 58%;
+  opacity: 0;
+  transform-origin: 50% 100%;
+  animation: bfx-crown 1.25s ease-in var(--wait, 0.2s) both;
+}
+@keyframes bfx-crown {
+  0% { transform: translateY(-330%) rotate(-24deg); opacity: 0; }
+  8% { opacity: 1; }
+  30% { transform: translateY(0) rotate(0) scale(1.12, 0.82); opacity: 1; animation-timing-function: ease-out; }
+  40% { transform: translateY(-34%) rotate(8deg); }
+  50% { transform: translateY(0) rotate(0) scale(1.06, 0.92); }
+  60%, 80% { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-20%) scale(1.5); opacity: 0; }
+}

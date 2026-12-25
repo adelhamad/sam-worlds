@@ -18,7 +18,7 @@ export interface CheckerPieceProps {
 /** The crown a king wears (also used on its own in the goal chip). */
 export function CrownArt() {
   return (
-    <g className="ckr-crown">
+    <g className="ckr-crown" data-crown="">
       <path className="ckr-crown-body" d="M30 60 L25 33 L39 44 L50 26 L61 44 L75 33 L70 60 Z" />
       <path className="ckr-crown-band" d="M30.5 55 H69.5" />
       <circle className="ckr-crown-gem" cx="50" cy="48" r="5" />
@@ -37,9 +37,13 @@ export function CheckerPiece({ kind, side = "w", size = 48, fit = false, classNa
       viewBox="0 0 100 100" style={box} aria-hidden="true" focusable="false" data-checker={kind}
     >
       <ellipse className="ckr-ground" cx="50" cy="84" rx="38" ry="8" />
-      <path className="ckr-side" d="M12 46 V58 A38 22 0 0 0 88 58 V46 Z" />
+      <path className="ckr-thick" d="M12 50 V64 A38 22 0 0 0 88 64 V50 Z" />
+      <path className="ckr-side" d="M12 46 V59 A38 22 0 0 0 88 59 V46 Z" />
+      <path className="ckr-ridge" d="M22 64.5 V74 M34 70 V79.5 M50 72.5 V82 M66 70 V79.5 M78 64.5 V74" />
       <ellipse className="ckr-face" cx="50" cy="46" rx="38" ry="24" />
-      <ellipse className="ckr-ring" cx="50" cy="46" rx="25" ry="15" />
+      <path className="ckr-lit" d="M15.5 46 A34.5 20.5 0 0 1 72 29.5" />
+      <ellipse className="ckr-dish" cx="50" cy="46.5" rx="26" ry="15.5" />
+      <path className="ckr-dish-lit" d="M25.5 50 A25 14.5 0 0 0 74.5 50" />
       <path className="ckr-shine" d="M22 40 Q28 29 42 26" />
       {kind === "K" && <g transform="translate(15 13) scale(0.7)"><CrownArt /></g>}
     </svg>

@@ -12,10 +12,12 @@ import { Icon } from "../../../ui/icons/Icon";
 import { Pogo, type PogoMood } from "../../../ui/tour/Pogo";
 import { usePogoGaze } from "../lesson/usePogoLive";
 import { reducedMotion, tourSound, useTimers, type WidgetProps } from "../exercises/shared";
-import { PhraseFace } from "./LangFaces";
+import { SpokenFace } from "./LangFaces";
+import { GiveSplash, PogoMitts } from "./PogoMitts";
 import { flyGhost, liftGhost, useGiveDrag, type Band, type Ghost } from "./useGiveDrag";
 import { useVoice } from "./useVoice";
 import "./play.css";
+import "./give-fx.css";
 
 const FLY_MS = 320;
 const SUBMIT_MS = 560; // after the hand-over: the gift has landed and the giggle has begun
@@ -152,9 +154,11 @@ export function LangGive({ payload, disabled, onSubmit }: WidgetProps<GivePayloa
             <span ref={handsRef} className={`lxg-hands ${landed ? "is-full" : ""}`} aria-hidden="true">
               {item?.art && <Icon name={item.art} size="100%" />}
             </span>
+            <PogoMitts />
+            {landed && <GiveSplash />}
           </button>
           <button type="button" className="lx-bubble lxg-bubble" onClick={hearAgain} aria-label={LANG.ui.listenAgain}>
-            <PhraseFace card={ask} lang={payload.lang} />
+            <SpokenFace card={ask} lang={payload.lang} />
             {audible && <Icon name="sound" size={22} mono />}
           </button>
         </div>

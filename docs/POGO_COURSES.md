@@ -245,6 +245,23 @@ Shared by every course — a new course gets all of it for free.
   locked while it shows), so the top bar cannot slide out of view. `bun run bot` checks
   the bar after every answer.
 
+## Each course looks and sounds like itself
+
+- **Path scenery**: `src/modules/tour/path/scenery/scenes/` has one scene per course (sky,
+  parallax land strips, slow movers, a landmark per unit), listed in its `index.ts`. A course
+  without a scene gets World Tour's.
+- **Pogo's outfit**: `<PogoWardrobe course={id}>` (home card, path and lesson) dresses every
+  Pogo inside it. Extra moods: dig, sneak, hero.
+- **Lesson effects**: backdrop, answer burst and star landings are themed in
+  `lesson/fxThemes.ts`. `lesson/landscape.css` is the one layout for a phone held sideways
+  (Pogo and CHECK left, puzzle right); a widget should not write its own.
+- **Sounds**: every sound can be played in
+  `/#/tour/lab/sound`.
+- **Development is silent** (`src/engine/feedback/devQuiet.ts`): no music, effects or voice on
+  a dev server unless the address has `?sound=1` before the `#`.
+- **Reduced motion**: `src/index.css` sets `animation: none`, so an element's resting style must
+  be its final state; never rely on an animation's last frame.
+
 ## Extending it
 
 - **More geography**: append a unit to `SEEDS` in `tour/units.ts` (12 country codes).

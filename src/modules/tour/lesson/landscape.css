@@ -1,0 +1,212 @@
+/* A phone on its side: stacked, the bar, Pogo and CHECK would leave the puzzle a
+   strip. So Pogo, his prompt and CHECK share a left column and the puzzle gets
+   everything to its right, below the top bar. Same DOM, only the grid changes;
+   portrait, tablets, the breaks and the finish keep their own layout. */
+
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .tour.tour-lesson:has(> .tl-exercise, > main.tl-meet) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 34fr) minmax(0, 66fr);
+    grid-template-areas: "top top" "ask puzzle" "foot puzzle";
+  }
+  .tour.tour-lesson:has(> .tl-exercise, > main.tl-meet) > :is(.tl-top, .tl-ask, .tl-exercise, .tl-meet, .tl-footer) { max-width: none; }
+  /* the same bar in every part of a lesson, so it never jumps in width */
+  .tour.tour-lesson > .tl-top {
+    grid-area: top;
+    max-width: none;
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: 2px;
+    padding-right: max(16px, env(safe-area-inset-right));
+  }
+  .tour.tour-lesson > .tl-ask {
+    grid-area: ask;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    padding-block: 0;
+    padding-right: 0;
+  }
+  /* 34% of a small phone is narrow: the read-aloud button goes under the words */
+  .tour.tour-lesson > .tl-ask .pogo-bubble { flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 12px; font-size: 16px; line-height: 1.22; }
+  .tour.tour-lesson > .tl-ask .tl-hear { margin-left: 0; }
+  .tour.tour-lesson > :is(.tl-exercise, main.tl-meet) {
+    grid-area: puzzle;
+    padding: 4px max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) 16px;
+  }
+  .tour.tour-lesson > main.tl-meet { justify-content: safe center; gap: 8px; }
+  .tour.tour-lesson > main.tl-meet .tl-meet-card { min-height: 96px; padding: 8px 8px 6px; gap: 3px; }
+  .tour.tour-lesson:has(> .tl-exercise, > main.tl-meet) > .tl-footer {
+    grid-area: foot;
+    padding-top: 4px;
+    padding-right: 0;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .tour.tour-lesson > .tl-footer .tbtn-wide { min-height: 54px; }
+}
+
+/* ---------- the puzzles that are tall by nature: their line of help (and the
+   code blocks) moves beside the board, so the board can use the full height ---------- */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .tour .tl-exercise > :is(.cx, .ckr-ex) {
+    /* all of the height below the 56 px bar: six squares of 48 px on a 360 px screen */
+    --tl-board: calc(100dvh - 62px - env(safe-area-inset-bottom));
+    --cb-max: var(--tl-board);
+    --ckr-max: var(--tl-board);
+    max-width: 100%;
+  }
+  .tour.tour-lesson > .tl-exercise:has(> :is(.cx, .ckr-ex)) { padding-block: 2px max(2px, env(safe-area-inset-bottom)); }
+  .tour .tl-exercise > :is(.cx-spot, .cx-mission, .ckr-spot, .ckr-mission) {
+    display: grid;
+    grid-template-columns: minmax(104px, 1fr) min(var(--tl-board), 70%);
+    align-items: center;
+    gap: 12px;
+  }
+  .tour .tl-exercise :is(.cx-spot, .cx-mission) > .cx-bar,
+  .tour .tl-exercise :is(.ckr-spot, .ckr-mission) > .ckr-bar {
+    max-width: none;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+  .tour .tl-exercise :is(.cx-bar, .ckr-bar) > :is(.cx-help, .ckr-help) { flex: 0 0 auto; }
+
+  .tour .tl-exercise > :is(.cw-run, .cw-debug, .cw-trace) {
+    --cg-max: min(100%, calc(100dvh - 124px));
+    max-width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(232px, 1.15fr);
+    grid-auto-rows: auto;
+    align-items: center;
+    justify-items: center;
+    gap: 8px 14px;
+  }
+  .tour .tl-exercise > :is(.cw-run, .cw-debug) > * { grid-column: 2; }
+  .tour .tl-exercise > :is(.cw-run, .cw-debug) > :nth-child(2) { grid-column: 1; grid-row: 1 / span 6; }
+  .tour .tl-exercise > .cw-trace > * { grid-column: 1; }
+  .tour .tl-exercise > .cw-trace > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
+  .tour .tl-exercise .tbtn.cw-go { min-height: 48px; padding-block: 6px; font-size: 18px; }
+  .tour .tl-exercise > .cw-run.has-loops { row-gap: 5px; }
+
+  .tour .tl-exercise .tx-pick-card { min-height: min(150px, 50dvh - 48px); }
+
+  .tour .tl-exercise > .tk {
+    --tk-clock: min(100%, calc(100dvh - 116px));
+    max-width: 100%;
+  }
+  .tour .tl-exercise > .tk-read {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    justify-items: center;
+    gap: 8px 14px;
+  }
+}
+
+/* ---------- "Almost": the worked answer takes the puzzle's place, full height.
+   Pogo keeps his column (he is acting the miss out, and his line matters), and
+   GOT IT sits where CHECK was. ---------- */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .tour.tour-lesson > .tl-sheet-almost {
+    top: calc(max(6px, env(safe-area-inset-top)) + 52px); /* the top bar's own height */
+    background: none;
+    border: none;
+    box-shadow: none;
+    pointer-events: none;
+  }
+  .tour .tl-sheet-almost > .tl-sheet-inner {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 34fr) minmax(0, 66fr);
+    grid-template-areas: ". head" ". body" "act body";
+    gap: 8px 0;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+  }
+  .tour .tl-sheet-almost > .tl-sheet-inner > * { pointer-events: auto; }
+  /* the amber panel itself, behind the title and the card */
+  .tour .tl-sheet-almost > .tl-sheet-inner::before {
+    content: "";
+    grid-area: 1 / 2 / -1 / 3;
+    margin: 0 0 -60px 12px; /* below the edge: hidden slack for the spring */
+    border-radius: 24px 0 0 0;
+    background: var(--tl-sheet-bg);
+    border: 3px solid var(--tl-sheet-edge);
+    border-width: 3px 0 0 3px;
+    box-shadow: 0 -8px 30px rgba(2, 6, 18, 0.45);
+  }
+  .tour .tl-sheet-almost .tl-sheet-head { grid-area: head; padding: 10px 16px 0 28px; z-index: 1; }
+  .tour .tl-sheet-almost .tl-sheet-badge { width: 34px; height: 34px; }
+  .tour .tl-sheet-almost .tl-sheet-title { font-size: 21px; }
+  .tour .tl-sheet-almost .tl-sheet-body {
+    grid-area: body;
+    z-index: 1;
+    padding: 0 max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 28px;
+  }
+  .tour .tl-sheet-almost .tl-teach { padding: 10px; }
+  .tour .tl-sheet-almost .tl-teach :is(.cb, .ckr-board, .cgd) { max-width: calc(100dvh - 164px); }
+  .tour .tl-sheet-almost .tl-sheet-actions {
+    grid-area: act;
+    padding: 0 0 max(12px, env(safe-area-inset-bottom)) var(--tl-gutter);
+  }
+  .tour .tl-sheet-almost .tl-sheet-actions .tbtn-wide { min-height: 54px; }
+  .tour.tour-lesson:has(> .tl-sheet-almost) > :is(.tl-footer, .tl-exercise) { visibility: hidden; }
+}
+
+/* ---------- a right answer: the sheet only takes Pogo's column, over CHECK, so
+   the solved puzzle stays whole beside it ---------- */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .tour.tour-lesson:has(> .tl-exercise) > :is(.tl-sheet-correct, .tl-sheet-again) {
+    right: auto;
+    width: calc(34% + 6px);
+    border-right: 3px solid var(--tl-sheet-edge);
+    border-radius: 0 24px 0 0;
+  }
+  .tour :is(.tl-sheet-correct, .tl-sheet-again) > .tl-sheet-inner {
+    gap: 8px;
+    padding: 10px 14px max(12px, env(safe-area-inset-bottom)) var(--tl-gutter);
+  }
+  .tour :is(.tl-sheet-correct, .tl-sheet-again) .tl-sheet-badge { width: 32px; height: 32px; }
+  .tour :is(.tl-sheet-correct, .tl-sheet-again) .tl-sheet-title { font-size: 20px; }
+  .tour :is(.tl-sheet-correct, .tl-sheet-again) .tbtn-wide { min-height: 54px; }
+  .tour .tl-sheet .tl-stamp-toast { padding: 4px 10px; font-size: 15px; }
+  /* the streak banner rides over the middle of the puzzle's side */
+  .tour .tl-sheet-correct > .tl-combo-banner { left: calc(100% + 32vw); bottom: 16px; }
+}
+
+/* ---------- the opening demos (chess, checkers, code, clocks)
+   share one build: Pogo, the stage, the lines, LET'S GO. Pogo, the lines and the
+   button go left, the stage goes right. ---------- */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) {
+    --cb-max: min(100%, calc(100dvh - 130px));
+    --ckr-max: min(100%, calc(100dvh - 130px));
+    --cg-max: min(100%, calc(100dvh - 250px));
+    --tk-clock: min(100%, calc(100dvh - 190px));
+    display: grid;
+    grid-template-columns: minmax(0, 38fr) minmax(0, 62fr);
+    align-content: safe center;
+    align-items: center;
+    gap: 10px 16px;
+    max-width: none;
+    padding-block: 4px max(10px, env(safe-area-inset-bottom));
+  }
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > * { grid-column: 1; margin-block: 0; }
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > :nth-child(2) { grid-column: 2; grid-row: 1 / span 4; }
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > .tbtn { min-height: 54px; }
+  .tour.tour-lesson > :is(.cm, .ckr-meet, .cd, .tk-meet) > ul { font-size: 17px; }
+}
+
+/* ---------- the gift: words on the left, the box on the right ---------- */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .tour .tl-break.tl-gift {
+    display: grid;
+    grid-template: 1fr 1fr / 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+    gap: 4px 12px;
+  }
+  .tour .tl-gift > .tl-gift-title { grid-area: 1 / 1; align-self: end; }
+  .tour .tl-gift > .tl-gift-note { grid-area: 2 / 1; align-self: start; }
+  .tour .tl-gift > .tl-gift-stage { grid-area: 1 / 2 / 3 / 3; }
+}

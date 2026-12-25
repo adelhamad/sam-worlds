@@ -1,14 +1,16 @@
 // sort — put each country card in its continent. Tap a card then a bucket (or
 // drag it there). Draft = sortAnswer(buckets, placed) once every card is placed.
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { sortAnswer } from "../../../engine/tour/answers";
 import { countryName } from "../../../engine/tour/countries";
 import type { SortPayload } from "../../../engine/tour/types";
 import { TOUR } from "../../../strings/tour";
 import { Flag } from "../../../ui/tour/Flag";
+import { BucketEyes } from "../kit/BucketFace";
+import { useDeal, useFlip, useKitDrag } from "../kit/motion";
+import { useGulp } from "../kit/useGulp";
 import { ContinentIcon } from "./Outline";
 import { tourSound, useDraft, useTimers, type WidgetProps } from "./shared";
-import { useCardDrag } from "./useCardDrag";
 
 export function SortExercise({ payload, disabled, onDraft }: WidgetProps<SortPayload>) {
   const { buckets, cards } = payload;
@@ -17,16 +19,22 @@ export function SortExercise({ payload, disabled, onDraft }: WidgetProps<SortPay
   const [held, setHeld] = useState<string | null>(null);
   const [hint, setHint] = useState(false);
   const later = useTimers();
+  const root = useRef<HTMLDivElement>(null);
+  const capture = useFlip(root);
+  const deal = useDeal();
+  const { gulp, gulpClass } = useGulp();
   const allPlaced = cards.every((code) => placed[code]);
   useDraft(onDraft, allPlaced ? sortAnswer(buckets, placed) : null);
 
   const put = (code: string, bucket: string) => {
     if (disabled) return;
+    capture(`s-${code}`);
+    gulp(bucket);
     tourSound.place();
     setPlaced((now) => ({ ...now, [code]: bucket }));
     setHeld(null);
   };
-  const { start, wasDrag } = useCardDrag(put, !disabled);
+  const { start, wasDrag } = useKitDrag(put, !disabled);
 
   const tapCard = (code: string) => {
     if (wasDrag() || disabled) return;
@@ -46,6 +54,7 @@ export function SortExercise({ payload, disabled, onDraft }: WidgetProps<SortPay
   };
   const takeBack = (code: string) => {
     if (disabled) return;
+    capture(`s-${code}`);
     tourSound.pop();
     setPlaced((now) => {
       const next = { ...now };
@@ -55,21 +64,22 @@ export function SortExercise({ payload, disabled, onDraft }: WidgetProps<SortPay
   };
 
   return (
-    <div className={`tx tx-sort ${held ? "is-holding" : ""}`}>
+    <div className={`tx tx-sort ${held ? "is-holding" : ""} ${deal}`} ref={root}>
       <div className={`tx-sort-buckets ${buckets.length >= 3 ? "is-narrow" : ""}`} style={{ "--cols": buckets.length } as React.CSSProperties}>
         {buckets.map((bucket) => (
           <div
             key={bucket}
-            className="tx-sort-bucket"
+            className={`tx-sort-bucket kx-maw ${gulpClass(bucket)}`}
             role="button"
             tabIndex={disabled ? -1 : 0}
-            data-bucket={bucket}
+            data-drop={bucket}
             data-testid={`sort-bucket-${bucket}`}
             onClick={() => tapBucket(bucket)}
             onKeyDown={(event) => {
               if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) tapBucket(bucket);
             }}
           >
+            <BucketEyes />
             <div className="tx-sort-label">
               <ContinentIcon continent={bucket} size={34} />
               <span>{bucket}</span>
@@ -81,6 +91,7 @@ export function SortExercise({ payload, disabled, onDraft }: WidgetProps<SortPay
                   type="button"
                   className="ttile tx-sort-chip"
                   disabled={disabled}
+                  data-flip={`s-${code}`}
                   data-testid={`sort-placed-${code}`}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -99,7 +110,7 @@ export function SortExercise({ payload, disabled, onDraft }: WidgetProps<SortPay
       </div>
       <p className={`tx-help ${allPlaced ? "is-hidden" : ""}`}>{TOUR.exercise.sortHelp}</p>
       <div className={`tx-sort-tray ${hint ? "is-hint" : ""}`}>
-        {cards.map((code) => {
+        {cards.map((code, i) => {
           const gone = Boolean(placed[code]);
           return (
             <button
@@ -109,6 +120,8 @@ export function SortExercise({ payload, disabled, onDraft }: WidgetProps<SortPay
               disabled={disabled || gone}
               aria-hidden={gone}
               aria-pressed={held === code}
+              data-flip={gone ? undefined : `s-${code}`}
+              style={{ "--i": i } as React.CSSProperties}
               data-testid={`sort-card-${code}`}
               onPointerDown={(event) => start(event, code)}
               onClick={() => tapCard(code)}

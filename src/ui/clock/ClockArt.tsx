@@ -46,6 +46,13 @@ export interface ClockArtProps {
   svgRef?: Ref<SVGSVGElement>;
 }
 
+/** A soft shine on the rim, top left. */
+const SHEEN = (() => {
+  const a = polar(R.ring, 292);
+  const b = polar(R.ring, 334);
+  return `M ${a.x} ${a.y} A ${R.ring} ${R.ring} 0 0 1 ${b.x} ${b.y}`;
+})();
+
 function sector(from: number, to: number, r: number): string {
   const span = Math.max(0, Math.min(60, to - from));
   if (span >= 60) return `M ${C} ${C - r} A ${r} ${r} 0 1 1 ${C - 0.01} ${C - r} Z`;
@@ -81,7 +88,7 @@ function Hand({ name, deg, shape, glide, pulse, grip }: { name: HandName; deg: n
   const color = name === "hour" ? HOUR_COLOR : MINUTE_COLOR;
   const knob = polar(name === "hour" ? shape.tip - 9 : shape.tip - 1, 0);
   return (
-    <g className={`tclock-hand tclock-${name}`} style={rotate(deg, glide)}>
+    <g className={`tclock-hand tclock-${name}`} data-hand={name} style={rotate(deg, glide)}>
       {pulse && <rect {...handRect(shape)} className="tclock-halo" fill="none" stroke="#ffd166" strokeWidth={9} />}
       <rect {...handRect(shape)} fill={color} />
       {grip && (
@@ -106,10 +113,11 @@ function Numbers({ numbers, small, hourMark }: { numbers: ClockArtProps["numbers
         const p = polar(r, h * 30);
         const lit = hourMark === h;
         return (
-          <g key={h}>
+          <g key={h} data-numeral={h}>
+            <circle cx={p.x} cy={p.y} r={size * 0.86} fill={FACE.glow} opacity={0} className="tclock-glow" />
             {lit && <circle cx={p.x} cy={p.y} r={size * 0.78} fill={HOUR_COLOR} className="tclock-mark" />}
             <text
-              x={p.x} y={p.y + size * 0.05} textAnchor="middle" dominantBaseline="central"
+              className="tclock-num" x={p.x} y={p.y + size * 0.05} textAnchor="middle" dominantBaseline="central"
               fontFamily={FACE.font} fontWeight={900} fontSize={size} fill={lit ? "#fff" : HOUR_COLOR}
             >
               {h}
@@ -173,19 +181,22 @@ export function ClockArt(props: ClockArtProps) {
       style={size === undefined ? undefined : { width: size, height: size, flex: "none" }}
       className={`tclock ${small ? "is-small" : ""} ${className}`} data-numbers={numbers}
     >
+      <circle cx={C} cy={C + 5} r={R.rim + 2.4} fill={FACE.ink} />
+      <circle cx={C} cy={C} r={R.rim + 2.4} fill={FACE.ink} />
       <circle cx={C} cy={C + 5} r={R.rim} fill={FACE.rimEdge} />
       <circle cx={C} cy={C} r={R.rim} fill={FACE.rim} />
       <circle cx={C} cy={C} r={R.rim - 4} fill="none" stroke={FACE.rimShine} strokeWidth={2.5} />
       <circle cx={C} cy={C + 2} r={R.face + 1} fill={FACE.rimEdge} opacity={0.55} />
       <circle cx={C} cy={C} r={R.face} fill={FACE.face} />
       <circle cx={C} cy={C} r={R.face - 2.5} fill="none" stroke={FACE.faceEdge} strokeWidth={5} />
+      {!small && !overlay.ring && <path d={SHEEN} fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.75} />}
       {wedge && <path d={sector(mod(wedge.from, 61), wedge.to, R.face - 1)} fill={FACE.wedge} className="tclock-wedge" />}
       <Ticks small={small} lit={overlay.ticks} />
       <Numbers numbers={numbers} small={small} hourMark={overlay.hourMark ?? null} />
       {overlay.ring && !small && <Ring lit={overlay.ringLit ?? null} />}
       <g transform="translate(1.6 3.2)" fill="rgba(36, 18, 92, 0.2)">
-        <rect {...handRect(hand.hour)} style={rotate(hourDeg, glide)} className="tclock-hand" />
-        <rect {...handRect(hand.minute)} style={rotate(minuteDeg, glide)} className="tclock-hand" />
+        <rect {...handRect(hand.hour)} style={rotate(hourDeg, glide)} className="tclock-hand" data-hand="hour" />
+        <rect {...handRect(hand.minute)} style={rotate(minuteDeg, glide)} className="tclock-hand" data-hand="minute" />
       </g>
       <Hand name="hour" deg={hourDeg} shape={hand.hour} glide={glide} pulse={pulse === "hour"} grip={grip === "hour"} />
       <Hand name="minute" deg={minuteDeg} shape={hand.minute} glide={glide} pulse={pulse === "minute"} grip={grip === "minute"} />

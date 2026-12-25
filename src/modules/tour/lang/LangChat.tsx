@@ -5,18 +5,21 @@
 // engine decides (chatVerdict). Draft = the verdict of what is placed; CHECK
 // submits. When the lesson locks the widget the reply takes its "sent" look —
 // right or not is the feedback sheet's business, never this widget's.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { tourSfx } from "../../../engine/feedback/tourSfx";
 import { chatVerdict } from "../../../engine/lang/verdicts";
 import type { ChatPayload, LangTile } from "../../../engine/lang/types";
 import { persona } from "../../../persona.config";
 import { LANG } from "../../../strings/lang";
 import { Icon } from "../../../ui/icons/Icon";
-import { Avatar } from "../../../ui/lang/Avatar";
 import { reducedMotion, tourSound, useDraft, type WidgetProps } from "../exercises/shared";
-import { PhraseFace, Script } from "./LangFaces";
+import { ChatFace, SentPlane, type ChatLook } from "./ChatFace";
+import { Script, SpokenFace } from "./LangFaces";
+import { useSpoken } from "./speaking";
 import { useFlight } from "./useFlight";
 import { useVoice } from "./useVoice";
 import "./chat.css";
+import "./chat-face.css";
 
 const S = LANG.ui;
 /** How long "typing…" shows before the message lands. */
@@ -32,10 +35,10 @@ function TileFace({ tile, lang }: { tile: LangTile; lang: ChatPayload["lang"] })
 }
 
 /** The moment, when nobody speaks: who is there, and what happens. */
-function Moment({ payload }: { payload: ChatPayload }) {
+function Moment({ payload, sent }: { payload: ChatPayload; sent: boolean }) {
   return (
     <div className="lxc-moment">
-      {payload.who && <Avatar who={payload.who.name} size={48} className="lxc-avatar" />}
+      {payload.who && <ChatFace who={payload.who.name} size={48} look={sent ? "joy" : "calm"} hearts />}
       <p className="lxc-moment-text">
         {payload.who && !payload.setup.includes(payload.who.name) && <span className="lxc-name">{payload.who.name}</span>}
         {payload.setup}
@@ -48,21 +51,29 @@ interface IncomingProps {
   payload: ChatPayload;
   arrived: boolean;
   audible: boolean;
+  sent: boolean;
   onHear: () => void;
 }
 
+function lookOf(sent: boolean, arrived: boolean, talking: boolean): ChatLook {
+  if (sent) return "joy";
+  if (!arrived) return "typing";
+  return talking ? "talk" : "calm";
+}
+
 /** Their message: avatar, name, and the bubble (three dots while they type). */
-function Incoming({ payload, arrived, audible, onHear }: IncomingProps) {
+function Incoming({ payload, arrived, audible, sent, onHear }: IncomingProps) {
+  const talking = useSpoken(payload.line?.say) !== null;
   const name = payload.who?.name ?? "";
   return (
     <div className="lxc-row is-them">
-      <Avatar who={name} size={44} className="lxc-avatar" />
+      <ChatFace who={name} size={44} look={lookOf(sent, arrived, talking)} hearts />
       <div className="lxc-col">
         {name && <span className="lxc-name">{name}</span>}
         {arrived && payload.line
           ? (
             <button type="button" className="lxc-in is-arrived" onClick={onHear} aria-label={S.listenAgain} data-testid="lang-chat-line">
-              <PhraseFace card={payload.line} lang={payload.lang} />
+              <SpokenFace card={payload.line} lang={payload.lang} />
               {audible && <Icon name="sound" size={20} mono className="lxc-in-sound" />}
             </button>
           )
@@ -115,15 +126,21 @@ export function LangChat({ payload, disabled, onDraft }: WidgetProps<ChatPayload
   };
   const dir = payload.rtl ? "rtl" : "ltr";
   const sent = disabled && placed.length > 0;
+  const swooshed = useRef(false);
+  useEffect(() => {
+    if (!sent || swooshed.current) return;
+    swooshed.current = true;
+    tourSfx.whoosh();
+  }, [sent]);
 
   return (
     <div ref={root} className={`tx lx lx-chat ${sent ? "is-sent" : ""}`} data-testid="lang-chat">
       <div className="lxc-thread">
-        {line ? <p className="lxc-scene">{payload.setup}</p> : <Moment payload={payload} />}
-        {line && <Incoming payload={payload} arrived={arrived} audible={audible} onHear={() => say(line)} />}
+        {line ? <p className="lxc-scene">{payload.setup}</p> : <Moment payload={payload} sent={sent} />}
+        {line && <Incoming payload={payload} arrived={arrived} audible={audible} sent={sent} onHear={() => say(line)} />}
         <div className="lxc-row is-me">
           <div className="lxc-col">
-            <div className={`lxc-out ${placed.length ? "" : "is-empty"}`} dir={dir} data-testid="lang-built">
+            <div className={`lxc-out ${placed.length ? "" : "is-empty"}`} dir={dir} data-nest="" data-testid="lang-built">
               {placed.length === 0 && <span className="lxc-turn" dir="ltr">{S.yourTurn}<i className="lxc-caret" /></span>}
               {placed.map((index) => (
                 <button
@@ -136,8 +153,9 @@ export function LangChat({ payload, disabled, onDraft }: WidgetProps<ChatPayload
             </div>
             {sent && <span className="lxc-sent">{S.sent}</span>}
           </div>
-          <Avatar who={persona.name} size={40} className="lxc-avatar" />
+          <ChatFace who={persona.name} size={40} look={sent ? "joy" : "calm"} />
         </div>
+        {sent && <SentPlane />}
       </div>
       <div className="lx-tray lxc-bank" dir={dir}>
         {payload.tiles.map((tile, index) => (

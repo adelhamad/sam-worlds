@@ -1,6 +1,6 @@
 // A striped flag drawn as SVG bands — the paint canvas and the solved flag in
 // the teach card. Unpainted bands look like dashed paper.
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 import { PAINT_COLOR_BY_ID } from "../../../engine/tour/paintFlags";
 import { bandRects, FLAG_H, FLAG_W, type BandRect } from "./shared";
 
@@ -29,11 +29,20 @@ function hex(id: string | null | undefined): string | null {
   return id ? PAINT_COLOR_BY_ID.get(id)?.hex ?? null : null;
 }
 
-/** Radius that covers the whole band from the point where the brush landed. */
-function reach(rect: BandRect, x: number, y: number): number {
-  const dx = Math.max(x - rect.x, rect.x + rect.w - x);
-  const dy = Math.max(y - rect.y, rect.y + rect.h - y);
-  return Math.hypot(dx, dy) + 2;
+const DRIP = 30;
+
+/** A sheet of paint over the whole band whose lower edge runs in drips; the longest one falls where the finger was. */
+function paintSheet(rect: BandRect, x: number): string {
+  const count = Math.max(3, Math.round(rect.w / 26));
+  const w = rect.w / count;
+  const bottom = rect.y + rect.h + 3;
+  const drips = Array.from({ length: count }, (_, i) => {
+    const right = rect.x + rect.w - i * w;
+    const under = x <= right && x > right - w;
+    const long = under ? DRIP : [9, 19, 5, 14][i % 4];
+    return `C${right} ${bottom + long * 1.3} ${right - w} ${bottom + long * 1.3} ${right - w} ${bottom}`;
+  });
+  return `M${rect.x} ${rect.y - 4}H${rect.x + rect.w}V${bottom}${drips.join("")}Z`;
 }
 
 export function FlagBands({
@@ -86,7 +95,10 @@ export function FlagBands({
           >
             <rect className="tx-flag-fill" x={rect.x} y={rect.y} width={rect.w} height={rect.h} style={base ? { fill: base } : undefined} />
             {splash && top && (
-              <circle key={splash.n} className="tx-flag-splash" cx={splash.x} cy={splash.y} r={reach(rect, splash.x, splash.y)} fill={top} />
+              <g key={splash.n} className="tx-flag-pour" style={{ "--pour": rect.h + DRIP + 8 } as CSSProperties}>
+                <path d={paintSheet(rect, splash.x)} fill={top} />
+                <rect className="is-gloss" x={rect.x + rect.w * 0.12} y={rect.y + rect.h * 0.1} width={Math.min(12, rect.w * 0.12)} height={rect.h * 0.8} rx="6" />
+              </g>
             )}
             {!colors[i] && (
               <rect className="tx-flag-paper" x={rect.x + 5} y={rect.y + 5} width={rect.w - 10} height={rect.h - 10} rx="8" />

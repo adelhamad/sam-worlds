@@ -1,0 +1,132 @@
+/* World Tour widgets — depth and motion, loaded after exercises.css. Cards,
+   sparks and the hungry sort groups come from kit/kitFx.css. */
+
+/* ---------- pick + heroes ---------- */
+.tour .tx-hero,
+.tour .tx-paint-peek {
+  background-image: radial-gradient(circle at 50% -20%, rgba(255, 255, 255, 0.18), transparent 62%);
+  box-shadow: 0 0 0 2px #16123a, 0 8px 12px rgba(5, 4, 24, 0.4);
+}
+.tour .tx-hero > .tflag,
+.tour .tx-pick-card .tflag { animation: tx-wave 3.2s ease-in-out infinite; }
+.tour .tx-pick-card .tflag { animation-delay: calc(var(--i, 0) * -0.7s); }
+@keyframes tx-wave {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg) translateY(-3%); }
+}
+.tour .tx-pick-card.is-selected .tflag,
+.tour .tx-pick-card.is-selected .tx-outline { animation: kx-jump 0.5s ease-out; }
+
+/* ---------- map ---------- */
+.tour .tx-map { box-shadow: 0 0 0 2.5px #16123a, 0 9px 14px rgba(4, 4, 24, 0.45); }
+.tour .tx-map-spot.is-target { stroke: #16123a; }
+.tour .tx-map-spot.is-selected { animation: tx-country 0.45s 0.3s ease-out backwards; }
+@keyframes tx-country {
+  0% { fill: #cddaf6; }
+  45% { fill: #c9f8ff; }
+}
+.tour .tx-map-pin { transform-box: fill-box; transform-origin: 50% 100%; animation: tx-pin-fall 0.86s both; }
+.tour .tx-map-pin path { stroke: #16123a; stroke-width: 2.4; }
+.tour .tx-map-pin circle { fill: #fff6cf; stroke: #16123a; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+@keyframes tx-pin-fall {
+  0% { opacity: 0; transform: translateY(-7px) scale(0.9, 1.2); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  12% { opacity: 1; }
+  38% { transform: translateY(0) scale(1.3, 0.66); animation-timing-function: ease-out; }
+  56% { transform: translateY(-0.85px) scale(0.94, 1.1); animation-timing-function: ease-in; }
+  72% { transform: translateY(0) scale(1.12, 0.88); }
+  86% { transform: translateY(-0.18px) scale(0.98, 1.03); }
+  100% { opacity: 1; transform: none; }
+}
+.tour .tx-map-ripple {
+  fill: none;
+  stroke: #ffe38f;
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  animation: tx-ripple 0.85s 0.3s ease-out backwards;
+}
+.tour .tx-map-ripple.is-late { animation-delay: 0.46s; stroke-width: 2.5; }
+@keyframes tx-ripple {
+  0% { opacity: 0; transform: scale(0.15); }
+  12% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* ---------- paint ---------- */
+.tour .tx-flag.is-canvas { filter: drop-shadow(0 0 0 #16123a) drop-shadow(0 7px 0 #1a1550); }
+.tour .tx-flag-frame { stroke: #16123a; stroke-width: 5; }
+.tour .tx-flag-pour { pointer-events: none; animation: tx-pour 0.56s cubic-bezier(0.45, 0.05, 0.55, 1) both; }
+.tour .tx-flag-pour .is-gloss { fill: rgba(255, 255, 255, 0.4); animation: tx-gloss 0.9s ease-out both; }
+@keyframes tx-pour { from { transform: translateY(calc(var(--pour) * -1px)); } to { transform: none; } }
+@keyframes tx-gloss { 0%, 50% { opacity: 1; } 100% { opacity: 0; } }
+.tour .tx-pot { box-shadow: 0 0 0 2.5px #16123a, 0 7px 0 1px #3b4f86; }
+.tour .tx-pot.is-selected { box-shadow: 0 0 0 2.5px #16123a, 0 0 0 7px rgba(34, 211, 238, 0.32), 0 13px 0 -1px var(--t-go-deep); }
+.tour .tx-pot.is-selected .tx-pot-paint { animation: tx-slosh 0.7s ease-out; }
+.tour .tx-pot.is-pouring-0 { animation: tx-tip-0 0.5s ease-in-out; }
+.tour .tx-pot.is-pouring-1 { animation: tx-tip-1 0.5s ease-in-out; }
+@keyframes tx-tip-0 { 45% { transform: translateY(-16px) scale(1.2) rotate(-38deg); } }
+@keyframes tx-tip-1 { 45% { transform: translateY(-16px) scale(1.2) rotate(38deg); } }
+@keyframes tx-slosh {
+  0%, 100% { transform: none; }
+  25% { transform: rotate(-9deg) scale(1.05, 0.94); }
+  55% { transform: rotate(7deg) scale(0.96, 1.04); }
+  80% { transform: rotate(-3deg); }
+}
+
+/* ---------- spelling tiles: thick puzzle pieces ---------- */
+.tour .tx-build-word { background: #0c1a38; box-shadow: 0 0 0 2px #16123a, inset 0 6px 0 rgba(3, 5, 20, 0.5), inset 0 -2px 0 rgba(140, 170, 230, 0.18); }
+.tour .tx-build-word.is-extra { background: none; box-shadow: none; }
+.tour .tx-build-seg {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.05) 44%, transparent 45%);
+  border-bottom-width: 7px;
+  text-shadow: 0 2px 0 rgba(4, 20, 34, 0.6);
+}
+/* a round peg on the right edge of every finished piece, a matching notch in the next */
+.tour .tx-build-seg.is-end::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  right: -9px;
+  top: 50%;
+  width: 11px;
+  height: 14px;
+  margin-top: -9px;
+  box-sizing: border-box;
+  border: 2px solid var(--t-go);
+  border-left: 0;
+  border-radius: 0 9px 9px 0;
+  background: #14455f;
+}
+.tour .tx-build-tile {
+  position: relative;
+  text-shadow: 0 2px 0 rgba(8, 6, 32, 0.45);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04) 44%, transparent 45%);
+  box-shadow: 0 0 0 2px #16123a, 0 6px 9px 1px rgba(5, 4, 24, 0.45);
+}
+.tour .tx-build-tile:not(.is-placed)::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  width: 11px;
+  height: 16px;
+  margin-top: -9px;
+  box-sizing: border-box;
+  border: 2px solid var(--t-line);
+  border-left: 0;
+  border-radius: 0 9px 9px 0;
+  background: #1a2f5c;
+  box-shadow: 1px 0 0 1.5px #16123a;
+  clip-path: inset(-4px -4px -4px 1px);
+}
+.tour .tx-build-bank { gap: 12px 16px; }
+.tour .tx-build-tile.is-placed { background-image: none; box-shadow: none; text-shadow: none; }
+.tour .tx-build-bank > .tx-build-tile:nth-child(3n + 1):not(.is-placed) { rotate: -1.5deg; }
+.tour .tx-build-bank > .tx-build-tile:nth-child(3n + 2):not(.is-placed) { rotate: 1.2deg; }
+
+.tour .tx-sort-label { gap: 5px; }
+.tour .kx-maw .tx-sort-label { min-height: 40px; }
+@media (prefers-reduced-motion: reduce) {
+  .tour .tx * { animation-delay: 0s !important; }
+  .tour .tx-flag-pour .is-gloss { display: none; }
+}

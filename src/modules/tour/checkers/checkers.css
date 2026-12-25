@@ -110,18 +110,31 @@
 .tour .ckr-mission.is-out .ckr-help { color: var(--t-almost); }
 .tour .ckr-mission.is-out .ckr-pips { animation: t-shake 0.4s ease 0.3s; }
 .tour .ckr-mission.is-out .ckr-board { opacity: 0.88; transition-delay: 0.35s; }
-.tour .ckr-fly {
-  position: absolute;
-  z-index: 10;
-  pointer-events: none;
-  animation: ckr-fly 0.6s cubic-bezier(0.5, -0.25, 0.7, 1) 0.3s both;
+/* a collected star pops up, spins and is sucked into the counter; two small
+   ones chase it. X, Y and size ease apart, so the path curves. */
+.tour .ckr-fly { position: absolute; z-index: 13; pointer-events: none; animation: ckr-fly-x 0.6s cubic-bezier(0.7, 0, 0.9, 0.7) 0.3s both; }
+.tour .ckr-fly > span { position: absolute; inset: 0; animation: ckr-fly-y 0.6s cubic-bezier(0.5, -0.45, 0.7, 1) 0.3s both; }
+.tour .ckr-fly > span:nth-child(n + 2) { inset: 28%; opacity: 0; animation-name: ckr-fly-tail; animation-delay: 0.38s; }
+.tour .ckr-fly > span:nth-child(3) { inset: 34%; animation-delay: 0.44s; }
+.tour .ckr-fly .ckg { width: 100%; height: 100%; animation: ckr-fly-spin 0.6s cubic-bezier(0.5, 0, 0.8, 0.6) 0.3s both; }
+@keyframes ckr-fly-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--dx)); }
 }
-.tour .ckr-fly .ckg { width: 100%; height: 100%; }
-@keyframes ckr-fly {
-  0% { transform: translate(0, 0) scale(1); opacity: 1; }
-  15% { transform: translate(0, -8%) scale(1.25); opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(0.45); opacity: 0; }
+@keyframes ckr-fly-y {
+  0% { transform: translateY(0); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(var(--dy)); opacity: 0; }
+}
+@keyframes ckr-fly-tail {
+  0% { transform: translateY(0); opacity: 0; }
+  30%, 85% { opacity: 0.9; }
+  100% { transform: translateY(var(--dy)); opacity: 0; }
+}
+@keyframes ckr-fly-spin {
+  0% { transform: scale(1) rotate(0); }
+  30% { transform: scale(1.36) rotate(-24deg); }
+  100% { transform: scale(0.38) rotate(330deg); }
 }
 
 /* ---------- teach cards (inside the amber sheet) ---------- */
@@ -137,7 +150,7 @@
   padding: 3px;
   border-radius: 13px;
   border-bottom-width: 4px;
-  box-shadow: none;
+  box-shadow: 0 0 0 1px #eeb478, 0 0 0 3px #16123a;
 }
 .tour .ckr-teach-board .ckr-grid { border-radius: 10px; }
 .tour .ckr-teach-board .ckr-mark.is-ring,
@@ -169,7 +182,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .tour .ckr-meet > .pogo-say { align-self: stretch; flex: none; margin-top: auto; }
-.tour .ckr-stage { width: 100%; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tour .ckr-stage { width: 100%; flex: none; display: flex; flex-direction: column; align-items: center; gap: 17px; }
 .tour .ckr-try {
   margin: 0;
   display: inline-flex;
@@ -212,4 +225,13 @@
   .tour .ckr-help,
   .tour .ckr-try,
   .tour .ckr-lines li { animation: none; }
+  .tour .ckr-fly { display: none; }
+}
+
+/* a phone held sideways: the goal and the moves stand beside the board, not above it */
+@media (max-height: 480px) and (min-width: 600px) {
+  .tour .ckr-mission, .tour .ckr-spot { flex-direction: row; justify-content: center; gap: 26px; }
+  .tour .ckr-mission .ckr-bar, .tour .ckr-spot .ckr-bar { width: 170px; flex: none; flex-direction: column; gap: 14px; }
+  .tour .ckr-mission .ckr-help, .tour .ckr-spot .ckr-help { flex: none; text-align: center; }
+  .tour .ckr-mission .ckr-board, .tour .ckr-spot .ckr-board { margin: 0; flex: 0 0 var(--ckr-max); width: var(--ckr-max); }
 }

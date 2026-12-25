@@ -9,10 +9,13 @@
 // anywhere else it glides home. A press that does not travel stays a tap.
 import { useCallback, useEffect, useRef } from "react";
 import { reducedMotion } from "../exercises/shared";
+import { startSwing, type Swing } from "./swing";
 
 const SLOP = 8; // px of travel before a press becomes a drag
 const CLICK_WINDOW_MS = 350; // the click that follows a press arrives within this
 const HOME_MS = 260;
+/** How far Pogo bends towards what is carried, degrees. */
+const LEAN_DEG = 9;
 /** Extra room around Pogo that still counts as "on Pogo" (px). */
 const REACH = 18;
 
@@ -94,7 +97,10 @@ export function useGiveDrag(options: GiveDragOptions) {
     const record: Press = { id, moved: false, until: Infinity };
     press.current = record;
     let ghost: Ghost | null = null;
+    let swing: Swing | null = null;
+    let lastX = x0;
     let zone: DOMRect | null = null;
+    const pogo = opts.current.zone();
     let band: Band | null = null;
     try {
       holder.setPointerCapture(pointer); // keep the pointer wherever the finger goes
@@ -123,11 +129,19 @@ export function useGiveDrag(options: GiveDragOptions) {
         ghost = liftGhost(art);
         ghost.el.classList.add("is-carried");
         holder.setAttribute("data-lifted", "");
-        zone = opts.current.zone()?.getBoundingClientRect() ?? null;
+        swing = startSwing(ghost.el.querySelector<SVGElement>(".ticon"));
+        zone = pogo?.getBoundingClientRect() ?? null;
       }
       e.preventDefault();
       ghost.el.style.transform = `translate3d(${e.clientX - x0}px, ${e.clientY - y0}px, 0)`;
-      setBand(bandAt(e.clientX, e.clientY));
+      swing?.push(e.clientX - lastX);
+      lastX = e.clientX;
+      const next = bandAt(e.clientX, e.clientY);
+      if (pogo && zone) {
+        const side = Math.max(-1, Math.min(1, (e.clientX - zone.left - zone.width / 2) / zone.width));
+        pogo.style.setProperty("--lxg-lean", next === "far" ? "0deg" : `${(side * LEAN_DEG).toFixed(1)}deg`);
+      }
+      setBand(next);
     };
 
     const goHome = (carried: Ghost) => {
@@ -145,6 +159,8 @@ export function useGiveDrag(options: GiveDragOptions) {
 
     const stop = () => {
       abort.current = null;
+      swing?.stop();
+      pogo?.style.removeProperty("--lxg-lean");
       record.until = performance.now() + CLICK_WINDOW_MS;
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerup", end);

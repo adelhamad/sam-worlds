@@ -4,6 +4,7 @@
 // light ones are never used in checkers, so they are plain tiles); checkers sit
 // in a layer above and SLIDE between squares, hopping when they jump. A checker
 // listed in `draggable` can also be picked up and carried like a real one.
+// Motion and effects are shared with the chess board (ui/chess/boardMotion.ts).
 import type { CSSProperties } from "react";
 import { colOf, isDarkSquare, pieceAt, rowOf, squareName } from "../../engine/checkers/rules";
 import type { Board, Checker } from "../../engine/checkers/types";
@@ -14,6 +15,7 @@ import type { BoardArrow, BoardBurst, MarkTone, PieceKeys, SquareTint } from "./
 import { CheckerPiece } from "./CheckerPiece";
 import { useCheckerMotion, type PlacedChecker } from "./checkerMotion";
 import { CrossGlyph, StarGlyph, TickGlyph } from "./Glyphs";
+import "../chess/boardFx.css";
 import "./checkersBoard.css";
 
 export interface CheckersBoardProps {
@@ -36,6 +38,8 @@ export interface CheckersBoardProps {
   tints?: Record<number, SquareTint>;
   arrows?: BoardArrow[];
   bursts?: BoardBurst[];
+  /** A groove under the board where jumped checkers (puff bursts) come to rest. */
+  tray?: boolean;
   /** Change `n` to give the checker on `sq` a tiny "not there" wobble. */
   wobble?: { sq: number; n: number } | null;
   /** Called with the tapped square. Without it the board is a picture. */
@@ -65,20 +69,47 @@ function Mark({ tone, ring }: { tone: MarkTone; ring: boolean }) {
 
 const RAYS = [0, 1, 2, 3, 4, 5, 6, 7];
 
-function Burst({ burst, size }: { burst: BoardBurst; size: number }) {
+/** Rest places in the tray: every half square, a little under the last row. */
+const REST = { first: 0.42, gap: 0.56, below: 0.33 };
+
+/** `slot`: how many checkers already lie in the tray (null = there is no tray). */
+function Burst({ burst, size, slot }: { burst: BoardBurst; size: number; slot: number | null }) {
+  const rest = slot === null ? {} : {
+    "--tx": `${(REST.first + slot * REST.gap - colOf(burst.sq, size) - 0.5) * 100}%`,
+    "--ty": `${(size + REST.below - rowOf(burst.sq, size) - 0.5) * 100}%`,
+  };
   return (
-    <span className={`ckr-burst ckr-burst-${burst.kind}`} style={at(burst.sq, size)}>
-      {burst.piece && <span className="ckr-burst-ghost"><CheckerPiece kind={burst.piece.kind} side={burst.piece.side} fit /></span>}
-      <span className="ckr-burst-ring" />
-      {RAYS.map((i) => <i key={i} style={{ "--a": `${i * 45}deg` } as CSSProperties} />)}
-    </span>
+    <>
+      <span className={`ckr-cell bfx-burst is-${burst.kind}`} style={at(burst.sq, size)}>
+        {burst.kind === "crown" && <span className="bfx-beam" />}
+        <span className="bfx-ring" />
+        {RAYS.map((i) => <i key={i} style={{ "--a": `${i * 45}deg` } as CSSProperties} />)}
+      </span>
+      {burst.piece && (
+        <span className="ckr-cell bfx-burst ckr-jumped" style={at(burst.sq, size)}>
+          <span className={`ckr-pop-x ${slot === null ? "is-gone" : ""}`} style={rest as CSSProperties}>
+            <span className="ckr-pop-y"><CheckerPiece kind={burst.piece.kind} side={burst.piece.side} fit /></span>
+          </span>
+        </span>
+      )}
+    </>
   );
 }
 
+function Bursts({ bursts, size, tray }: { bursts: BoardBurst[]; size: number; tray: boolean }) {
+  const jumped = bursts.filter((burst) => burst.piece);
+  return <>{bursts.map((burst) => <Burst key={burst.id} burst={burst} size={size} slot={tray ? jumped.indexOf(burst) : null} />)}</>;
+}
+
 function pieceClass(sq: number, selected: number | null, focus: number | null, hints: number[] | undefined): string {
-  if (sq === selected) return "ckr-man is-selected";
-  if (sq === focus) return "ckr-man is-focus";
-  return hints?.includes(sq) ? "ckr-man is-hint" : "ckr-man";
+  if (sq === selected) return "is-selected";
+  if (sq === focus) return "is-focus";
+  return hints?.includes(sq) ? "is-hint" : "bfx-calm";
+}
+
+/** Dots pop up one after the other, away from the checker in hand. */
+function ripple(from: number | null, sq: number, size: number): CSSProperties | undefined {
+  return from === null ? undefined : ({ "--far": Math.abs(rowOf(sq, size) - rowOf(from, size)) } as CSSProperties);
 }
 
 function squareLabel(board: Board, sq: number, piece: Checker | undefined, star: boolean): string {
@@ -89,6 +120,8 @@ function squareLabel(board: Board, sq: number, piece: Checker | undefined, star:
 }
 
 interface Overlay {
+  size: number;
+  selected: number | null;
   dots?: number[];
   marks?: Record<number, MarkTone>;
   stars?: number[];
@@ -100,9 +133,14 @@ function SquareMarks({ sq, piece, overlay }: { sq: number; piece: boolean; overl
   const mark = overlay.marks?.[sq];
   return (
     <>
-      {star && <StarGlyph className="ckr-star" />}
+      {star && <><span className="bfx-twinkle" /><StarGlyph className="ckr-star" /></>}
       {overlay.targets?.includes(sq) && <span className="ckr-target" />}
-      {overlay.dots?.includes(sq) && <span className={`ckr-dot ${piece || star ? "is-ring" : ""}`} data-testid={`dot-${sq}`} />}
+      {overlay.dots?.includes(sq) && (
+        <span
+          className={`ckr-dot ${piece || star ? "is-ring" : ""}`} data-testid={`dot-${sq}`}
+          style={ripple(overlay.selected, sq, overlay.size)}
+        />
+      )}
       {mark && <Mark tone={mark} ring={piece} />}
     </>
   );
@@ -110,7 +148,7 @@ function SquareMarks({ sq, piece, overlay }: { sq: number; piece: boolean; overl
 
 export function CheckersBoard({
   board, pieceKeys, selected = null, focus = null, hints, dots, marks, stars, targets, tints, arrows, bursts,
-  wobble = null, onSquare, draggable, onGrab, onDrop, disabled = false, className = "",
+  tray = false, wobble = null, onSquare, draggable, onGrab, onDrop, disabled = false, className = "",
 }: CheckersBoardProps) {
   const { size } = board;
   const placed: PlacedChecker[] = board.pieces.map((piece) => ({
@@ -139,7 +177,7 @@ export function CheckersBoard({
     if (!drag.clickHandled(sq, "press")) onSquare?.(sq);
   };
 
-  const overlay: Overlay = { dots, marks, stars, targets };
+  const overlay: Overlay = { size, selected, dots, marks, stars, targets };
   const squares = Array.from({ length: size * size }, (_, sq) => {
     if (!isDarkSquare(sq, size)) return <span key={sq} className="ckr-sq is-light" />;
     const piece = pieceAt(board, sq);
@@ -164,17 +202,25 @@ export function CheckersBoard({
   });
 
   return (
-    <div className={`ckr-board ${locked ? "is-locked" : ""} ${carry ? "is-carry" : ""} ${className}`} style={{ "--n": size } as CSSProperties}>
+    <div className={`ckr-board ${locked ? "is-locked" : ""} ${carry ? "is-carry" : ""} ${tray ? "has-tray" : ""} ${className}`} style={{ "--n": size } as CSSProperties}>
       <div className="ckr-field" ref={field}>
         <div className="ckr-grid">{squares}</div>
         {arrows && arrows.length > 0 && <BoardArrows arrows={arrows} size={size} />}
+        {tray && <div className="ckr-tray" aria-hidden="true" />}
+        <div className="bfx-layer" aria-hidden="true" />
         <div className="ckr-men" aria-hidden="true">
           {placed.map(({ key, piece }) => (
-            <span key={key} data-piece={key} data-at={piece.sq} style={at(piece.sq, size)} className={pieceClass(piece.sq, selected, focus, hints)}>
-              <span className="ckr-man-art"><CheckerPiece kind={piece.kind} side={piece.side} fit /></span>
+            <span
+              key={key} data-piece={key} data-at={piece.sq} style={at(piece.sq, size)}
+              className={`ckr-cell bfx-piece ${pieceClass(piece.sq, selected, focus, hints)}`}
+            >
+              <span className="bfx-shadow" />
+              <span className="bfx-art ckr-man-art">
+                <span className="bfx-body"><CheckerPiece kind={piece.kind} side={piece.side} fit /></span>
+              </span>
             </span>
           ))}
-          {bursts?.map((burst) => <Burst key={burst.id} burst={burst} size={size} />)}
+          {bursts && <Bursts bursts={bursts} size={size} tray={tray} />}
         </div>
       </div>
     </div>

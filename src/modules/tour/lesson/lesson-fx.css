@@ -1,0 +1,248 @@
+/* The lesson's effects layer, on top of lesson.css / rewards.css. Prefix `lfx-`.
+   At rest everything here is invisible or still, so with animations switched off
+   (reduced motion: index.css) nothing is left hanging on the screen.
+   Order of layers: backdrop -1 · leaving puzzle 0 · puzzle · burst 1 · top bar 2 · sheets 20+ */
+
+/* ---------- one puzzle leaves, the next arrives ---------- */
+.tour .lfx-ghosts { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; contain: strict; }
+.tour .lfx-ghost { position: absolute; perspective: 900px; }
+.tour .lfx-ghost-pane {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  padding: 10px var(--tl-gutter);
+  overflow: hidden;
+  opacity: 0;
+  transform-origin: 50% 40%;
+  animation: lfx-leave 0.18s ease-out;
+}
+.tour .lfx-ghost-pane > * { margin-block: auto; }
+.tour .lfx-ghost.is-solved .lfx-ghost-pane { animation: lfx-leave-solved 0.3s cubic-bezier(0.5, 0, 0.8, 0.5); }
+.tour .lfx-ghost-pane, .tour .lfx-ghost-pane * { pointer-events: none !important; }
+@keyframes lfx-leave { from { opacity: 0.32; } to { opacity: 0; } }
+@keyframes lfx-leave-solved {
+  0% { opacity: 1; transform: none; }
+  20% { opacity: 1; transform: translateY(5px) scale(1.015); }
+  75%, 100% { opacity: 0; transform: translateY(-90px) scale(0.72) rotateX(38deg); }
+}
+/* The new puzzle only ever slides (never scales): widgets measure themselves the
+   moment they mount, and a finger can already be on them. */
+.tour .tl-exercise { position: relative; z-index: 0; animation: lfx-arrive 0.34s linear; }
+@keyframes lfx-arrive {
+  0% { opacity: 0; transform: translateY(74px); animation-timing-function: cubic-bezier(0.2, 0.7, 0.35, 1); }
+  45% { opacity: 1; }
+  58% { transform: translateY(-9px); animation-timing-function: ease-in-out; }
+  82% { transform: translateY(3px); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: none; }
+}
+.tour .tl-exercise.is-solved { animation: lfx-solved 0.46s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes lfx-solved {
+  0% { transform: none; }
+  18% { transform: scale(0.975); }
+  50% { transform: scale(1.035) translateY(-5px); }
+  76% { transform: scale(0.994); }
+  100% { transform: none; }
+}
+
+/* ---------- the burst ---------- */
+.tour .lfx-canvas { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.tour .lfx-canvas.is-over { z-index: 6; }
+.tour.tour-lesson .tl-done > .lfx-canvas { max-width: none; padding: 0; margin: 0; }
+/* 5 and 8 in a row: the whole screen lights up at its edges */
+.tour .lfx-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 70px 12px rgba(255, 164, 61, 0.75);
+  animation: lfx-edge 1s ease-out;
+}
+.tour .lfx-edge.is-l3 { box-shadow: inset 0 0 90px 20px rgba(255, 209, 102, 0.9); animation: lfx-edge 0.62s ease-out 3; }
+@keyframes lfx-edge { 0% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- the progress bar surges ---------- */
+.tour .lfx-surge { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.tour .lfx-surge::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.95) 49%, rgba(255, 246, 200, 0.7) 55%, transparent 66%) 0 0 / 260% 100% no-repeat;
+  animation: lfx-shine 0.75s ease-out 0.12s;
+}
+@keyframes lfx-shine {
+  0% { opacity: 1; background-position: 130% 0; }
+  100% { opacity: 1; background-position: -30% 0; }
+}
+/* sparks kicked up behind Pogo's head */
+.tour .lfx-surge i {
+  position: absolute;
+  right: 12px;
+  top: 40%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #eaffd9;
+  opacity: 0;
+  animation: lfx-kick 0.6s ease-out 0.22s;
+}
+.tour .lfx-surge i:nth-child(1) { --lfx-kx: -34px; --lfx-ky: -13px; }
+.tour .lfx-surge i:nth-child(2) { --lfx-kx: -46px; --lfx-ky: 9px; background: var(--t-gold); }
+.tour .lfx-surge i:nth-child(3) { --lfx-kx: -22px; --lfx-ky: 15px; animation-delay: 0.3s; }
+.tour .lfx-surge i:nth-child(4) { --lfx-kx: -58px; --lfx-ky: -5px; background: var(--t-gold); animation-delay: 0.3s; }
+@keyframes lfx-kick {
+  0% { opacity: 1; transform: scale(1.2); }
+  60% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--lfx-kx), var(--lfx-ky)) scale(0.3); }
+}
+
+/* ---------- the streak heats up: chip and banner ---------- */
+.tour .tl-combo.lfx-heat-1 { background: #54270d; }
+.tour .tl-combo.lfx-heat-2 { background: linear-gradient(180deg, #ff9d3c, #ef5a22); border-color: #ffd166; color: #fff6df; box-shadow: 0 0 14px rgba(255, 138, 61, 0.65); }
+.tour .tl-combo.lfx-heat-3 { background: linear-gradient(180deg, #ffe08a, #ffa928); border-color: #fff3c4; color: #4a2300; box-shadow: 0 0 20px rgba(255, 209, 102, 0.85); }
+.tour .lfx-banner-2 { background: linear-gradient(180deg, #ffa04a, #f04f3a); border-bottom-color: #a82a1c; color: #fff6e6; font-size: 27px; box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.55), 0 10px 30px rgba(240, 79, 58, 0.6); }
+.tour .lfx-banner-3 { background: linear-gradient(180deg, #fff0a8, #ffbe2e); border-bottom-color: #b87a10; color: #4a2300; font-size: 30px; box-shadow: 0 0 0 5px #fff6d6, 0 0 44px rgba(255, 209, 102, 0.95); }
+/* a gleam runs over the banner once it has landed */
+.tour .tl-combo-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.85) 50%, transparent 60%) 0 0 / 260% 100% no-repeat;
+  animation: lfx-shine 0.7s ease-out 0.62s;
+}
+.tour .lfx-banner-3::after { animation-iteration-count: 2; }
+
+/* ---------- Star Dust slopping about in its chip ---------- */
+.tour .lfx-liquid { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; }
+.tour .lfx-liquid i {
+  position: absolute;
+  left: -30%;
+  top: 62%;
+  width: 200%;
+  height: 100%;
+  background: #1a7f9d;
+  opacity: 0.55;
+  /* a row of humps cut out of the top edge: the wave */
+  mask: radial-gradient(circle at 50% 0, transparent 9px, #000 9.5px) 0 0 / 26px 100% repeat-x;
+}
+.tour .lfx-liquid i + i { left: -42%; top: 68%; background: #2bb6d3; opacity: 0.5; }
+.tour .tl-dust-body.is-bump .lfx-liquid i { animation: lfx-slosh 1.15s cubic-bezier(0.3, 0.6, 0.4, 1); }
+.tour .tl-dust-body.is-bump .lfx-liquid i + i { animation-name: lfx-slosh-back; }
+@keyframes lfx-slosh {
+  0% { transform: translate(0, 0); }
+  22% { transform: translate(12px, -72%) rotate(-7deg); }
+  45% { transform: translate(30px, -18%) rotate(6deg); }
+  68% { transform: translate(44px, -30%) rotate(-3deg); }
+  100% { transform: translate(52px, 0); }
+}
+@keyframes lfx-slosh-back {
+  0% { transform: translate(0, 0); }
+  24% { transform: translate(-8px, -60%) rotate(6deg); }
+  48% { transform: translate(-24px, -10%) rotate(-5deg); }
+  70% { transform: translate(-32px, -24%) rotate(2deg); }
+  100% { transform: translate(-26px, 0); }
+}
+.tour .tl-dust-icon, .tour .tl-dust-num { position: relative; }
+
+/* ---------- shared by the breaks and the finish ---------- */
+.tour .lfx-glyph { display: block; overflow: visible; }
+/* slow sun rays behind the hero */
+.tour .lfx-rays {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(230%, 150vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-conic-gradient(rgba(183, 163, 255, 0.2) 0 13deg, transparent 13deg 30deg);
+  mask-image: radial-gradient(circle, #000 18%, transparent 68%);
+  animation: lfx-spin 22s linear infinite;
+}
+.tour .lfx-rays.is-gold { background: repeating-conic-gradient(rgba(255, 209, 102, 0.24) 0 13deg, transparent 13deg 30deg); }
+@keyframes lfx-spin { to { transform: rotate(360deg); } }
+/* two rings knocked out of the floor by an impact */
+.tour .lfx-shock { position: absolute; left: 50%; top: 72%; width: 0; height: 0; pointer-events: none; }
+.tour .lfx-shock.is-late { top: 92%; --lfx-late: 0.44s; }
+.tour .lfx-shock i {
+  position: absolute;
+  left: -90px;
+  top: -34px;
+  width: 180px;
+  height: 68px;
+  border-radius: 50%;
+  border: 7px solid #ffe9b0;
+  opacity: 0;
+  animation: lfx-shock 0.6s ease-out var(--lfx-late, 0s);
+}
+.tour .lfx-shock i + i { border-color: #ff9cc4; animation-delay: calc(var(--lfx-late, 0s) + 0.12s); }
+@keyframes lfx-shock {
+  0% { opacity: 0.95; transform: scale(0.2); border-width: 14px; }
+  100% { opacity: 0; transform: scale(1.7); border-width: 1px; }
+}
+
+/* ---------- the gift: dropped in, squashed, rattling ---------- */
+.tour .tl-gift .tl-gift-stage { animation: lfx-gift-drop 0.72s linear; }
+@keyframes lfx-gift-drop {
+  0% { opacity: 0; transform: translateY(-60vh); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  8% { opacity: 1; }
+  48% { transform: translateY(12px) scale(1.12, 0.84); animation-timing-function: cubic-bezier(0.1, 0.6, 0.4, 1); }
+  70% { transform: translateY(-24px) scale(0.95, 1.06); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+  88% { transform: translateY(2px) scale(1.04, 0.96); }
+  100% { transform: none; }
+}
+.tour .tl-gift .tl-gift-stage, .tour .tl-cheer-hero { transform-origin: 50% 96%; }
+.tour .tl-gift .lfx-rays { top: 62%; }
+.tour .tl-gift.is-open .lfx-rays { animation: lfx-rays-open 0.6s var(--tl-spring), lfx-spin 7s linear infinite; }
+@keyframes lfx-rays-open { 0% { scale: 0.7; } 55% { scale: 1.3; } 100% { scale: 1; } }
+.tour .tl-gift.is-open .tl-gift-body { transform-box: fill-box; transform-origin: 50% 100%; animation: lfx-box-puff 0.5s ease-out; }
+@keyframes lfx-box-puff { 0% { transform: scale(1.1, 0.8); } 45% { transform: scale(0.94, 1.1); } 100% { transform: none; } }
+
+/* ---------- Pogo's cheer: he keeps hopping, the bubble hops with him ---------- */
+.tour .lfx-bob { display: block; transform-origin: 50% 100%; animation: lfx-bob 0.56s ease-in-out 0.76s infinite; }
+@keyframes lfx-bob {
+  0%, 100% { transform: scale(1.05, 0.95); }
+  20% { transform: scale(0.97, 1.04); }
+  50% { transform: translateY(-9%) scale(0.98, 1.03); }
+  80% { transform: scale(0.97, 1.04); }
+}
+.tour .tl-cheer.is-leaving .lfx-rays, .tour .tl-cheer.is-leaving .lfx-shock { opacity: 0; }
+
+/* ---------- the finish: stars slam onto their card, numbers land ---------- */
+.tour .tl-star.is-lit { animation: lfx-star-land 0.56s linear both; }
+@keyframes lfx-star-land {
+  0% { opacity: 0; transform: translateY(-70px) scale(4.2) rotate(-70deg); animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.6); }
+  12% { opacity: 1; }
+  38% { transform: translateY(0) scale(0.72, 0.6) rotate(0deg); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  62% { transform: scale(1.32) rotate(8deg); }
+  82% { transform: scale(0.94) rotate(-3deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* the card takes the knock of every star: hits are 360 ms apart from 1050 + 210 ms */
+.tour .tl-stat-stars .tl-stars { animation: lfx-knock 0.36s ease-out 1.26s var(--lfx-lit, 0); }
+@keyframes lfx-knock {
+  0% { transform: translateY(5px) rotate(1.6deg); }
+  35% { transform: translateY(-2px) rotate(-1deg); }
+  70%, 100% { transform: none; }
+}
+.tour .lfx-tally { display: inline-block; }
+.tour .lfx-tally.is-full { animation: lfx-tally 0.4s var(--tl-spring); }
+@keyframes lfx-tally { 0% { transform: scale(1); } 40% { transform: scale(1.34) rotate(-3deg); } 100% { transform: none; } }
+.tour .tl-done-hero > .lfx-rays { position: absolute; width: 440px; }
+.tour .tl-done-scroll { overflow-x: hidden; } /* the rays reach past the column */
+.tour .tl-ribbon { position: relative; overflow: hidden; flex: 0 0 auto; }
+.tour .tl-ribbon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.9) 50%, transparent 58%) 0 0 / 260% 100% no-repeat;
+  animation: lfx-shine 0.9s ease-out 1.1s 2;
+}

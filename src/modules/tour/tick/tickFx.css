@@ -1,0 +1,34 @@
+/* Tick Tock — depth and a living sky (loaded after tick.css). */
+.tour .tk-stage { position: relative; width: 100%; display: grid; place-items: center; }
+.tour .tk-stage > .csky { inset: -7px 0 -9px; }
+.tour .tk-stage > .tk-hand-face,
+.tour .tk-stage > .tk-read-clock { position: relative; z-index: 1; filter: drop-shadow(0 7px 0 rgba(12, 8, 48, 0.38)); }
+.tour .tk-hand { width: 100%; gap: 18px; }
+.tour .tk-meet-stage { gap: 16px; }
+.tour .tk-read .tk-stage { margin: 5px 0 8px; }
+.tour .tk-hand-face { transition: scale 0.2s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.tour .tk-hand-face.is-dragging { scale: 1.02; }
+
+.tour .tk-goal {
+  position: relative;
+  z-index: 2;
+  background: linear-gradient(180deg, #3b2c86, #221a4d);
+  box-shadow: 0 0 0 2px #16123a, inset 0 3px 0 rgba(255, 255, 255, 0.16), 0 6px 10px rgba(4, 3, 24, 0.4);
+  animation: tk-drop-in 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+@keyframes tk-drop-in { from { opacity: 0; transform: translateY(-26px) scale(0.8) rotate(-3deg); } }
+.tour .tk-step,
+.tour .tk-key,
+.tour .tk-erase {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 46%, transparent 47%);
+  box-shadow: 0 0 0 2px #16123a;
+}
+.tour .tk-step svg { transition: transform 0.18s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.tour .tk-step.is-plus:active svg { transform: rotate(90deg) scale(1.3); }
+.tour .tk-step.is-minus:active svg { transform: rotate(-20deg) scale(1.3); }
+.tour .tk-display { box-shadow: 0 0 0 2px #16123a, inset 0 6px 0 rgba(0, 0, 0, 0.35); }
+.tour .tk-field.is-active { box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22); }
+.tour .tk-field { transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), border-color 0.12s ease, background 0.12s ease; }
+.tour .tk-field.is-active { transform: translateY(-2px); }
+.tour .tk-jump { position: relative; z-index: 2; background: #43351c; box-shadow: 0 0 0 2px #16123a; }
+.tour .tk-meet-caption { position: relative; z-index: 2; box-shadow: 0 0 0 2px #16123a, inset 0 3px 0 rgba(255, 255, 255, 0.12); }

@@ -10,6 +10,7 @@ import { CODE } from "../../../strings/code";
 import { ArrowGlyph, CrossIcon, PlayIcon, RepeatIcon, TickIcon, WrenchIcon } from "./CodeGlyphs";
 import { arrowKey, isLoop, LOOP_SLOTS, type BlockRef } from "./codeRun";
 import "./codeBlocks.css";
+import "./codeBlocksFx.css";
 
 const S = CODE.exercise;
 
@@ -47,6 +48,8 @@ interface ArrowProps {
   dir: Dir;
   testId: string;
   lit: boolean;
+  /** Already played in this run. */
+  spent?: boolean;
   mark?: ArrowMark;
   picked: boolean;
   shuffled: number | null;
@@ -60,9 +63,9 @@ function stop(event: MouseEvent) {
 }
 
 /** One arrow block: a button while it can be tapped, a picture otherwise. */
-function Arrow({ dir, testId, lit, mark, picked, shuffled, mode, disabled, onTap }: ArrowProps) {
+function Arrow({ dir, testId, lit, spent = false, mark, picked, shuffled, mode, disabled, onTap }: ArrowProps) {
   const cls = [
-    "cp-block", `d-${dir}`, lit ? "is-lit" : "", mark ? `is-${mark}` : "", picked ? "is-picked" : "",
+    "cp-block", `d-${dir}`, lit ? "is-lit" : "", spent ? "is-spent" : "", mark ? `is-${mark}` : "", picked ? "is-picked" : "",
     shuffled === null ? "" : `is-shuffle-${shuffled % 2}`,
   ].filter(Boolean).join(" ");
   const art = (
@@ -157,7 +160,7 @@ export function ProgramTrack(props: ProgramTrackProps) {
   const room = max !== null && program.length < max;
   return (
     <div
-      className={`cp-track mode-${mode} ${disabled ? "is-locked" : ""} ${className}`} data-testid="code-track"
+      className={`cp-track mode-${mode} ${disabled ? "is-locked" : ""} ${active ? "is-live" : ""} ${className}`} data-testid="code-track"
       onClick={onTrack && !disabled ? onTrack : undefined}
     >
       <span className="cp-cap" aria-hidden="true"><PlayIcon /></span>
@@ -166,7 +169,7 @@ export function ProgramTrack(props: ProgramTrackProps) {
           <LoopView key={i} {...props} block={block} i={i} />
         ) : (
           <Arrow
-            key={i} dir={block} testId={`code-block-${i}`} lit={active?.i === i} mark={marks?.[arrowKey(i)]}
+            key={i} dir={block} testId={`code-block-${i}`} lit={active?.i === i} spent={active !== null && i < active.i} mark={marks?.[arrowKey(i)]}
             picked={picked === arrowKey(i)} shuffled={shuffle?.key === arrowKey(i) ? shuffle.n : null} mode={mode} disabled={disabled}
             onTap={onArrow && (mode === "build" || mode === "edit") ? () => onArrow(arrowKey(i)) : undefined}
           />

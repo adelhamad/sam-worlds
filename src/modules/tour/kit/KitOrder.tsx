@@ -8,10 +8,10 @@ import { useRef, useState } from "react";
 import { orderAnswer } from "../../../engine/kit/answers";
 import type { KitOrderPayload } from "../../../engine/kit/types";
 import { TOUR } from "../../../strings/tour";
-import { tourSound, useDraft, type WidgetProps } from "../exercises/shared";
+import { tourSound, useDraft, useTimers, type WidgetProps } from "../exercises/shared";
 import { stripOf } from "./art";
 import { KitCard } from "./KitCard";
-import { useFlip, useKitDrag } from "./motion";
+import { LAND_MS, useDeal, useFlip, useKitDrag } from "./motion";
 
 const TRAY = "tray";
 
@@ -36,6 +36,8 @@ export function KitOrder({ payload, disabled, onDraft }: WidgetProps<KitOrderPay
   const [slots, setSlots] = useState<(string | null)[]>(() => cards.map(() => null));
   const root = useRef<HTMLDivElement>(null);
   const capture = useFlip(root);
+  const deal = useDeal();
+  const later = useTimers();
   const full = slots.every((id) => id !== null);
   useDraft(onDraft, full ? orderAnswer(slots as string[]) : null);
   const byId = new Map(cards.map((card) => [card.id, card]));
@@ -43,27 +45,28 @@ export function KitOrder({ payload, disabled, onDraft }: WidgetProps<KitOrderPay
   const strip = stripOf(cards);
   const shape = strip ? "tile" : "chip";
 
-  const update = (next: (string | null)[], sound: "place" | "pop") => {
+  const update = (next: (string | null)[], sound: "place" | "pop", id: string) => {
     if (next === slots) return;
-    capture();
+    capture(`c-${id}`);
     tourSound[sound]();
+    if (sound === "place") later(tourSound.click, LAND_MS);
     setSlots(next);
   };
   const { start, wasDrag } = useKitDrag((id, target) => {
-    if (!disabled) update(moveCard(slots, id, target), target === TRAY ? "pop" : "place");
+    if (!disabled) update(moveCard(slots, id, target), target === TRAY ? "pop" : "place", id);
   }, !disabled);
 
   const tapTray = (id: string) => {
     if (wasDrag() || disabled || nextFree < 0) return;
-    update(moveCard(slots, id, String(nextFree)), "place");
+    update(moveCard(slots, id, String(nextFree)), "place", id);
   };
   const tapPlaced = (id: string) => {
     if (wasDrag() || disabled) return;
-    update(moveCard(slots, id, TRAY), "pop");
+    update(moveCard(slots, id, TRAY), "pop", id);
   };
 
   return (
-    <div className={`tx kx kx-order ${cards.length >= 5 ? "is-long" : ""} ${strip ? "is-strip" : ""}`} ref={root}>
+    <div className={`tx kx kx-order ${cards.length >= 5 ? "is-long" : ""} ${strip ? "is-strip" : ""} ${deal}`} ref={root}>
       <ol className="kx-slots" style={{ "--n": cards.length } as React.CSSProperties}>
         {slots.map((id, n) => {
           const card = id ? byId.get(id) : undefined;
@@ -97,7 +100,7 @@ export function KitOrder({ payload, disabled, onDraft }: WidgetProps<KitOrderPay
       </ol>
       <p className={`kx-help ${full ? "is-hidden" : ""}`}>{TOUR.kit.orderHelp}</p>
       <div className="kx-tray" data-drop={TRAY} style={{ "--per-row": cards.length === 4 ? 2 : 3 } as React.CSSProperties}>
-        {cards.map((card) => {
+        {cards.map((card, i) => {
           const gone = slots.includes(card.id);
           return (
             <KitCard
@@ -106,6 +109,7 @@ export function KitOrder({ payload, disabled, onDraft }: WidgetProps<KitOrderPay
               shape={shape}
               lines={2}
               className={`kx-tray-card ${gone ? "is-placed" : ""}`}
+              style={{ "--i": i } as React.CSSProperties}
               data-flip={gone ? undefined : `c-${card.id}`}
               data-testid={`kit-card-${card.id}`}
               disabled={disabled || gone}

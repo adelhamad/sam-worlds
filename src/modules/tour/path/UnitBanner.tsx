@@ -3,9 +3,10 @@ import { ChessPiece } from "../../../ui/chess/ChessPiece";
 import { Glyph, Icon } from "../../../ui/icons/Icon";
 import { hueStyle } from "./hue";
 import { BANNER_H, type BannerItem } from "./layout";
+import { BannerOrnament } from "./scenery/Landmarks";
 
 /** The coloured card that opens each unit on the trail. */
-export function UnitBanner({ item }: { item: BannerItem }) {
+export function UnitBanner({ courseId, item }: { courseId: string; item: BannerItem }) {
   const { unit, done } = item;
   const total = unit.lessons.length;
   const complete = done >= total;
@@ -20,6 +21,7 @@ export function UnitBanner({ item }: { item: BannerItem }) {
         <h2 className="tp-banner-name">{unit.name}</h2>
         <p className="tp-banner-blurb">{unit.blurb}</p>
       </div>
+      <BannerOrnament courseId={courseId} unitIndex={item.unitIndex} />
       <span className="tp-banner-count" aria-label={`${done} of ${total} lessons`}>
         {complete && <Icon name="star" size="1.05em" />}
         {done}/{total}

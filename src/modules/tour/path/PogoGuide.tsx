@@ -48,7 +48,7 @@ export function PogoGuide({ courseId, item, amp }: { courseId: string; item: Les
   const style = travel ? ({ "--tp-from-x": `${travel.dx.toFixed(1)}px`, "--tp-from-y": `${travel.dy.toFixed(1)}px` } as CSSProperties) : undefined;
 
   return (
-    <div className="tp-anchor tp-pogo" style={{ left: `calc(50% + ${x.toFixed(1)}px)`, top: item.y }}>
+    <div className="tp-anchor tp-pogo" data-live="" style={{ left: `calc(50% + ${x.toFixed(1)}px)`, top: item.y }}>
       <span className={`tp-pogo-hop ${travel ? "is-travelling" : ""}`} style={style}>
         <PogoTap poke={poke} label={TOUR.tapPogo}>
           <Pogo mood={mood} size={SIZE} />

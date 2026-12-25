@@ -6,8 +6,10 @@ import { pairsAnswer, pairsMiss } from "../../../engine/lang/answers";
 import type { LangCard, PairsPayload } from "../../../engine/lang/types";
 import { LANG } from "../../../strings/lang";
 import { tourSound, useTimers, type WidgetProps } from "../exercises/shared";
-import { MeaningFace, PhraseFace } from "./LangFaces";
+import { MeaningFace, SpokenFace } from "./LangFaces";
+import { PairThreads } from "./PairThreads";
 import { useVoice } from "./useVoice";
+import "./memory-fx.css";
 
 type Side = "left" | "right";
 const POP_MS = 380;
@@ -76,7 +78,7 @@ export function LangPairs({ payload, disabled, onSubmit }: WidgetProps<PairsPayl
             disabled={disabled || state === "is-right" || state === "is-done"}
             data-testid={`lang-${side}-${card.id}`} onClick={() => tap(side, card)}
           >
-            {side === "left" ? <PhraseFace card={card} lang={payload.lang} noRoman={payload.noRoman} /> : <MeaningFace card={card} />}
+            {side === "left" ? <SpokenFace card={card} lang={payload.lang} noRoman={payload.noRoman} /> : <MeaningFace card={card} />}
           </button>
         );
       })}
@@ -88,6 +90,7 @@ export function LangPairs({ payload, disabled, onSubmit }: WidgetProps<PairsPayl
       <p className="lx-help">{LANG.ui.pairsHelp}</p>
       <div className="lx-pairs" style={{ "--rows": payload.left.length } as React.CSSProperties}>
         {column("left", payload.left)}
+        <PairThreads left={ids} right={payload.right.map((card) => card.id)} tied={Object.keys(matched)} />
         {column("right", payload.right)}
       </div>
     </div>

@@ -63,7 +63,7 @@ async function devServer() {
 }
 
 const server = await devServer();
-const browser = await puppeteer.launch({ executablePath: chromePath(), headless: "new" });
+const browser = await puppeteer.launch({ args: ["--mute-audio"], executablePath: chromePath(), headless: "new" });
 const page = await browser.newPage();
 await page.setViewport({ width, height, deviceScaleFactor: 2, hasTouch: true });
 const errors = [];
@@ -453,7 +453,7 @@ try {
     }
     const solve = SOLVERS[kind];
     if (!solve) { unsolved.push(`no solver for ${kind}`); break; }
-    await solve(s.question, s.question.payload);
+    await solve(s.question, s.question.payload, { page, tid, tap, sleep });
     await sleep(350);
     if (firstOfKind) await shot(`q-${kind}`);
     if (!SELF_SUBMITTING.has(kind) && !(await tap(".tl-check:not(:disabled)"))) unsolved.push(`CHECK not ready for ${kind} (#${answers})`);

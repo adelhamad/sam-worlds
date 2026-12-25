@@ -11,6 +11,8 @@ export interface MissionLook {
   targets: number[];
   /** The two-square pawn jump that can be answered en passant right now. */
   arrows: BoardArrow[];
+  /** The checkmated king, who topples over. */
+  fallen: number | null;
 }
 
 /** An arrow along the pawn jump that opened en passant (none when there is no such jump). */
@@ -43,6 +45,10 @@ export function trappedMarks(position: Position, side: Side): Record<number, Mar
   return marks;
 }
 
+function fallenKing(goal: MissionGoal, state: MissionState): number | null {
+  return goal === "mate" && state.won ? kingSquare(state.position, "b") : null;
+}
+
 export function missionLook(goal: MissionGoal, state: MissionState, last: Move | null): MissionLook {
   const { position } = state;
   const tints: Record<number, SquareTint> = {};
@@ -70,5 +76,5 @@ export function missionLook(goal: MissionGoal, state: MissionState, last: Move |
       tints[king] = "danger";
     }
   }
-  return { tints, targets, arrows };
+  return { tints, targets, arrows, fallen: fallenKing(goal, state) };
 }
