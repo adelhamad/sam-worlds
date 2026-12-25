@@ -7,13 +7,11 @@
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  --ff-least: 48px;
 }
-.tour .fossil-find.is-n6 { --ff-least: 46px; }
 .tour .fossil-find-board {
   --ff-ink: #16123a;
-  --ff-rail: 34px;
-  --ff-cell: clamp(var(--ff-least), min((100cqw - var(--ff-rail)) / var(--n), (100dvh - 390px) / var(--n)), 92px);
+  --ff-rail: 40px;
+  --ff-cell: clamp(48px, min((100cqw - var(--ff-rail)) / var(--n), (100dvh - 350px) / var(--n)), 92px);
   flex: none;
   display: grid;
   grid-template: var(--ff-rail) auto / var(--ff-rail) auto;
@@ -27,13 +25,13 @@
 .tour .fossil-find-rail { display: flex; }
 .tour .fossil-find-rail.is-top { grid-area: 1 / 2; }
 .tour .fossil-find-rail.is-left { grid-area: 2 / 1; flex-direction: column; }
-.tour .fossil-find-num { flex: none; display: grid; place-items: center; width: var(--ff-cell); height: var(--ff-rail); }
-.tour .is-left > .fossil-find-num { width: var(--ff-rail); height: var(--ff-cell); }
+.tour .fossil-find-num { flex: none; display: grid; place-items: center; width: var(--ff-cell); height: var(--ff-rail); align-items: start; }
+.tour .is-left > .fossil-find-num { width: var(--ff-rail); height: var(--ff-cell); place-items: center start; }
 .tour .fossil-find-num b {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 10px;
   border: 2.5px solid var(--ff-ink);
   background: linear-gradient(#ffe6a8, #f3b95c);
@@ -45,7 +43,7 @@
   transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 .tour .is-teach .fossil-find-num b { width: 22px; height: 22px; border-radius: 8px; font-size: 15px; }
-.tour .fossil-find-num.is-met b { opacity: 0.36; transform: scale(0.86); }
+.tour .fossil-find-num.is-met b { opacity: 0.42; transform: scale(0.86); }
 .tour .fossil-find-num.is-over b { background: linear-gradient(#ffd9a3, #ff9d5c); animation: fossil-find-over 0.4s ease; }
 .tour .fossil-find-num.is-glow b { opacity: 1; background: linear-gradient(#fff, #ffe27a); animation: fossil-find-beat 0.8s ease-in-out infinite alternate; }
 
@@ -59,7 +57,7 @@
   grid-auto-rows: var(--ff-cell);
   border-radius: 12px;
   background: linear-gradient(#5b3817, #6f461f);
-  box-shadow: 0 0 0 3px var(--ff-ink), 0 0 0 6px #b9773a, 0 0 0 8px var(--ff-ink), 0 12px 0 4px rgba(4, 8, 24, 0.4);
+  box-shadow: 0 0 0 3px var(--ff-ink), 0 0 0 5.5px #b9773a, 0 0 0 7.5px var(--ff-ink), 0 11px 0 4px rgba(4, 8, 24, 0.4);
   touch-action: none;
 }
 .tour .is-teach .fossil-find-field { box-shadow: 0 0 0 3px var(--ff-ink); }
@@ -105,7 +103,7 @@
 
 .tour .fossil-find-bone,
 .tour .fossil-find-pebble { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.tour .fossil-find-square .fossil-find-bone { animation: fossil-find-pop 0.36s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+.tour button.fossil-find-square .fossil-find-bone { animation: fossil-find-pop 0.36s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
 .tour .fossil-find-square.is-given .fossil-find-bone { animation: none; }
 .tour .fossil-find-pebble { animation: fossil-find-plop 0.3s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 
@@ -144,7 +142,8 @@
 }
 .tour .fossil-find-glow.is-col { inset: 0 auto 0 calc(var(--at) * var(--ff-cell)); width: var(--ff-cell); height: auto; }
 .tour .fossil-find-show { position: absolute; inset: 0; border-radius: 4px; background: #64401c; animation: fossil-find-show 0.36s cubic-bezier(0.3, 1.5, 0.5, 1) var(--wait) both; }
-.tour .fossil-find-show .fossil-find-bone { animation: none; }
+.tour .fossil-find-show.is-empty { background: none; }
+.tour .fossil-find-show > svg { animation: none; }
 .tour .fossil-find-board.is-found { animation: fossil-find-cheer 0.6s cubic-bezier(0.3, 1.5, 0.5, 1) 0.2s; }
 .tour .fossil-find-say { margin: 6px 0 0; min-height: 26px; font-size: 18px; font-weight: 900; text-align: center; color: var(--t-gold); animation: t-fade-up 0.3s ease both; }
 
@@ -153,6 +152,30 @@
 .tour .fossil-find-key span { display: inline-flex; align-items: center; gap: 6px; }
 .tour .fossil-find-key svg { position: static; width: 32px; height: 32px; animation: none; }
 @media (min-height: 760px) { .tour .fossil-find-key { display: flex; } }
+
+/* tablets: numbers and frame grow with the squares */
+@media (min-width: 600px) and (min-height: 760px) {
+  .tour .fossil-find.is-play .fossil-find-board { --ff-rail: 54px; }
+  .tour .fossil-find.is-play .fossil-find-num b { width: 42px; height: 42px; border-radius: 14px; font-size: 27px; }
+  .tour .fossil-find.is-play .fossil-find-field { box-shadow: 0 0 0 3px var(--ff-ink), 0 0 0 8px #b9773a, 0 0 0 11px var(--ff-ink), 0 16px 0 7px rgba(4, 8, 24, 0.4); }
+  .tour .fossil-find-key { margin-top: 18px; font-size: 19px; }
+  .tour .fossil-find-key svg { width: 42px; height: 42px; }
+}
+
+/* A phone on its side: the shell leaves 160 px under Pogo, less than four
+   squares. While this puzzle shows, Pogo and CHECK stand beside the sand. */
+@media (max-height: 520px) and (min-width: 640px) {
+  .tour .fossil-find.is-play .fossil-find-board { --ff-cell: clamp(48px, (100dvh - 76px) / var(--n), 60px); }
+  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 372px;
+    padding-inline: max(0px, (100% - 960px) / 2);
+  }
+  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) > .tl-top { grid-area: 1 / 1; }
+  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) > .tl-ask { grid-area: 2 / 1; align-self: center; }
+  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) > .tl-footer { grid-area: 3 / 1; }
+  .tour.tour-lesson:has(> .tl-exercise .fossil-find.is-play) > .tl-exercise { grid-area: 1 / 2 / 4 / 3; }
+}
 
 @keyframes fossil-find-pop { from { opacity: 0; transform: scale(0.3) rotate(-14deg); } to { opacity: 1; transform: none; } }
 @keyframes fossil-find-plop { from { opacity: 0; transform: translateY(-34%) scale(0.7); } to { opacity: 1; transform: none; } }

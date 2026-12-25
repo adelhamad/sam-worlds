@@ -64,7 +64,7 @@ async function devServer() {
 }
 
 const server = await devServer();
-const browser = await puppeteer.launch({ executablePath: chromePath(), headless: "new" });
+const browser = await puppeteer.launch({ args: ["--mute-audio"], executablePath: chromePath(), headless: "new" });
 const page = await browser.newPage();
 await page.setViewport({ width, height, deviceScaleFactor: 2, hasTouch: true });
 const errors = [];

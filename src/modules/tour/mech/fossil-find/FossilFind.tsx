@@ -26,7 +26,7 @@ export function FossilFindExercise({ payload, disabled, onDraft }: MechExerciseP
     markSound(next);
   };
   return (
-    <div className={`fossil-find is-n${payload.n}`}>
+    <div className="fossil-find is-play">
       <DigBoard clues={payload} marks={marks} disabled={disabled} read={(cell) => latest.current[cell]} onMark={mark} />
       <p className="fossil-find-key" aria-hidden="true">
         <span><BonePiece joins={{ up: false, right: false, down: false, left: false }} />{FOSSILFIND.tapOnce}</span>
@@ -58,7 +58,8 @@ export function FossilFindTeach({ payload }: MechTeachProps<FossilFindPayload>) 
         {marks.map((mark, cell) => (
           <span key={cell} className="fossil-find-square" style={{ "--wait": `${when(cell).toFixed(2)}s` } as CSSProperties}>
             <span className="fossil-find-sand" />
-            <span className="fossil-find-show">{mark === 1 ? <BonePiece joins={joinsOf(n, marks, cell)} /> : null}</span>
+            {mark === 1 && <span className="fossil-find-show"><BonePiece joins={joinsOf(n, marks, cell)} /></span>}
+            {mark === 2 && (first.cells.includes(cell) || start[cell] === 2) && <span className="fossil-find-show is-empty"><Pebble /></span>}
           </span>
         ))}
         <Glow n={n} line={first.line} />

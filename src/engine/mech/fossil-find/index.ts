@@ -88,7 +88,7 @@ function wantedRounds([min, max]: [number, number], { difficulty, easier }: Buil
 const BACKUP = ["1111/0100/0100/0000", "11111/01110/00100/00100/00000", "11110/10100/01100/00100/00100", "111110/011100/001000/001000/111100/001100"];
 const TRIES = 1500;
 /** After this many tries any puzzle of the level will do. */
-const ENOUGH = 500;
+const ENOUGH = 150;
 
 function findClues(env: BuildEnv): Clues {
   const spec = specOf(env.level);
@@ -122,7 +122,8 @@ function hintOf(clues: Clues): string {
   const name = line < clues.n ? FOSSILFIND.row(line + 1) : FOSSILFIND.column(line - clues.n + 1);
   if (clue === 0) return FOSSILFIND.hint.none(name);
   if (clue === clues.n) return FOSSILFIND.hint.all(name, clue);
-  return bone ? FOSSILFIND.hint.rest(name, missing) : FOSSILFIND.hint.done(name, clue);
+  if (!bone) return FOSSILFIND.hint.done(name, clue);
+  return missing === clue ? FOSSILFIND.hint.only(name, clue) : FOSSILFIND.hint.rest(name, missing);
 }
 
 export const fossilFind: Mechanic<FossilFindPayload> = {

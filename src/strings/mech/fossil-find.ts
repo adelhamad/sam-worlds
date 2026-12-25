@@ -8,6 +8,7 @@ export const FOSSILFIND = {
     none: (line: string) => `Look: ${line} says 0. No bones there!`,
     all: (line: string, count: number) => `Look: ${line} says ${count}. All ${count} squares are bones!`,
     done: (line: string, count: number) => `Look: ${line} already has its ${count}. The rest is empty!`,
+    only: (line: string, count: number) => `Look: ${line} says ${count}. Only ${count} squares are left to dig!`,
     rest: (line: string, missing: number) => `Look: ${line} needs ${missing} more. Only ${missing} left to dig!`,
   },
   /** Under the grid, on taller screens: [picture] what a tap does. */

@@ -27,11 +27,11 @@ function Layer({ sides, grow, fill }: { sides: Side[]; grow: number; fill: strin
   return (
     <g fill={fill}>
       {sides.map((side) => (
-        <rect key={side} x="48" y={36 - grow} width="53" height={28 + 2 * grow} transform={`rotate(${ANGLE[side]} 50 50)`} />
+        <rect key={side} x="48" y={36 - grow} width={grow ? 52 : 54} height={28 + 2 * grow} transform={`rotate(${ANGLE[side]} 50 50)`} />
       ))}
       {knobs.map((angle) => (
         <g key={angle} transform={`rotate(${angle} 50 50)`}>
-          <rect x="46" y={37 - grow} width="30" height={26 + 2 * grow} />
+          <rect x="46" y={36 - grow} width="30" height={28 + 2 * grow} />
           <circle cx="77" cy="37" r={lobe} />
           <circle cx="77" cy="63" r={lobe} />
         </g>
@@ -44,14 +44,18 @@ function Layer({ sides, grow, fill }: { sides: Side[]; grow: number; fill: strin
 export function BonePiece({ joins }: { joins: Joins }) {
   const sides = SIDES.filter((side) => joins[side]);
   const across = sides.length === 0 || joins.left || joins.right;
+  // The shaded underside runs to the neighbour, into the knob, or stops at the joint.
+  const end = sides.length < 2 ? 24 : 0;
+  const x1 = joins.left ? -2 : 50 - end;
+  const x2 = joins.right ? 102 : 50 + end;
   return (
     <svg className="fossil-find-bone" viewBox="0 0 100 100" aria-hidden="true">
       <g transform={sides.length === 0 ? "rotate(-38 50 50)" : undefined}>
         <Layer sides={sides} grow={5} fill={INK} />
         <Layer sides={sides} grow={0} fill={CREAM} />
-        {across && <rect x={joins.left ? -1 : 26} y="57" width={(joins.right ? 101 : 74) - (joins.left ? -1 : 26)} height="6" fill={SHADE} />}
-        {joins.up && <rect x="58" y="-1" width="5" height="38" fill={SHADE} />}
-        {joins.down && <rect x="58" y="63" width="5" height="38" fill={SHADE} />}
+        {across && <rect x={x1} y="57" width={x2 - x1} height="7" fill={SHADE} />}
+        {joins.up && <rect x="58" y="-2" width="6" height="38" fill={SHADE} />}
+        {joins.down && <rect x="58" y="64" width="6" height="38" fill={SHADE} />}
         <rect x="40" y="41" width="18" height="5" rx="2.5" fill="#ffffff" />
       </g>
     </svg>
