@@ -25,7 +25,13 @@ function litGems(p, slants) {
   return lit.size;
 }
 
-export async function solve(q, p, { tid, sleep }) {
+/** The light flies (up to 2 s) and rests 1 s before the report: wait for it. */
+async function landed(page, sleep) {
+  const report = () => page.evaluate(() => Boolean(document.querySelector(".tl-sheet, [data-testid=lesson-complete]") || window.__mechLab?.sent || window.__game?.getState().session?.result));
+  for (let i = 0; i < 40 && !(await report()); i++) await sleep(150);
+}
+
+export async function solve(q, p, { page, tid, sleep }) {
   const start = p.mirrors.map((mirror) => mirror.slant);
   for (let mask = 0; mask < 2 ** start.length; mask++) {
     const flips = start.map((_, i) => ((mask >> i) & 1) === 1);
@@ -35,6 +41,7 @@ export async function solve(q, p, { tid, sleep }) {
     for (let i = 0; i < flips.length; i++) if (flips[i]) { await tid(`spy-laser-mirror-${i}`); await sleep(120); }
     await sleep(200);
     await tid("spy-laser-fire");
+    await landed(page, sleep);
     return;
   }
   throw new Error("spy-laser: no way to light every gem");
