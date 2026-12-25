@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Pogo } from "../../../ui/tour/Pogo";
 import { TOUR } from "../../../strings/tour";
+import type { ConfettiShape } from "../../../ui/tour/Confetti";
+import { FxGlyph } from "./FxGlyph";
 import { useCompact } from "./useCompact";
 
 /** On screen, then the hop out: together ≈ 2.2 s. */
@@ -19,7 +21,6 @@ const SPARKS = Array.from({ length: 12 }, (_, i) => {
     x: (Math.cos(angle) * reach).toFixed(3),
     y: (Math.sin(angle) * reach).toFixed(3),
     delay: `${120 + (i % 4) * 70}ms`,
-    glyph: i % 3 === 0 ? "★" : "✦",
   };
 });
 
@@ -27,10 +28,12 @@ interface CheerBreakProps {
   id: number;
   /** Slots still to play. */
   left: number;
+  /** The course's pieces, flying out around Pogo. */
+  shapes: readonly ConfettiShape[];
   onDone: (id: number) => void;
 }
 
-export function CheerBreak({ id, left, onDone }: CheerBreakProps) {
+export function CheerBreak({ id, left, shapes, onDone }: CheerBreakProps) {
   const compact = useCompact();
   const [leaving, setLeaving] = useState(false);
   const shownAtRef = useRef(0);
@@ -56,15 +59,17 @@ export function CheerBreak({ id, left, onDone }: CheerBreakProps) {
         <span>{TOUR.lesson.cheerLeft(left)}</span>
       </span>
       <span className="tl-cheer-hero" style={{ width: size, height: size, "--tl-reach": `${Math.round(size * 0.95)}px` } as React.CSSProperties}>
+        <span className="lfx-rays" aria-hidden="true" />
         <span className="tl-cheer-glow" aria-hidden="true" />
         <span className="tl-cheer-sparks" aria-hidden="true">
           {SPARKS.map((spark, i) => (
             <i key={i} style={{ "--tl-sx": spark.x, "--tl-sy": spark.y, "--tl-sd": spark.delay } as React.CSSProperties}>
-              {spark.glyph}
+              <FxGlyph shapes={shapes} i={i} />
             </i>
           ))}
         </span>
-        <span className="tl-cheer-pogo"><Pogo mood="cheer" size={size} /></span>
+        <span className="lfx-shock is-late" aria-hidden="true"><i /><i /></span>
+        <span className="tl-cheer-pogo"><span className="lfx-bob"><Pogo mood="cheer" size={size} /></span></span>
       </span>
     </button>
   );
