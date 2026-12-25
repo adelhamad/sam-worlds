@@ -164,7 +164,8 @@
 
 /* ---------- teach ---------- */
 .tour .spy-cipher-teach { --sc-ink: #16123a; --sc-amber: #ffc552; --sc-dark: #2b1605; --sc-cell: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; }
-.tour .spy-cipher-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
+.tour .spy-cipher-teach:has(.spy-cipher-order) { flex-wrap: nowrap; }
+.tour .spy-cipher-links { min-width: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; }
 .tour .spy-cipher-link { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: var(--sc-cell); color: var(--sc-amber); }
 .tour .spy-cipher-link > svg { width: 14px; height: 17px; margin: 2px 0; }
 .tour .spy-cipher-link > .spy-cipher-token { animation: spy-cipher-hop 0.4s calc(0.3s + var(--i) * 0.45s) ease both; }
