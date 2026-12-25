@@ -1,6 +1,6 @@
 /* The laser lab. Loops move only transform and opacity; glows are gradients, never filters. */
 .tour .spy-laser-ex { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.tour .spy-laser-board { position: relative; flex: none; width: min(100%, 560px, max(250px, 100dvh - 380px)); aspect-ratio: 1; }
+.tour .spy-laser-board { position: relative; flex: none; width: min(100%, 600px, max(250px, 100dvh - 300px)); aspect-ratio: 1; }
 .tour .spy-laser-board.is-teach { width: min(100%, 210px, 46dvh); }
 .tour .spy-laser-board.is-demo { width: min(100%, 420px, 34dvh); }
 .tour .spy-laser-board svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -15,6 +15,7 @@
   touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform 0.1s ease;
 }
 .tour button.spy-laser-mirror { cursor: pointer; }
+.tour .spy-laser-mirror svg { pointer-events: none; }
 .tour button.spy-laser-mirror:active:not(:disabled) { transform: scale(0.9); }
 .tour button.spy-laser-mirror:focus-visible { outline: 4px solid #fff; outline-offset: -4px; }
 .tour .spy-laser-glass { transition: transform 0.48s cubic-bezier(0.3, 1.9, 0.45, 1); }
@@ -55,10 +56,11 @@
 /* landscape phone: the button moves beside the lab */
 @media (max-height: 520px) and (orientation: landscape) {
   .tour .spy-laser-ex { flex-direction: row; justify-content: center; gap: 24px; }
-  .tour .spy-laser-board { width: max(230px, 100dvh - 150px); }
+  .tour .spy-laser-board { width: max(208px, 100dvh - 182px); }
   .tour .spy-laser-fire { width: 170px; min-height: 84px; }
-  .tour .spy-laser-board.is-teach { width: 190px; }
-  .tour .spy-laser-board.is-demo { width: 170px; }
+  .tour .spy-laser-board.is-teach { width: 150px; }
+  .tour .spy-laser-board.is-demo { width: 104px; }
+  .tour .spy-laser-try { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tour .spy-laser-board * { animation-delay: 0ms !important; }

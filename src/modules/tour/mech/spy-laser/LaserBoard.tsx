@@ -6,9 +6,9 @@ import { SPYLASER } from "../../../../strings/mech/spy-laser";
 import { Crate, Floor, Gem, GemBurst, LaserDefs, LaserGun, MirrorBase, MirrorGlass, Puff, Sparks, Splitter, TurnArrows } from "./laserArt";
 
 /** Room around the floor for the frame and the laser, in units (a cell is 100). */
-const PAD = 54;
-/** Mirror buttons are bigger than their cell; mirrors never stand side by side. */
-const HIT = 132;
+const PAD = 48;
+/** Round mirror buttons, bigger than a cell (mirrors never stand side by side): 48 px on the smallest board. */
+const hitOf = (size: number, full: number) => (size <= 3 ? 190 : Math.max(144, Math.ceil(full * 0.232)));
 
 const spot = (cell: number, size: number) => {
   const { x, y } = centre(cell, size);
@@ -71,6 +71,7 @@ export interface LaserBoardProps {
 export function LaserBoard({ lab, angles, slants, beam, shot = 0, pace, dots, arrows = [], onTurn, disabled = false, className = "" }: LaserBoardProps) {
   const { size, laser } = lab;
   const full = size * 100 + 2 * PAD;
+  const hit = hitOf(size, full);
   const view = `${-PAD} ${-PAD} ${full} ${full}`;
   const gun = spot(laser.cell, size);
   const share = (units: number) => `${(units / full) * 100}%`;
@@ -91,9 +92,9 @@ export function LaserBoard({ lab, angles, slants, beam, shot = 0, pace, dots, ar
       {lab.mirrors.map((mirror, i) => {
         const { x, y } = spot(mirror.cell, size);
         const bolted = mirror.bolted === true;
-        const place = { left: share(x + PAD - HIT / 2), top: share(y + PAD - HIT / 2), width: share(HIT), height: share(HIT) };
+        const place = { left: share(x + PAD - hit / 2), top: share(y + PAD - hit / 2), width: share(hit), height: share(hit) };
         const art = (
-          <svg viewBox={`${-HIT / 2} ${-HIT / 2} ${HIT} ${HIT}`} aria-hidden="true">
+          <svg viewBox={`${-hit / 2} ${-hit / 2} ${hit} ${hit}`} aria-hidden="true">
             <MirrorBase bolted={bolted} />
             <g className="spy-laser-glass" style={{ transform: `rotate(${angles[i]}deg)` }}><MirrorGlass bolted={bolted} /></g>
             {arrows.includes(i) && <TurnArrows />}

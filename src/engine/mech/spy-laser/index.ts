@@ -15,7 +15,7 @@ const FEW = 4;
 
 function planOf({ level, difficulty, easier, rng }: BuildEnv): LabPlan {
   const hard = !easier && difficulty >= 0.5;
-  if (level <= 1) return { size: 5, path: [easier || difficulty < 0.35 ? 1 : 2], decoys: 0, bolted: 0, crates: 0, gems: 1, turns: [1, 2] };
+  if (level <= 1) return { size: 5, path: [easier || difficulty < 0.35 ? 1 : 2], decoys: 0, bolted: 0, crates: 1, gems: 1, turns: [1, 2] };
   if (level === 2) return { size: 5, path: [easier ? 1 : 2], decoys: 1, bolted: 0, crates: hard ? 2 : 1, gems: 1, turns: [1, 2] };
   if (level === 3) return { size: hard ? 6 : 5, path: [hard ? 4 : 3], decoys: 1, bolted: 1, crates: hard ? 3 : 2, gems: 2, turns: [easier ? 1 : 2, 3] };
   const arms = rng() < 0.5 ? [1, 2] : [2, 1];
@@ -32,6 +32,7 @@ function checkPieces(lab: LaserLayout, level: number): string[] {
   const cells = [...lab.mirrors.map((mirror) => mirror.cell), ...lab.crates, ...lab.gems, ...(lab.splitter ? [lab.splitter.cell] : [])];
   if (new Set(cells).size !== cells.length) problems.push("two things on one cell");
   if (cells.some((cell) => cell < 0 || cell >= lab.size ** 2)) problems.push("something outside the lab");
+  if (cells.includes(lab.laser.cell)) problems.push("something right at the laser's nose");
   if (lab.gems.length !== (level >= 3 ? 2 : 1)) problems.push(`${lab.gems.length} gems`);
   if ((lab.splitter !== undefined) !== (level === 4)) problems.push("the glass cube belongs to level 4");
   if (level === 3 && !lab.mirrors.some((mirror) => mirror.bolted)) problems.push("no bolted mirror");

@@ -87,9 +87,10 @@ function edgeLaser(rng: RNG, size: number): LaserLayout["laser"] {
 
 type Skeleton = Pick<LaserLayout, "laser" | "gems" | "splitter"> & { draft: Draft };
 
+// The laser's own cell stays empty (its nose is there): it counts as lit from the start.
 function plainPath(rng: RNG, plan: LabPlan): Skeleton | null {
   const laser = edgeLaser(rng, plan.size);
-  const draft: Draft = { size: plan.size, mirrors: [], lit: new Set(), legs: [] };
+  const draft: Draft = { size: plan.size, mirrors: [], lit: new Set([laser.cell]), legs: [] };
   const tip = addMirrors(rng, draft, laser, plan.path[0], []);
   const end = tip && endLeg(draft, tip, []);
   if (!end || end.length === 0) return null;
@@ -104,7 +105,7 @@ function plainPath(rng: RNG, plan: LabPlan): Skeleton | null {
 
 function splitPath(rng: RNG, plan: LabPlan): Skeleton | null {
   const laser = edgeLaser(rng, plan.size);
-  const draft: Draft = { size: plan.size, mirrors: [], lit: new Set(), legs: [] };
+  const draft: Draft = { size: plan.size, mirrors: [], lit: new Set([laser.cell]), legs: [] };
   const tip = addMirrors(rng, draft, laser, plan.path[0], []);
   const cube = tip && flyTo(rng, draft, tip, []);
   if (!tip || cube === null) return null;
@@ -165,7 +166,7 @@ function attempt(rng: RNG, plan: LabPlan): LaserLayout | null {
 
 const TRIES = 4000;
 
-/** A proven lab for a plan. Random tries succeed within a few dozen; running out is a bug the audit would show. */
+/** A proven lab for a plan. Random tries succeed within a few hundred at most; running out is a bug the audit would show. */
 export function buildLab(rng: RNG, plan: LabPlan): LaserLayout {
   for (let i = 0; i < TRIES; i++) {
     const lab = attempt(rng, plan);
