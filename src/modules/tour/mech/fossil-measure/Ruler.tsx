@@ -29,7 +29,7 @@ export const Ruler = memo(function Ruler({ unit, h, from, to, step, mark, both =
   const lines = Array.from({ length: to - from + 1 }, (_, i) => i);
   const w = (to - from) * unit + RULER_PAD * 2;
   const long = h * (both ? 0.24 : 0.34);
-  const size = step * unit < 56 && step > 1 ? 31 : 36;
+  const size = Math.min(36, step * unit * 0.7);
   const middle = both ? h * 0.5 : h * 0.64;
   const shape = body(w, h, from > 0);
   return (

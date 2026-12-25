@@ -14,6 +14,7 @@ export const FOSSILMEASURE = {
     compare: "Measure both bones. Then take the small number away.",
     pieces: "Measure each piece. Then add the numbers.",
     dino: "Go to the last big number. Then count the small lines.",
+    dinoEnd: "The tail is at zero. Read the number at the nose.",
     dinoFrom: "It does not start at zero. Count the metres.",
   },
   stuck: "The ruler is stuck!",

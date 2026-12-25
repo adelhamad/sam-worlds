@@ -145,9 +145,10 @@ function buildDino({ rng, level, difficulty, easier }: BuildEnv): Puzzle {
     items: [{ kind: "dino", species, row: "top", at: tenth(at + skipped), len: metres }],
   };
   const start = from + skipped;
+  const fromZero = metres % step === 0 ? FOSSILMEASURE.hint.dinoEnd : FOSSILMEASURE.hint.dino;
   return {
     prompt: FOSSILMEASURE.ask.dino(SPECIES[species].name), payload, answer: String(metres), key: `dino:${species}:${start}:${step}`,
-    hint: start === 0 ? FOSSILMEASURE.hint.dino : FOSSILMEASURE.hint.dinoFrom,
+    hint: start === 0 ? fromZero : FOSSILMEASURE.hint.dinoFrom,
   };
 }
 

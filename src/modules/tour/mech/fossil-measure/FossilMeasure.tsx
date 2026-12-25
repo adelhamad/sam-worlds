@@ -57,7 +57,8 @@ export function FossilMeasureExercise({ payload, disabled, onDraft }: MechExerci
   const tall = lying ? 292 : 320;
   const h = short ? 190 : tall;
   const rulerH = short ? 72 : 92;
-  const rulerY = both ? (h - rulerH) / 2 : h - rulerH - (short ? 12 : 16);
+  const foot = short ? 12 : 16;
+  const rulerY = both ? (h - rulerH) / 2 : h - rulerH - foot;
   const room = Math.min(rulerY - (short ? 18 : 26), 190);
   const centre = (row: "top" | "bottom") => (row === "top" ? (rulerY - 4) / 2 : (h + rulerY + rulerH + 6) / 2);
   const idle = ruler.stuck || touched ? "" : "fossil-measure-idle";
