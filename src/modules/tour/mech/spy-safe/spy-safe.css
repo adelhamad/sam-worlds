@@ -99,12 +99,13 @@
 .tour .spy-safe-demo { --d: min(66px + max(0px, (100dvh - 640px) * 0.24), 130px); }
 
 /* ---------- teach ---------- */
-.tour .spy-safe-teach { --ink: #16123a; --chip: 32px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 18px; }
+.tour .spy-safe-teach { --ink: #16123a; --chip: min(32px, 112px / var(--n)); width: 100%; display: flex; align-items: center; justify-content: center; gap: 18px; }
 .tour .spy-safe-proof { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.tour .spy-safe-proof .spy-safe-try { gap: 6px; }
 .tour .spy-safe-code { margin-bottom: 3px; }
 .tour .spy-safe-code .spy-safe-chip { box-shadow: inset 0 3px 0 #ffffff8c, 0 3px 0 #a8761a; }
-.tour .spy-safe-proofrow { display: flex; align-items: center; gap: 12px; }
-.tour .spy-safe-proofrow.is-fact { gap: 7px; font-size: 15px; font-weight: 800; line-height: 1.15; max-width: 190px; }
+.tour .spy-safe-proofrow { display: flex; align-items: center; gap: 10px; }
+.tour .spy-safe-proofrow.is-fact { gap: 7px; font-size: 14.5px; font-weight: 800; line-height: 1.15; max-width: 164px; }
 .tour .spy-safe-tick { flex: none; width: 24px; height: 24px; animation: spy-safe-tick 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
 .tour .spy-safe-tick path { fill: none; stroke: var(--t-yes); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes spy-safe-tick { from { opacity: 0; transform: scale(0.2) rotate(-30deg); } to { opacity: 1; transform: none; } }

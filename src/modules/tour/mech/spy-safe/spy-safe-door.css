@@ -129,7 +129,9 @@
 .tour .is-open .spy-safe-lever { transform: rotate(80deg); }
 
 /* ---------- the little safe on the teach card ---------- */
-.tour .spy-safe-safe.is-small { flex: none; width: 132px; height: 132px; }
+.tour .spy-safe-safe.is-small { flex: none; width: 116px; height: 124px; }
+/* opens less wide: the ticks beside it stay in view */
+.tour .is-small.is-open .spy-safe-door { transform: rotateY(-94deg); }
 .tour .is-small .spy-safe-door { box-sizing: border-box; width: 100%; height: 100%; }
 .tour .spy-safe-plate { width: 34px; height: 34px; border: 3px solid var(--ink); border-radius: 50%; background: radial-gradient(circle at 50% 50%, #fff6df 0 34%, #28325c 38% 100%); }
 
