@@ -79,11 +79,8 @@ export const CODE = {
     },
   },
 
-  /** Opening demos of a lesson (UI agent owns this section). */
+  /** Lesson shows: `tell` = Pogo's story, beat by beat. */
   meet: {
-    letsGo: "Let’s go!",
-    tryIt: `Tap an arrow to move ${guide}!`,
-    again: "Watch again",
     intros: {
       sequence: { title: "Meet code!", lines: ["A program is steps in order.", `${guide} does them one by one.`], tell: [
         { say: "Beep boop! Today I only move when you tell me." },

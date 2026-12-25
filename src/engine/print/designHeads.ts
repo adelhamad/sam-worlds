@@ -193,8 +193,15 @@ function heart(room: Room): HeadParts {
 function orb(room: Room): HeadParts {
   const king = classic("king", room, room.zone);
   const crown = room.zone * 0.62;
-  const r = Math.min((room.zone - crown) * 0.62, room.half * 0.62);
-  return { outline: king.outline, extras: [{ kind: "ball", at: [0, 0, room.zone - r], r }] };
+  const r = Math.min((room.zone - crown) * 0.56, room.half * 0.5);
+  const middle = room.zone - r;
+  const from = crown - room.zone * 0.1;
+  // On a stem as wide as the ball is where it starts to lean out by 45 degrees.
+  const arc = Array.from({ length: 19 }, (_, i): Pt => {
+    const a = -Math.PI / 4 + ((Math.PI * 3) / 4) * (i / 18);
+    return [i === 18 ? 0 : r * Math.cos(a), middle - from + r * Math.sin(a)];
+  });
+  return { outline: king.outline, extras: [{ kind: "spin", at: [0, 0, from], profile: [[r * Math.SQRT1_2, 0], ...arc] }] };
 }
 
 const OURS: Partial<Record<StudioHead, (room: Room) => HeadParts>> = {

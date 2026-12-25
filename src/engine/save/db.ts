@@ -1,5 +1,6 @@
 import Dexie, { type EntityTable } from "dexie";
 import type { Question } from "../generators/types";
+import type { StudioSave } from "../print/design";
 
 export interface ProfileRow {
   id: number;
@@ -89,6 +90,8 @@ export interface SettingsRow {
   /** Lesson shows (rides this row too): how each one ended, and the parent's "he may skip". */
   shows?: Record<string, "seen" | "skipped">;
   showsMaySkip?: boolean;
+  /** Print Lab's studio, My Chess Set (rides this row too): his designs, saved files, printed pieces. Read through readStudio(). */
+  printStudio?: StudioSave;
   /** Daily quests (rides this row too): today's counters, collected quests, chest, quest days. */
   questDay?: string | null;
   questCounters?: { lessons: number; firstTry: number; combo: number; dust: number; perfect: number };

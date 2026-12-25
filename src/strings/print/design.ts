@@ -3,7 +3,8 @@
 import type { AskSlot, PieceName, PieceSpec } from "../../engine/print/types";
 
 const PIECES: Record<PieceName, string> = { pawn: "pawn", rook: "rook", bishop: "bishop", knight: "knight", queen: "queen", king: "king" };
-const mm = (value: string | number) => `${value} mm`;
+/** With a space that never breaks. */
+const mm = (value: string | number) => `${value}\u00a0mm`;
 const blocks = (n: number) => (n === 1 ? "1 cube" : `${n} cubes`);
 
 /** What one detail of a piece is called in a request. */
@@ -26,11 +27,19 @@ const SENTENCE: Record<AskSlot, readonly [string, string]> = {
   notches: ["and", "notches"],
 };
 
+const MEASURES: Record<string, string> = {
+  h: "h is how tall. Count the stripes!",
+  r: "r is from the middle out. Count the stripes!",
+  w: "w is how wide. Count the stripes!",
+  d: "d is how deep. Count the stripes!",
+  up: "This number lifts the shape up.",
+};
+const NAMED: Record<string, string> = { up: "The lift" };
+
 export const DESIGN = {
   /** Under a 3D view. */
   goal: "Make this",
   yours: "Yours",
-  turn: "Turn it with your finger",
   cubes: {
     help: "Tap a square to stack cubes.",
     helpViews: "Tap a card to look from that side.",
@@ -55,43 +64,39 @@ export const DESIGN = {
     help: "Drag each edge to the dashed line.",
     helpPiece: "Count the squares from the middle out.",
     done: "Round and round! What a piece.",
-    axis: "middle",
     row: (row: number, r: number) => `Row ${row} from the bottom: ${r} wide`,
     wider: (row: number) => `Row ${row}: wider`,
     thinner: (row: number) => `Row ${row}: thinner`,
     target: "The piece to make",
     mine: "Your spun piece",
     rowIs: (row: number, goal: number, mine: number) => `Row ${row}: go out ${goal}, not ${mine}.`,
-    spins: "Half a line, spun all the way round.",
   },
   code: {
-    help: "Change a number. Watch its shape!",
     done: "Your code makes the model!",
     target: "The model to make",
     mine: "What your code makes",
     more: (name: string) => `${name}: more`,
     less: (name: string) => `${name}: less`,
-    front: "Front",
-    side: "Side",
-    /** What each number does. */
-    names: { h: "how tall", r: "from the middle out", up: "how high up it starts", w: "how wide", d: "how deep", } as Record<string, string>,
-    is: (name: string, goal: number, mine: number) => `${name} is ${goal}, not ${mine}.`,
+    /** What a number measures: the tape on the model shows it. */
+    measures: (key: string) => MEASURES[key] ?? "",
+    /** What each number does, for screen readers. */
+    names: { h: "how tall", r: "from the middle out", up: "how high up it starts", w: "how wide", d: "how deep" } as Record<string, string>,
+    is: (name: string, goal: number, mine: number) => `${NAMED[name] ?? name} is ${goal}, not ${mine}.`,
   },
   ask: {
     idea: "Your idea",
-    built: "What the AI makes",
+    built: "The AI makes",
     /** The helper asks for the detail that is missing. */
     questions: {
       piece: "Which piece?", tall: "How tall?", wide: "How wide?", neck: "What neck?", base: "What base?", notches: "How many notches?",
     } satisfies Record<AskSlot, string>,
     ready: "I heard every word!",
     done: "Just like your idea!",
-    fromTop: "From the top",
     gap: (question: string) => `Empty: ${question}`,
     change: (question: string, value: string) => `${question} ${value}. Tap to change it.`,
     saw: "You saw",
     said: "You said",
-    guess: "No words? Then the AI must guess.",
+    not: (right: string, said: string) => `${right.charAt(0).toUpperCase()}${right.slice(1)}, not ${said}.`,
   },
   fix: {
     asked: "You asked",
@@ -105,8 +110,6 @@ export const DESIGN = {
       touch: () => "touch the neck", thicker: () => "thicker", flat: () => "flat", shorter: () => "shorter", narrower: () => "narrower",
       swap: (piece: PieceName) => `a ${PIECES[piece]}'s head`,
     } as Record<string, (piece: PieceName) => string>,
-    which: "Which part?",
-    what: "What change?",
     before: "The AI made",
     after: "You asked for",
   },
@@ -114,6 +117,8 @@ export const DESIGN = {
   detail,
   mm,
   /** The whole request in one line. */
-  request: ({ piece, tall, wide, neck, base, notches }: PieceSpec): string =>
-    `Make a ${PIECES[piece]}. ${mm(tall)} tall, ${mm(wide)} wide, ${neck} neck, ${base} base${notches ? ` and ${notches} notches` : ""}.`,
+  request: ({ piece, tall, wide, neck, base, notches }: PieceSpec): string => {
+    const gaps = notches ? ` and ${notches} notches` : "";
+    return `Make a ${PIECES[piece]}. ${mm(tall)} tall, ${mm(wide)} wide, ${neck} neck, ${base} base${gaps}.`;
+  },
 };

@@ -1,0 +1,66 @@
+/* print-turn */
+.tour .pl-turn { --tip: clamp(62px, min(19cqw, 24cqh), 96px); }
+.tour .pl-turn-tip {
+  position: absolute;
+  width: var(--tip);
+  height: var(--tip);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-bottom: 6px solid var(--t-go-deep);
+  border-radius: 30%;
+  background: var(--t-go);
+  color: var(--t-go-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 0.06s ease, border-bottom-width 0.06s ease;
+}
+.tour .pl-turn-tip:active:not(:disabled) { transform: translateY(4px); border-bottom-width: 2px; }
+.tour .pl-turn-tip:disabled { filter: saturate(0.4) brightness(0.6); cursor: default; }
+.tour .pl-turn-tip:focus-visible { outline: 4px solid var(--t-ink); outline-offset: 2px; }
+.tour .pl-turn-tip.is-left { left: 10px; top: 10px; }
+.tour .pl-turn-tip.is-back { right: 10px; top: 10px; }
+.tour .pl-turn-tip.is-front { left: 10px; bottom: 10px; }
+.tour .pl-turn-tip.is-right { right: 10px; bottom: 10px; }
+.tour .pl-turn-tip .pl-turn-arrow { width: 72%; height: 72%; }
+
+.tour .pl-turn-side { flex: none; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tour .pl-turn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; min-height: 58px; }
+.tour .pl-turn-again { padding-inline: 16px; font-size: 18px; }
+.tour .pl-turn-air {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: var(--t-surface);
+  border: 2px solid var(--t-almost-deep);
+  font-size: 17px;
+  font-weight: 900;
+}
+.tour .pl-turn-air.is-none { border-color: var(--t-yes-deep); }
+.tour .pl-turn-air b { font-size: 25px; line-height: 1; color: var(--t-almost); animation: t-pop 0.3s ease; }
+.tour .pl-turn-air.is-none b { color: var(--t-yes); }
+.tour .pl-turn-blocks { display: inline-flex; flex-wrap: wrap; gap: 2px; max-width: 150px; }
+.tour .pl-turn-blocks:empty { display: none; }
+.tour .pl-turn-blocks svg { width: 23px; height: 26px; animation: t-pop 0.3s ease; }
+
+/* ---------- teach ---------- */
+.tour .pl-turn-pair { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.tour .pl-turn-pair .pl-iso { width: min(170px, 37cqw); height: 138px; }
+.tour .pl-turn-steps { display: flex; flex-direction: column; gap: 4px; color: var(--t-go); }
+.tour .pl-turn-steps .pl-turn-arrow { width: 38px; height: 38px; }
+.tour .pl-turn-layer { animation: pl-turn-layer 5s ease calc(var(--z) * 0.35s) infinite backwards; }
+@keyframes pl-turn-layer { 0% { opacity: 0; } 5%, 90% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
+@container (min-aspect-ratio: 1 / 1) {
+  .tour .pl-turn-tip { --tip: clamp(60px, 19cqh, 96px); }
+  .tour .pl-turn-side { width: 150px; }
+  .tour .pl-turn-again { width: 100%; padding-inline: 6px; gap: 6px; font-size: 17px; white-space: nowrap; }
+  .tour .pl-turn-row { flex-direction: column; }
+  .tour .pl-turn-air { padding: 6px 10px; }
+}

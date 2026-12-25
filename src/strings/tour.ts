@@ -90,11 +90,6 @@ export const TOUR = {
     quitNote: "Your spot is saved.",
     keepGoing: "Keep going",
     leave: "Leave",
-    // Meet intro
-    meetTitle: "New friends today!",
-    meetSub: "Tap a card to say hello.",
-    meetAllSeen: `${guide} waved at them all!`,
-    letsGo: "Let's go!",
     // Completion
     complete: "Lesson complete!",
     perfect: "Perfect!",
@@ -220,11 +215,6 @@ export const TOUR = {
     // teach cards
     youPicked: "You picked",
     goesWith: "goes with",
-    // intro slides
-    next: "Next",
-    letsGo: "Let's go!",
-    skip: "Skip",
-    slideOf: (index: number, total: number) => `${index} of ${total}`,
   },
 
   /** Parent Section block (plain admin English). */

@@ -1,0 +1,31 @@
+/* Film "safety" */
+.tour .pl-safe-heat { position: absolute; left: 2%; bottom: 4%; height: 82%; }
+.tour .pl-safe-heat .pl-thermo-mark { display: flex; align-items: center; gap: 6px; }
+.tour .pl-cake { width: clamp(38px, 13cqmin, 74px); height: auto; }
+.tour .pl-safe-hand { position: absolute; translate: 0 -46%; transition: transform 0.8s cubic-bezier(0.4, 0, 0.4, 1); }
+.tour .pl-safe-hand.is-away { transform: translateX(62cqw); }
+.tour .pl-safe-hand.is-near { transform: translateX(10cqmin); }
+.tour .pl-safe-hand.is-back { transform: translateX(34cqmin) rotate(16deg); transition: transform 0.24s cubic-bezier(0.1, 1.4, 0.4, 1); }
+.tour .pl-safe-alarm { width: clamp(80px, 30cqmin, 180px); aspect-ratio: 1; border-radius: 50%; border: 8px solid #ff9f43; box-sizing: border-box; background: radial-gradient(circle, rgba(255, 159, 67, 0.55), transparent 66%); animation: pl-alarm 0.7s ease-in-out infinite alternate; }
+@keyframes pl-alarm { from { transform: scale(0.8); opacity: 0.6; } }
+.tour .pl-safe-zzz { display: flex; gap: 2px; color: #cbd8ff; font-size: clamp(22px, 7cqmin, 40px); }
+.tour .pl-safe-zzz b { animation: pl-zzz 1.6s ease-in-out infinite; }
+.tour .pl-safe-zzz b:nth-child(2) { animation-delay: 0.2s; font-size: 1.25em; }
+.tour .pl-safe-zzz b:nth-child(3) { animation-delay: 0.4s; font-size: 1.5em; }
+@keyframes pl-zzz { 0%, 100% { opacity: 0.1; transform: translateY(8px); } 50% { opacity: 1; transform: none; } }
+.tour .pl-safe-prints { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; align-items: flex-end; gap: 7cqw; }
+.tour .pl-safe-prints button { border: none; border-radius: 26px; background: var(--t-go); color: #0b3a48; box-shadow: 0 7px 0 var(--t-go-deep); padding: 10px 14px; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; animation: pl-pop 0.4s cubic-bezier(0.2, 1.5, 0.45, 1) backwards; }
+.tour .pl-safe-prints svg { display: block; height: auto; width: clamp(66px, 22cqmin, 130px); }
+.tour .pl-safe-prints .is-small svg { width: clamp(48px, 15cqmin, 92px); }
+.tour .pl-safe-prints .is-on { background: var(--t-yes); color: var(--t-yes-ink); box-shadow: 0 2px 0 var(--t-yes-deep), 0 0 26px rgba(123, 220, 74, 0.7); transform: translateY(5px); }
+.tour .pl-team { position: absolute; left: 50%; bottom: 3%; translate: -50% 0; width: min(94cqw, 130cqh); height: auto; }
+.tour .pl-team-left { animation: pl-team-l 0.7s cubic-bezier(0.2, 1.1, 0.4, 1) backwards; }
+.tour .pl-team-right { animation: pl-team-r 0.7s cubic-bezier(0.2, 1.1, 0.4, 1) 0.15s backwards; }
+@keyframes pl-team-l { from { transform: translateX(-200px); } }
+@keyframes pl-team-r { from { transform: translateX(200px); } }
+.tour .pl-team-arm { transform-origin: 24px -86px; transform: rotate(14deg); animation: pl-five 1.8s ease-in-out 0.9s infinite; }
+.tour .pl-team-right .pl-team-arm { transform: none; animation-name: pl-five-2; }
+@keyframes pl-five { 0%, 62%, 100% { transform: none; } 20% { transform: rotate(-26deg); } 36%, 44% { transform: rotate(14deg); } }
+@keyframes pl-five-2 { 0%, 62%, 100% { transform: rotate(18deg); } 20% { transform: rotate(42deg); } 36%, 44% { transform: none; } }
+.tour .pl-team-clap { transform-origin: 166px 78px; animation: pl-clap 1.8s ease-out 0.9s infinite backwards; }
+@keyframes pl-clap { 0%, 33% { opacity: 0; transform: scale(0.5); } 39% { opacity: 1; } 66%, 100% { opacity: 0; transform: scale(1.35); } }

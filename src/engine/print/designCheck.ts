@@ -53,43 +53,43 @@ interface Blocks {
   cells: Uint8Array;
 }
 
+/** Every height at which an upright ray through a block's middle meets the solid, per column. */
+function columnHits(t: Float32Array, min: P3, [nx, ny]: P3): Map<number, number[]> {
+  // A hair off the round numbers, so no ray runs exactly along an edge.
+  const mid = (k: 0 | 1, i: number) => min[k] + (i + 0.5) * SKIN_MM + (k ? 0.00137 : 0.00071);
+  const from = (k: 0 | 1, v: number) => Math.max(0, Math.floor((v - min[k]) / SKIN_MM - 0.51));
+  const to = (k: 0 | 1, v: number) => Math.min((k ? ny : nx) - 1, Math.ceil((v - min[k]) / SKIN_MM));
+  const hits = new Map<number, number[]>();
+  for (let i = 0; i < t.length; i += 9) {
+    const [ax, ay, bx, by, cx, cy] = [t[i], t[i + 1], t[i + 3], t[i + 4], t[i + 6], t[i + 7]];
+    const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (Math.abs(area) < 1e-10) continue;
+    const [x0, x1] = [from(0, Math.min(ax, bx, cx)), to(0, Math.max(ax, bx, cx))];
+    const [y0, y1] = [from(1, Math.min(ay, by, cy)), to(1, Math.max(ay, by, cy))];
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const [px, py] = [mid(0, x), mid(1, y)];
+      const u = ((bx - px) * (cy - py) - (by - py) * (cx - px)) / area;
+      const v = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area;
+      if (u < 0 || v < 0 || u + v > 1) continue;
+      const z = u * t[i + 2] + v * t[i + 5] + (1 - u - v) * t[i + 8];
+      hits.set(y * nx + x, [...(hits.get(y * nx + x) ?? []), z]);
+    }
+  }
+  return hits;
+}
+
 /** The union of all solids as little blocks of SKIN_MM (parts may overlap). */
 function toBlocks(parts: Float32Array[], { min, max }: Bounds): Blocks {
   const size = [0, 1, 2].map((k) => Math.max(1, Math.ceil((max[k] - min[k]) / SKIN_MM))) as P3;
   const [nx, ny, nz] = size;
   const cells = new Uint8Array(nx * ny * nz);
-  // A hair off the round numbers, so no ray runs exactly along an edge.
-  const mid = (k: 0 | 1, i: number) => min[k] + (i + 0.5) * SKIN_MM + (k ? 0.00137 : 0.00071);
-  for (const t of parts) {
-    const hits = new Map<number, number[]>();
-    for (let i = 0; i < t.length; i += 9) {
-      const [ax, ay, bx, by, cx, cy] = [t[i], t[i + 1], t[i + 3], t[i + 4], t[i + 6], t[i + 7]];
-      const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-      if (Math.abs(area) < 1e-10) continue;
-      const from = (k: 0 | 1, v: number) => Math.max(0, Math.floor((v - min[k]) / SKIN_MM - 0.51));
-      const to = (k: 0 | 1, v: number) => Math.min(size[k] - 1, Math.ceil((v - min[k]) / SKIN_MM));
-      for (let y = from(1, Math.min(ay, by, cy)); y <= to(1, Math.max(ay, by, cy)); y++) {
-        for (let x = from(0, Math.min(ax, bx, cx)); x <= to(0, Math.max(ax, bx, cx)); x++) {
-          const [px, py] = [mid(0, x), mid(1, y)];
-          const u = ((bx - px) * (cy - py) - (by - py) * (cx - px)) / area;
-          const v = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area;
-          if (u < 0 || v < 0 || u + v > 1) continue;
-          const key = y * nx + x;
-          const z = u * t[i + 2] + v * t[i + 5] + (1 - u - v) * t[i + 8];
-          const list = hits.get(key);
-          if (list) list.push(z);
-          else hits.set(key, [z]);
-        }
-      }
-    }
-    for (const [key, list] of hits) {
-      if (list.length % 2) continue;
-      list.sort((a, b) => a - b);
-      for (let k = 0; k < list.length; k += 2) {
-        const low = Math.max(0, Math.ceil((list[k] - min[2]) / SKIN_MM - 0.5));
-        const high = Math.min(nz - 1, Math.floor((list[k + 1] - min[2]) / SKIN_MM - 0.5));
-        for (let z = low; z <= high; z++) cells[z * nx * ny + key] = 1;
-      }
+  for (const t of parts) for (const [key, list] of columnHits(t, min, size)) {
+    if (list.length % 2) continue;
+    list.sort((a, b) => a - b);
+    for (let k = 0; k < list.length; k += 2) {
+      const low = Math.max(0, Math.ceil((list[k] - min[2]) / SKIN_MM - 0.5));
+      const high = Math.min(nz - 1, Math.floor((list[k + 1] - min[2]) / SKIN_MM - 0.5));
+      for (let z = low; z <= high; z++) cells[z * nx * ny + key] = 1;
     }
   }
   return { size, cells };
@@ -110,6 +110,9 @@ function floors({ size: [nx, ny, nz], cells }: Blocks): Array<{ all: number; ski
   });
 }
 
+/** The 27 steps to a block and everything touching it. */
+const NEAR: P3[] = [-1, 0, 1].flatMap((z) => [-1, 0, 1].flatMap((y) => [-1, 0, 1].map((x): P3 => [x, y, z])));
+
 function countLumps({ size: [nx, ny, nz], cells }: Blocks): number {
   const seen = new Uint8Array(cells.length);
   let lumps = 0;
@@ -122,11 +125,11 @@ function countLumps({ size: [nx, ny, nz], cells }: Blocks): number {
       const i = todo.pop() ?? 0;
       count++;
       const [x, y, z] = [i % nx, Math.floor(i / nx) % ny, Math.floor(i / (nx * ny))];
-      for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      for (const [dx, dy, dz] of NEAR) {
         const [a, b, c] = [x + dx, y + dy, z + dz];
-        if (a < 0 || b < 0 || c < 0 || a >= nx || b >= ny || c >= nz) continue;
         const next = (c * ny + b) * nx + a;
-        if (!cells[next] || seen[next]) continue;
+        const outside = a < 0 || b < 0 || c < 0 || a >= nx || b >= ny || c >= nz;
+        if (outside || !cells[next] || seen[next]) continue;
         seen[next] = 1;
         todo.push(next);
       }

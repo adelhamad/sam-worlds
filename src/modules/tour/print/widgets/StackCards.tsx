@@ -51,9 +51,12 @@ interface CardsProps {
   onGrab: (event: React.PointerEvent<HTMLElement>, id: string) => void;
 }
 
+/** Four fit in one row; more go in two. */
+const columns = (many: number) => (many <= 4 || many > 6 ? 4 : 3);
+
 export function StackCards({ w, d, cards, pile, plastic, disabled, label, onTap, onGrab }: CardsProps) {
   return (
-    <div className="pl-stack-cards" style={{ "--cols": cards.length > 6 ? 4 : Math.min(3, Math.ceil(cards.length / 2)), "--n": cards.length } as CSSProperties}>
+    <div className="pl-stack-cards" style={{ "--cols": columns(cards.length) } as CSSProperties}>
       {cards.map(({ id, cells }, i) => {
         const at = pile.indexOf(id);
         return (

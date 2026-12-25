@@ -93,11 +93,8 @@ export const TICK = {
     },
   },
 
-  /** Opening demos of the lessons (the UI agent owns this section). */
+  /** Lesson shows: `tell` = Pogo's story, beat by beat. */
   meet: {
-    letsGo: "Let’s go!",
-    tryIt: "Try it! Drag the long hand.",
-    tryHour: "Try it! Drag the short hand.",
     intros: {
       hands: { title: "Meet the clock!", lines: ["Short hand: hours.", "Long hand: minutes."], tell: [
         { say: "A clock has a face and hands… but no nose!" },

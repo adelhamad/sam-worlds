@@ -11,7 +11,7 @@ import type { PrintTeachProps } from "../teachProps";
 import { PLASTIC } from "../three/api";
 import { PrintCanvas } from "../three/PrintCanvas";
 import { DrivePad, Numbers } from "./DrivePad";
-import { buildGrid, driveView, layRulers, place, starSpot, type Spot } from "./driveScene";
+import { buildGrid, driveView, layRulers, place, showHeights, starSpot, type Spot } from "./driveScene";
 import { DriveMap } from "./DriveMap";
 import { useLookBack, useView } from "./spaceView";
 import "../art2d/flat.css";
@@ -49,6 +49,9 @@ export function DriveWidget({ payload, question, disabled, onDraft }: WidgetProp
     if (show === "star") view.setStar(starSpot(size, goal));
   }, [view, size, show, goal]);
   useEffect(() => {
+    if (view) showHeights(view, size, !above);
+  }, [view, size, above]);
+  useEffect(() => {
     if (!view) return;
     layRulers(view, size, at);
     void view.setNozzle(place(size, at), 210);
@@ -61,6 +64,7 @@ export function DriveWidget({ payload, question, disabled, onDraft }: WidgetProp
     view.celebrate();
     flatSound.bead(6);
     // The nozzle steps up, and the drop does what plastic in the air does: it falls.
+    later(() => view.removeModel("rz"), 500);
     later(() => void view.setNozzle([x, y, z + 14], 350), 500);
     later(() => void view.moveModel("drop", [x, y, 2.2], 420), 650);
     later(flatSound.done, 1050);

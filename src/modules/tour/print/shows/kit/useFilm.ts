@@ -7,7 +7,7 @@
 //
 // `scenes[beatId]` plays when the beat comes on; `after[beatId]` is the payoff,
 // played when the child has done what the beat asked.
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ShowStageProps } from "../../../show/types";
 import type { PrintViewHandle } from "../../three/api";
 import { startTake, type Register, type Scene } from "./take";
@@ -58,6 +58,9 @@ export function useFilm<A extends object>(props: ShowStageProps, plan: FilmPlan<
     return cut;
   }, [view, beatId, paid, still, plan, show, now]);
 
-  const art = drawn.beat === beatId ? drawn.art : plan.art;
-  return useMemo(() => ({ ...props, art, show, now, view, onView }), [props, art, show, now, view, onView]);
+  // A motion that a touch began may end when the next beat is on: it changes nothing there.
+  const touch = useCallback((patch: Partial<A>) => {
+    if (held.current.beat === beatId) show(patch);
+  }, [beatId, show]);
+  return { ...props, art: drawn.beat === beatId ? drawn.art : plan.art, show: touch, now, view, onView };
 }

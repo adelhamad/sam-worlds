@@ -5,7 +5,8 @@ import { SPACE } from "../../../../strings/print/space";
 import { INK } from "../art2d/ink";
 import { useLoop } from "../art2d/useFlat";
 import { AXES, AXIS_INK, type Spot } from "./driveScene";
-import { iso, IsoPlate, isoBox } from "./spaceIso";
+import { iso, isoBox } from "./spaceGeo";
+import { IsoPlate } from "./spaceIso";
 
 const S = SPACE.drive;
 

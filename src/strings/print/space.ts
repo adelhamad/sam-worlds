@@ -26,7 +26,6 @@ export const SPACE = {
     solved: "Slice by slice, just like a printer!",
     undo: "Take back",
     card: (nth: number) => `Slice card ${nth}`,
-    front: "front",
   },
   slice: {
     help: "Slide the cut up and down.",
@@ -46,7 +45,7 @@ export const SPACE = {
     few: "Hardly any droop. That is the best way!",
     again: "Start over",
     ways: { left: "Tip it left", right: "Tip it right", front: "Tip it to the front", back: "Tip it to the back" },
-    before: "Lots of posts",
+    before: "Needs posts",
     after: "No posts!",
     afterFew: "Fewest posts",
   },

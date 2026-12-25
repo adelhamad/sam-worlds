@@ -8,6 +8,7 @@ import { HOME } from "../../strings/home";
 import { STAMP_GOAL } from "../../state/tour";
 import { TOUR } from "../../strings/tour";
 import { Glyph, Icon } from "../icons/Icon";
+import { ParentPrint } from "./ParentPrint";
 import { ParentShows } from "./ParentShows";
 
 // ParentSection draws world icons through this re-export (it is at its line cap).
@@ -222,6 +223,7 @@ export function TourControls() {
         collect its Star Dust once more. Star Dust already earned is kept.
       </p>
       <ParentShows />
+      <ParentPrint />
       <QuestControls />
       <ReminderNote />
     </section>

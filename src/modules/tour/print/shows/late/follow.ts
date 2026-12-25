@@ -13,3 +13,18 @@ export async function follow<A, T>(take: Take<A>, read: (art: A) => T, act: (now
     await take.wait(0);
   }
 }
+
+/** Follows a number softly: `put` gets every place on its way there. */
+export async function glide<A>(take: Take<A>, read: (art: A) => number, put: (now: number) => void): Promise<never> {
+  let at = read(take.art());
+  put(at);
+  for (;;) {
+    const goal = read(take.art());
+    if (goal !== at) {
+      at = take.still || Math.abs(goal - at) < 0.02 ? goal : at + (goal - at) * 0.24;
+      put(at);
+    }
+    await new Promise((next) => { requestAnimationFrame(next); });
+    await take.wait(0);
+  }
+}

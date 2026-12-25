@@ -1,0 +1,112 @@
+/* My Chess Set: check, print, save, ask and the whole set. */
+
+/* ---------- lamps ---------- */
+.pl-st-says { display: flex; align-items: center; gap: 8px; min-height: 56px; }
+.tour .pl-st-says p { margin: 0; font-size: 18px; font-weight: 900; line-height: 1.2; text-wrap: balance; }
+.pl-st-lamps { width: 100%; margin: 0; padding: 0; display: grid; gap: 5px; list-style: none; }
+.pl-st-lamp { display: flex; align-items: center; gap: 6px; padding-right: 6px; border-radius: 16px; background: #2c2166; border: 2px solid transparent; }
+.tour .pl-st-lamp > button:first-child { flex: 1; min-width: 0; min-height: 48px; padding: 4px 8px; display: flex; align-items: center; gap: 10px; border: 0; background: none; color: #a99ddb; font: inherit; font-size: 17px; line-height: 1.15; text-align: left; cursor: pointer; }
+.pl-st-lamp-text { display: grid; gap: 2px; }
+.pl-st-lamp-text b { font-weight: 900; }
+.pl-st-lamp-text small { font-size: 15px; font-weight: 700; line-height: 1.2; color: #ffe2b5; text-wrap: pretty; }
+.tour .pl-st-lamp:is(.is-green, .is-amber) > button:first-child { color: var(--t-ink); }
+.pl-st-lamp.is-amber { background: #4a3413; }
+.pl-st-lamp.is-picked { border-color: #fff; }
+.pl-st-bulb { flex: none; }
+.pl-st-bulb .is-glow { fill: transparent; }
+.pl-st-bulb .is-glass { fill: #4b4083; stroke: #120e30; stroke-width: 2.6; }
+.is-green .is-glass { fill: var(--t-yes); }
+.is-green .is-glow { fill: rgba(123, 220, 74, 0.28); }
+:is(.is-amber, .pl-st-ambernote) .is-glass { fill: var(--t-almost); }
+:is(.is-amber, .pl-st-ambernote) .is-glow { fill: rgba(255, 180, 84, 0.32); }
+.pl-st-lamp:is(.is-green, .is-amber) .pl-st-bulb { animation: t-pop 0.32s ease; }
+.tour .pl-st-fix { flex: none; min-height: 48px; padding: 4px 12px; font-size: 16px; }
+
+/* ---------- watch it print ---------- */
+.pl-st-stage.is-printer { background: radial-gradient(80% 70% at 50% 40%, #3f4a93, #20245a); }
+.pl-st-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 8px; }
+.pl-st-facts span { min-height: 40px; padding: 4px 13px 4px 9px; display: inline-flex; align-items: center; gap: 7px; box-sizing: border-box; border-radius: 13px; background: #2c2166; font-size: 17px; font-weight: 900; white-space: nowrap; }
+.is-print .pl-st-control { min-height: 84px; }
+/* the layer slider: a stack of thin lines instead of millimetres */
+.is-print .pl-st-bar { background: repeating-linear-gradient(90deg, #ff9f43 0 5px, #e98527 5px 7px); border-color: #a9560f; }
+.pl-st-progress { width: 100%; height: 26px; box-sizing: border-box; border-radius: 13px; background: #0c1330; border: 4px solid #0c1330; overflow: hidden; }
+.pl-st-progress span { display: block; height: 100%; border-radius: 9px; background: #ff9f43; transform-origin: 0 50%; }
+
+/* ---------- papers: save, ask, the set ---------- */
+.pl-st-paper { flex: 1 1 0; min-height: 0; overflow: hidden auto; width: min(100%, 680px); box-sizing: border-box; margin: 0 auto; padding: 8px 16px 18px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+/* In the middle when there is room. Not with margins on the children: a pressed button changes its own and would jump away. */
+.pl-st-paper::before, .pl-st-paper::after { content: ""; flex: 1 0 0; margin: -7px 0; }
+.pl-st-paper > * { flex: none; }
+.tour .pl-st-paper h2 { margin: 0; font-size: 26px; font-weight: 900; line-height: 1.12; text-wrap: balance; }
+.tour .pl-st-paper > p { margin: 0; max-width: 30em; font-size: 18px; line-height: 1.3; text-align: center; text-wrap: balance; }
+.pl-st-gate { gap: 18px; text-align: center; }
+.pl-st-hands { width: min(60vw, 280px); height: auto; }
+
+.pl-st-save-file { width: 100%; display: flex; align-items: center; gap: 14px; }
+.pl-st-save-piece { flex: 0 0 30%; min-width: 0; height: min(30dvh, 300px); }
+.pl-st-save-do { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.tour .pl-st-big { min-height: 68px; font-size: 22px; line-height: 1.1; text-align: left; }
+.pl-st-big span { display: grid; gap: 2px; }
+.pl-st-big small { font-size: 15px; font-weight: 800; }
+.tour .pl-st-ambernote { min-height: 48px; padding: 4px 14px 4px 6px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 14px; background: #4a3413; color: #ffe2b5; font: inherit; font-size: 15px; line-height: 1.2; text-align: left; cursor: pointer; }
+.pl-st-ambernote b { font-weight: 900; color: var(--t-almost); text-decoration: underline; }
+.tour .pl-st-result { margin: 0; font-size: 17px; font-weight: 900; line-height: 1.25; color: var(--t-yes); }
+.pl-st-printed { display: flex; align-items: center; gap: 10px; font-size: 19px; line-height: 1.2; color: var(--t-yes); }
+.pl-st-sure { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.tour .pl-st-sure p { margin: 0; width: 100%; font-size: 18px; font-weight: 900; }
+.tour .pl-st-sure .tbtn { font-size: 17px; padding-inline: 14px; }
+.pl-st-card { width: 100%; box-sizing: border-box; padding: 14px 18px 16px; border-radius: 20px; background: #f6efdc; color: #2b2347; }
+.pl-st-card h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 900; }
+.pl-st-card ol { margin: 0; padding-left: 1.3em; display: grid; gap: 5px; font-size: 16px; font-weight: 600; line-height: 1.35; }
+
+.pl-st-letter { width: 100%; box-sizing: border-box; padding: 16px 20px; display: grid; gap: 9px; border-radius: 20px; background: #f6efdc; color: #2b2347; }
+.tour .pl-st-letter p { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.36; }
+.pl-st-letter mark { padding: 1px 8px 2px; border-radius: 9px; background: #ffd98a; color: inherit; font-weight: 900; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pl-st-letter mark.is-tall { background: #b9d4ff; }
+.pl-st-letter mark.is-wide { background: #bff0cf; }
+.pl-st-letter mark.is-base { background: #ffc9b8; }
+.pl-st-letter mark.is-neck { background: #dccfff; }
+.pl-st-letter mark.is-notches { background: #ffd0e2; }
+/* The request may scroll; its buttons stay in sight. */
+.pl-st-paper.pl-st-ask { overflow: hidden; gap: 10px; }
+.pl-st-ask > .pl-st-letter { flex: 0 1 auto; min-height: 0; overflow: hidden auto; }
+.pl-st-row { display: flex; justify-content: center; gap: 10px; }
+.tour .pl-st-row .tbtn { padding-inline: 16px; font-size: 18px; white-space: nowrap; }
+
+.pl-st-kinds { width: 100%; margin: 0; padding: 0; display: grid; gap: 8px; list-style: none; }
+.pl-st-kinds li { display: grid; grid-template-columns: 62px 52px 1fr auto auto; align-items: center; gap: 10px; padding: 6px 8px 6px 14px; border-radius: 18px; background: #2c2166; font-size: 19px; }
+.pl-st-kinds .pl-st-drawn { height: 60px; width: 52px; }
+.pl-st-kinds .is-locked { background: #211a4a; color: #a99ddb; }
+.pl-st-times { font-size: 30px; font-weight: 900; white-space: nowrap; }
+.pl-st-kinds li .tbtn { grid-column: 5; }
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .tour .pl-st-says p { font-size: 22px; }
+  .tour .pl-st-lamp > button:first-child { min-height: 54px; font-size: 20px; }
+  .pl-st-lamp-text small { font-size: 17px; }
+  .pl-st-facts span { font-size: 20px; min-height: 48px; }
+  .pl-st-paper { gap: 22px; }
+  .tour .pl-st-paper h2 { font-size: 34px; }
+  .tour .pl-st-paper > p { font-size: 21px; }
+  .tour .pl-st-letter p { font-size: 21px; }
+  .pl-st-card ol { font-size: 18px; }
+  .pl-st-kinds .pl-st-drawn { height: 88px; width: 70px; }
+  .pl-st-kinds li { grid-template-columns: 84px 74px 1fr auto auto; font-size: 23px; }
+}
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .pl-st-panel.is-check { gap: 3px; }
+  .pl-st-says { min-height: 44px; }
+  .pl-st-says .pogo { width: 42px !important; height: 42px !important; }
+  .tour .pl-st-says p { font-size: 16px; }
+  .pl-st-lamps { gap: 3px; min-height: 0; overflow-y: auto; }
+  .tour .pl-st-lamp > button:first-child { padding-block: 0; min-height: 48px; font-size: 16px; }
+  .pl-st-lamp-text small { font-size: 14px; }
+  .is-print .pl-st-control { min-height: 66px; }
+  .pl-st-ask h2, .pl-st-ask > p:not(.pl-st-help) { display: none; }
+  .pl-st-paper.pl-st-ask { gap: 6px; padding-block: 0 6px; }
+  .pl-st-gate { gap: 8px; }
+  .pl-st-hands { width: 130px; }
+  .pl-st-paper { width: min(100%, 780px); }
+  .pl-st-save-piece { height: 200px; }
+  .pl-st-kinds { grid-template-columns: 1fr 1fr; }
+}

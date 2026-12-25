@@ -1,5 +1,6 @@
 // Settings round-trip: one place owns the SettingsRow defaults and writes.
 import { db, type SettingsRow } from "../engine/save/db";
+import { readStudio } from "../engine/print/design";
 import { NO_COUNTERS } from "../engine/quests/daily";
 import { withWorldDefaults } from "./gates";
 import type { GameStore } from "./store";
@@ -32,6 +33,7 @@ export function persistSettings(get: () => GameStore): void {
     tourLastDay: s.tourLastDay,
     shows: s.shows,
     showsMaySkip: s.showsMaySkip,
+    printStudio: s.printStudio,
     questDay: s.questDay,
     questCounters: s.questCounters,
     questClaimed: s.questClaimed,
@@ -112,6 +114,7 @@ export function settingsState(settings: SettingsRow | undefined) {
     ...giftSettings(settings),
     ...tourSettings(settings),
     ...showSettings(settings),
+    printStudio: readStudio(settings?.printStudio),
     ...questSettings(settings),
     ...voiceSettings(settings),
     enabledWorlds: withWorldDefaults(settings?.enabledWorlds),

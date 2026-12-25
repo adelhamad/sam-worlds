@@ -1,0 +1,75 @@
+/* print-code: both models above, the program below (beside them lying down). */
+.tour .pl-code-in {
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --type: clamp(13px, 3.95cqw, 15px);
+  --dial: 48px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.tour .pl-code-3d { flex: 1 1 0; max-height: 540px; }
+.tour .pl-code-card { flex: none; width: 100%; display: flex; flex-direction: column; gap: 5px; padding: 8px; border-radius: 20px; background: #0a1330; border: 2px solid var(--t-line-deep); border-bottom-width: 5px; }
+.tour .pl-code-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 1ch;
+  padding: 3px 6px 3px 10px;
+  border-radius: 12px;
+  border-left: 6px solid var(--line);
+  background: color-mix(in srgb, var(--line) 9%, transparent);
+  font-family: var(--mono);
+  font-size: var(--type);
+  font-weight: 700;
+  line-height: 1.5;
+  transition: background 0.2s ease;
+}
+.tour .pl-code-line.is-active { background: color-mix(in srgb, var(--line) 24%, transparent); }
+.tour .pl-code-bit { display: inline-flex; align-items: center; white-space: pre; }
+.tour .pl-code-shape { color: var(--line); filter: brightness(1.18); font-weight: 800; }
+.tour .pl-code-word { color: #9fc0ff; font-weight: 700; }
+.tour .pl-code-mark { color: #8fa0cf; }
+.tour .pl-code-name { color: #dfe7ff; }
+.tour .pl-code-num { position: relative; display: inline-grid; justify-items: center; color: #fff; }
+.tour .pl-code-num small, .tour .pl-code-value small { font-size: 11px; line-height: 0.9; color: #9fb3de; }
+.tour .pl-code-dial { display: inline-flex; margin-inline: 2px; border-radius: 14px; background: var(--t-surface-2); border-bottom: 4px solid var(--t-line-deep); overflow: hidden; }
+.tour .pl-code-dial button { min-width: var(--dial); height: var(--dial); padding: 0; display: grid; place-items: center; border: 0; background: none; color: var(--t-go); font: inherit; cursor: pointer; touch-action: manipulation; }
+.tour .pl-code-dial button:active:not(:disabled) { background: #0f3a55; }
+.tour .pl-code-dial button:disabled { color: #48609a; cursor: default; }
+.tour .pl-code-dial .pl-code-value { min-width: 0; width: 30px; align-content: center; background: #f4f0e2; color: #1b2447; font-family: var(--t-font); font-size: 23px; line-height: 1; }
+.tour .pl-code-dial .pl-code-value:disabled { color: #1b2447; }
+.tour .pl-code-dial.is-active .pl-code-value { background: #ffe08f; }
+.tour .pl-code-value small { color: #6b5a2a; }
+.tour .pl-code-value b { animation: t-pop 0.25s ease; }
+.tour .pl-code.is-won .pl-help { color: var(--t-yes); }
+
+/* the striped tape: one stripe = one block */
+.tour .pl-code-tape path { fill: none; stroke-linecap: butt; }
+.tour .pl-code-tape .is-rim { stroke: #14204a; stroke-width: 11; stroke-linecap: round; }
+.tour .pl-code-tape .is-light { stroke: #fff; stroke-width: 7; }
+.tour .pl-code-tape .is-dark { stroke: #ff8a3d; stroke-width: 7; }
+.tour .pl-code-tape .is-end { stroke: #fff; stroke-width: 3; }
+
+/* teach */
+.tour .pl-code-teach figure { margin: 0; width: clamp(96px, 34cqw, 180px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tour .pl-code-picture { width: 100%; height: 138px; }
+.tour .pl-code-teach figcaption { font-size: 16px; font-weight: 900; color: var(--t-ink-dim); }
+
+@container (min-width: 560px) and (min-height: 560px) {
+  .tour .pl-code-in { --type: 20px; --dial: 58px; gap: 16px; }
+  .tour .pl-code-card { padding: 14px; gap: 9px; }
+  .tour .pl-code-line { padding: 8px 12px 8px 16px; }
+  .tour .pl-code-dial .pl-code-value { width: 46px; font-size: 30px; }
+  .tour :is(.pl-code-num, .pl-code-value) small { font-size: 14px; }
+}
+@container (min-aspect-ratio: 1 / 1) {
+  .tour .pl-code-in { --type: 13.5px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 322px; gap: 10px; }
+  .tour .pl-code-in .pl-code-3d { height: 100%; max-height: none; grid-template: 1fr 1fr / 1fr; }
+  .tour .pl-code-in .pl-help { display: none; }
+  .tour .pl-code-in .pl-code-card { padding: 5px; gap: 4px; border-width: 0; }
+  .tour .pl-code-in .pl-code-line { padding-block: 1px; line-height: 1.35; }
+}

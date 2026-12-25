@@ -3,7 +3,13 @@
 .tour .pl-film { --dock: 0px; position: absolute; inset: 0; }
 .tour .pl-film.has-dock { --dock: clamp(68px, 17cqh, 112px); }
 .tour .pl-film-view { position: absolute; inset: 0 0 var(--dock); }
-.tour .pl-film-3d { position: absolute; inset: 0; transition: opacity 0.6s ease, filter 0.6s ease; }
+/* in a close-up the 3D fades out towards the wings instead of ending in a hard edge */
+.tour .pl-film-3d {
+  position: absolute; inset: 0; transition: opacity 0.6s ease;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  mask-composite: intersect;
+}
 .tour .pl-film-3d.is-soft { opacity: 0.55; }
 .tour .pl-film-3d.is-dark { opacity: 0.16; }
 .tour .pl-film-3d.is-gone { opacity: 0; }
@@ -82,16 +88,16 @@
 .tour .pl-slide.is-flat .pl-slide-track { width: 100%; height: var(--track); }
 .tour .pl-slide.is-flat .pl-slide-fill { inset: 3px auto 3px 3px; width: calc(var(--p) * 100% - 6px + var(--track) * (1 - var(--p)) * 0.5); }
 .tour .pl-slide.is-flat .pl-slide-thumb { left: calc(var(--p) * 100%); top: 50%; translate: -50% -56%; }
-.tour .pl-slide.is-flat .pl-slide-mark { left: calc(var(--m) * 100%); top: calc(100% + 9px); translate: -50% 0; }
-.tour .pl-slide.is-flat .pl-slide-mark i { left: 50%; top: -9px; width: 4px; height: 8px; translate: -50% 0; }
+.tour .pl-slide.is-flat .pl-slide-mark { left: calc(var(--m) * 100%); top: calc(50% + var(--thumb) / 2 + 3px); translate: -50% 0; }
+.tour .pl-slide.is-flat .pl-slide-mark i { left: 50%; bottom: 100%; width: 4px; height: calc((var(--thumb) - var(--track)) / 2); translate: -50% 0; }
 /* standing */
 .tour .pl-slide.is-upright { flex-direction: column; height: 100%; }
 .tour .pl-slide.is-upright .pl-slide-hit { width: max(60px, var(--thumb)); padding-block: calc(var(--thumb) / 2); box-sizing: border-box; min-height: 0; }
 .tour .pl-slide.is-upright .pl-slide-track { height: 100%; width: var(--track); }
 .tour .pl-slide.is-upright .pl-slide-fill { inset: auto 3px 3px; height: calc(var(--p) * 100% - 3px + var(--track) * (1 - var(--p)) * 0.5); }
 .tour .pl-slide.is-upright .pl-slide-thumb { left: 50%; bottom: calc(var(--p) * 100%); translate: -50% 46%; }
-.tour .pl-slide.is-upright .pl-slide-mark { bottom: calc(var(--m) * 100%); right: calc(100% + 13px); translate: 0 50%; }
-.tour .pl-slide.is-upright .pl-slide-mark i { top: 50%; right: -11px; height: 4px; width: 9px; translate: 0 -50%; }
+.tour .pl-slide.is-upright .pl-slide-mark { bottom: calc(var(--m) * 100%); right: calc(50% + var(--thumb) / 2 + 5px); translate: 0 50%; }
+.tour .pl-slide.is-upright .pl-slide-mark i { top: 50%; left: calc(100% + 3px); height: 4px; width: calc((var(--thumb) - var(--track)) / 2); translate: 0 -50%; }
 /* a slider at the side of the picture */
 .tour .pl-side { position: absolute; top: 3%; bottom: 3%; right: 0; display: flex; }
 .tour .pl-side.is-left { right: auto; left: 0; }

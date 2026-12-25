@@ -76,10 +76,8 @@ export const CHECKERS = {
     legendExtra: "Not this one",
   },
 
-  /** Lesson opening demos ("Meet the Checkers"). */
+  /** Lesson shows ("Meet the Checkers"): `tell` = Pogo's story, beat by beat. */
   meet: {
-    letsGo: "Let's go!",
-    tryIt: "Your turn: drag it to a dot!",
     intro: {
       board: {
         title: "Checkers live on dark squares!",

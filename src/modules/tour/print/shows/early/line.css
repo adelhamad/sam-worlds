@@ -1,0 +1,37 @@
+/* Film "line" */
+.tour .pl-line-pad { position: absolute; inset: 0; border: none; background: none; cursor: crosshair; touch-action: none; outline-offset: -4px; -webkit-tap-highlight-color: transparent; }
+.tour .pl-line-glass { position: absolute; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; border: clamp(8px, 2.6cqmin, 15px) solid var(--t-gold); box-shadow: 0 6px 0 var(--t-gold-deep), 0 0 0 200cqmax rgba(4, 10, 28, 0.55), inset 0 0 0 4px rgba(255, 255, 255, 0.14); box-sizing: border-box; animation: pl-glass 0.6s cubic-bezier(0.2, 1.2, 0.4, 1) backwards; }
+@keyframes pl-glass { from { opacity: 0; transform: scale(1.6); } }
+.tour .pl-line-hint { position: absolute; width: 0; height: 0; animation: pl-round 2.6s linear infinite; }
+.tour .pl-line-hint .pl-finger { transform: translate(-46%, calc(var(--r) - 8px)); }
+.tour .pl-line-hint { transform-origin: 0 0; }
+.tour .pl-line-hint .pl-finger { transform-origin: 46% 8px; animation: pl-upright 2.6s linear infinite; }
+@keyframes pl-upright { from { rotate: 0deg; } to { rotate: 230deg; } }
+@keyframes pl-round { 0% { transform: rotate(0); opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { transform: rotate(-230deg); opacity: 0; } }
+.tour .pl-line-beam { position: absolute; height: 52%; translate: -50% -100%; background: linear-gradient(to top, rgba(255, 226, 138, 0.95), rgba(255, 226, 138, 0)); clip-path: polygon(24% 100%, 76% 100%, 100% 0, 0 0); animation: pl-glow 1.1s ease-in-out infinite alternate; }
+.tour .pl-line-heat { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; }
+
+.tour .pl-rice { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(92cqw, 128cqh); }
+.tour .pl-rice svg { display: block; width: 100%; overflow: visible; filter: drop-shadow(0 10px 14px rgba(2, 6, 18, 0.5)); }
+.tour .pl-rice-grain { animation: pl-from-left 0.8s cubic-bezier(0.2, 1.1, 0.4, 1) backwards; }
+.tour .pl-rice-line path { stroke-dasharray: 260; animation: pl-line-in 1.3s ease-out 0.9s backwards; }
+.tour .pl-rice-size { animation: pl-pop 0.5s ease 2.2s backwards; transform-origin: 288px 110px; }
+@keyframes pl-from-left { from { transform: translateX(-120%) rotate(-60deg); } }
+@keyframes pl-line-in { from { stroke-dashoffset: 260; } }
+.tour .pl-rice-a, .tour .pl-rice-b { position: absolute; left: 9%; }
+.tour .pl-rice-a { top: -7%; }
+.tour .pl-rice-b { top: 91%; }
+
+.tour .pl-fan { position: absolute; right: 0; top: 2%; width: clamp(88px, 30cqmin, 170px); aspect-ratio: 1; border: none; padding: 0; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tour .pl-fan > svg:first-child { width: 100%; display: block; animation: pl-nod 1.2s ease-in-out infinite; }
+.tour .pl-fan.is-done > svg:first-child { animation: none; }
+.tour .pl-fan:active > svg:first-child { transform: scale(0.94); }
+@keyframes pl-nod { 50% { transform: translateY(-6px) rotate(-3deg); } }
+.tour .pl-fan-blades { transform-origin: 60px 57px; }
+.tour .pl-fan.is-on .pl-fan-blades { animation: pl-spin 0.35s linear infinite; }
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+.tour .pl-fan-wind { position: absolute; right: 82%; top: 62%; width: 130%; opacity: 0; rotate: -28deg; }
+.tour .pl-fan.is-on .pl-fan-wind { opacity: 1; }
+.tour .pl-fan-wind path { fill: none; stroke: #dfeaff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.6 1; animation: pl-wind 0.6s linear infinite; }
+@keyframes pl-wind { from { stroke-dashoffset: 0.6; } to { stroke-dashoffset: -1; } }
+@media (prefers-reduced-motion: reduce) { .tour .pl-line-hint { transform: none; opacity: 1; } .tour .pl-fan-wind { opacity: 0 !important; } }

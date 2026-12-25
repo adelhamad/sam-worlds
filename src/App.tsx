@@ -27,6 +27,8 @@ const SoundLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/Sou
 const IconLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/IconLab")) : null;
 // Parent Section → Voices (device voice + the parent's recordings), loaded on demand.
 const VoicesPage = lazy(() => import("./ui/voices/VoicesPage").then((m) => ({ default: m.VoicesPage })));
+// Print Lab's studio, My Chess Set.
+const Studio = lazy(() => import("./modules/tour/print/studio/Studio"));
 const WriteLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/WriteLab")) : null;
 
 /** Each screen starts at the top — no inherited scroll position. */
@@ -136,6 +138,7 @@ export default function App() {
           <Route key={course.path} path={course.path} element={<TourPath />} />,
           <Route key={`${course.path}/lesson`} path={`${course.path}/lesson/:stageId`} element={<TourLesson />} />,
         ])}
+        <Route path="/print/studio" element={<Suspense fallback={null}><Studio /></Suspense>} />
         {KitLab && <Route path="/tour/lab/kit" element={<Suspense fallback={null}><KitLab /></Suspense>} />}
         {LangLab && <Route path="/tour/lab/lang" element={<Suspense fallback={null}><LangLab /></Suspense>} />}
         {CodeLab && <Route path="/tour/lab/code" element={<Suspense fallback={null}><CodeLab /></Suspense>} />}

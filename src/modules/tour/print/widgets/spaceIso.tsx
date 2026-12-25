@@ -5,17 +5,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Vox } from "../../../../engine/print/types";
 import { cellsOf, drooping, filled } from "../../../../engine/print/vox";
 import { INK, type Plastic } from "../art2d/ink";
-
-type P3 = [number, number, number];
-const [TURN, LIFT] = [(30 * Math.PI) / 180, (25 * Math.PI) / 180];
-const [CT, ST, CL, SL] = [Math.cos(TURN), Math.sin(TURN), Math.cos(LIFT), Math.sin(LIFT)];
-export const UNIT = 40;
-
-/** Block units → drawing units (y down), like the "hero" look. */
-export function iso([x, y, z]: P3): [number, number] {
-  return [(x * CT + y * ST) * UNIT, -(z * CL + (y * CT - x * ST) * SL) * UNIT];
-}
-export const isoPath = (points: P3[]): string => points.map((point) => iso(point).map((n) => n.toFixed(1)).join(",")).join(" ");
+import { isoBox, isoPath, type P3 } from "./spaceGeo";
 
 /** A box from corner `a` with `size`: its three faces that can be seen. */
 export function IsoBox({ a: [x, y, z], size: [w, d, h], paint: [front, side, top], line = 2 }: { a: P3; size: P3; paint: readonly [string, string, string]; line?: number }) {
@@ -39,16 +29,6 @@ export function IsoPlate({ w, d, rim = 0.7 }: { w: number; d: number; rim?: numb
       <IsoBox a={[-rim, -rim, -0.28]} size={[w + rim * 2, d + rim * 2, 0.28]} paint={paint} />
     </g>
   );
-}
-
-/** Frame that holds the plate and `h` layers. */
-export function isoBox(w: number, d: number, h: number, rim = 0.7): string {
-  const corners: P3[] = [];
-  for (const x of [-rim, w + rim]) for (const y of [-rim - 0.4, d + rim]) for (const z of [-0.3, h]) corners.push([x, y, z]);
-  const spots = corners.map(iso);
-  const [xs, ys] = [spots.map((s) => s[0]), spots.map((s) => s[1])];
-  const [left, top] = [Math.min(...xs) - 4, Math.min(...ys) - 6];
-  return [left, top, Math.max(...xs) + 4 - left, Math.max(...ys) + 4 - top].map((n) => n.toFixed(1)).join(" ");
 }
 
 const AMBER: Plastic = ["#ffb454", "#c47a1e", "#ffd79a"];

@@ -107,7 +107,7 @@ export const PRINT_SHOWS: Record<PrintIntroKey, PrintShowScript> = {
     title: "Tip It Over",
     beats: [
       { id: "t", say: "This letter T has two arms with nothing below.", mood: "think" }, // T standing, arms amber
-      { id: "tip", say: "What if we lay it down?", ask: "Tip it on its side… or its head!" }, // tip buttons; drooping blocks amber → none
+      { id: "tip", say: "What if we lay it down?", ask: "Tip it till no orange is left!" }, // tip buttons; drooping blocks amber → none
       { id: "wow", say: "No arms in the air! Same T, no trouble.", mood: "wow" }, // prints cleanly
       { id: "free", say: "Turning it costs nothing. Thinking first saves plastic!" }, // pile of support plastic saved
       { id: "you", say: "Makers always ask: which side goes down?", ask: "Tip the table the smart way!" }, // table: legs up is best
@@ -260,7 +260,7 @@ export const PRINT_SHOWS: Record<PrintIntroKey, PrintShowScript> = {
       { id: "sure", say: "The AI says: done! It sounds very sure.", mood: "happy" }, // helper presents a bishop proudly
       { id: "but", say: "But is it right? Turn it and look.", ask: "Drag to look all around!" }, // gap under the head appears
       { id: "float", say: "The head is floating! Plastic cannot do that.", mood: "wow" }, // gap blinks amber
-      { id: "tell", say: "AI makes mistakes. So say what to change.", ask: "Send: the head must touch the neck!" }, // head drops onto the neck, click
+      { id: "tell", say: "AI makes mistakes. So say what to change.", ask: "Send the fix!" }, // head drops onto the neck, click
       { id: "boss", say: "You check. You decide. You are the maker!", mood: "proud" }, // Sam's medal
     ],
   },
@@ -292,7 +292,7 @@ export const PRINT_SHOWS: Record<PrintIntroKey, PrintShowScript> = {
       { id: "day", say: "Today is print day. Let's get ready, like a pilot!", mood: "hero" }, // checklist board
       { id: "check", say: "Plate clean? Plastic loaded? Grown-up here?", ask: "Tick all three!" }, // three ticks
       { id: "watch", say: "Watch the first layer. If it sticks, smile!", ask: "Press start!" }, // printer prints his knight/king
-      { id: "wait", say: "Good things take time. A pawn may need an hour." }, // clock spins calmly, sun moves over the workshop
+      { id: "wait", say: "Good things take time. A chess piece may need an hour." }, // clock spins calmly, sun moves over the workshop
       { id: "hand", say: `Cool? Take it off. ${sam}, you MADE this!`, mood: "starry" }, // the piece lands on the full chess set
     ],
   },

@@ -83,6 +83,12 @@ function mapBox(points: number[][]): [number, number, number, number] {
   return [place(xs, w, 360), place(ys, h, 180), w, h];
 }
 
+/** Flag size (% of the map's width): smaller when two countries are neighbours, so no flag hides another. */
+function pinSize(points: number[][], w: number): number {
+  const gaps = points.flatMap(([ax, ay], i) => points.slice(i + 1).map(([bx, by]) => Math.max(Math.abs(ax - bx), 1.4 * Math.abs(ay - by))));
+  return Math.min(13, Math.max(6, (Math.min(...gaps, w) / w) * 100 * 0.9));
+}
+
 /** The plane hops from country to country and drops a flag on each. */
 function Flight({ codes, still }: { codes: string[]; still: boolean }) {
   const points = codes.map((code) => COUNTRY_BY_CODE.get(code)?.worldPoint ?? [180, 90]);
@@ -97,7 +103,7 @@ function Flight({ codes, still }: { codes: string[]; still: boolean }) {
     el.animate([{ left: "-12%", top: "90%", offset: 0 }, ...frames, { left: "112%", top: "4%", offset: 1 }], { duration: steps * 1100, easing: "ease-in-out", fill: "both" });
   };
   return (
-    <div className="mi-map" style={{ aspectRatio: `${w} / ${h}`, "--map": w / h } as CSSProperties}>
+    <div className="mi-map" style={{ aspectRatio: `${w} / ${h}`, "--map": w / h, "--pin": pinSize(points, w) } as CSSProperties}>
       <svg viewBox={`${x} ${y} ${w} ${h}`} aria-hidden="true">
         <path d={WORLD_PATH} fill="#7ccf8f" stroke="#2f6e58" strokeWidth={w / 240} />
         {codes.map((code, i) => <path key={code} className="mi-land" style={at(i)} d={COUNTRY_BY_CODE.get(code)?.worldPath} strokeWidth={w / 200} />)}

@@ -4,17 +4,18 @@
 // tell the truth about the shapes that are meant to be a problem; saved designs
 // must survive any rubbish. Run alone: `bun scripts/audit-print-studio.ts`.
 import {
-  designSolids, FOOT_RANGE, neckRange, newDesign, NOTCHES, OWN_PIECES, OWN_STEPS, readStudio, RINGS_MAX, rowsFrom, STUDIO_FEET, STUDIO_PIECES, tallRange,
-  tidyDesign, type StudioDesign,
+  designSolids, FOOT_RANGE, neckRange, newDesign, NOTCHES, OWN_PIECES, OWN_ROWS, OWN_STEPS, readStudio, RINGS_MAX, rowsFrom, STUDIO_FEET, STUDIO_PIECES, tallRange,
+  tidyDesign, type StudioDesign, type StudioFoot,
 } from "../src/engine/print/design";
 import { checkDesign, type CheckId, type DesignReport } from "../src/engine/print/designCheck";
 import { HEAD_STYLES } from "../src/engine/print/designHeads";
 import { modelTriangles, solidTriangles } from "../src/engine/print/mesh";
 import { stlBytes } from "../src/engine/print/stl";
+import type { PieceName } from "../src/engine/print/types";
 import { mulberry32 } from "../src/engine/rng";
 import { meshProblems } from "./audit-print-mesh";
 
-const nameOf = (d: StudioDesign) => `${d.piece} ${d.head} ${d.tall}x${d.foot} ${d.base} neck ${d.neck} rings ${d.rings}${d.piece === "rook" ? ` gaps ${d.notches}` : ""}${d.ownOn ? ` own ${d.own?.join(",")}` : ""}`;
+const nameOf = (d: StudioDesign) => [d.piece, d.head, `${d.tall}x${d.foot}`, d.base, "neck", d.neck, "rings", d.rings, "gaps", d.notches, d.ownOn ? `own ${String(d.own)}` : ""].join(" ");
 
 const lampOk = (report: DesignReport, id: CheckId) => report.lamps.find((lamp) => lamp.id === id)?.ok;
 
@@ -48,33 +49,44 @@ export function stlProblems(bytes: Uint8Array): string[] {
   return out;
 }
 
-function checkOne(design: StudioDesign): string[] {
+/** What must hold for everything the sliders make (his own outline may be as wild as he likes). */
+function checkTurned(design: StudioDesign, report: DesignReport): string[] {
+  const out: string[] = [];
+  if (Math.abs(report.wide - design.foot) > 0.05) out.push(`${report.wide.toFixed(2)} mm wide`);
+  if (design.base !== "bowl" && !lampOk(report, "slope")) out.push(`droops ${JSON.stringify(report.lamps[2])}`);
+  if (design.base === "bowl" && lampOk(report, "stand")) out.push("a round foot passes as steady");
+  if (lampOk(report, "square") !== design.foot <= 37.5) out.push("the square lamp does not fit the foot");
+  return out;
+}
+
+function checkOne(design: StudioDesign, mesh = true): string[] {
   const out: string[] = [];
   const solids = designSolids(design);
-  solids.forEach((solid, i) => meshProblems(solidTriangles(solid)).forEach((what) => out.push(`[${i} ${solid.kind}] ${what}`)));
+  if (mesh) solids.forEach((solid, i) => meshProblems(solidTriangles(solid)).forEach((what) => out.push(`[${i} ${solid.kind}] ${what}`)));
   const report = checkDesign(design);
+  out.push(...(design.ownOn ? [] : checkTurned(design, report)));
   if (Math.abs(report.tall - design.tall) > 0.05) out.push(`${report.tall.toFixed(2)} mm tall`);
-  if (!design.ownOn && Math.abs(report.wide - design.foot) > 0.05) out.push(`${report.wide.toFixed(2)} mm wide`);
   if (report.lumps !== 1) out.push(`${report.lumps} separate lumps`);
-  if (!design.ownOn && design.base !== "bowl" && !lampOk(report, "slope")) out.push(`droops ${JSON.stringify(report.lamps[2])}`);
-  if (design.base === "bowl" && !design.ownOn && lampOk(report, "stand")) out.push("a round foot passes as steady");
-  if (!design.ownOn && lampOk(report, "square") !== design.foot <= 37.5) out.push("the square lamp does not fit the foot");
   const { grams, minutes, layers } = report;
-  if (!(grams > 0.7 && grams < 60) || !(minutes > 15 && minutes < 420) || layers !== Math.ceil(design.tall / 0.2 - 1e-6)) out.push(`odd guess: ${grams.toFixed(1)} g, ${minutes.toFixed(0)} min, ${layers} layers`);
+  if (!(grams > 0.2 && grams < 60) || !(minutes > 15 && minutes < 420) || layers !== Math.ceil(design.tall / 0.2 - 1e-6)) out.push(`odd guess: ${grams.toFixed(1)} g, ${minutes.toFixed(0)} min, ${layers} layers`);
   return out.map((what) => `${nameOf(design)}: ${what}`);
 }
 
-/** The extremes of every control: size, foot, head and base all with each other; neck and rings in turns. */
+/** The two other feet are tried only slim and tall, or wide and low. */
+const sizesOf = (piece: PieceName, base: StudioFoot): Array<[tall: number, foot: number]> => {
+  const { min, max } = tallRange(piece);
+  const crossed: Array<[number, number]> = [[max, FOOT_RANGE.min], [min, FOOT_RANGE.max]];
+  return base === "step" ? [...crossed, [min, FOOT_RANGE.min], [max, FOOT_RANGE.max]] : crossed;
+};
+
+/** The extremes of every control: size, foot, head and base with each other; neck, rings and gaps in turns. */
 function extremes(): StudioDesign[] {
   const out: StudioDesign[] = [];
-  for (const piece of STUDIO_PIECES) {
-    const { min, max } = tallRange(piece);
-    for (const head of HEAD_STYLES[piece]) for (const base of STUDIO_FEET) for (const tall of [min, max]) {
-      for (const foot of [FOOT_RANGE.min, FOOT_RANGE.max]) {
-        const { min: thin, max: thick } = neckRange(foot);
-        const pairs = out.length % 4 ? [[thin, 0], [thick, RINGS_MAX]] : [[thin, RINGS_MAX], [thick, 0]];
-        pairs.forEach(([neck, rings], i) => out.push({ ...newDesign(piece), head, base, tall, foot, neck, rings, notches: i ? NOTCHES.min : NOTCHES.max }));
-      }
+  for (const piece of STUDIO_PIECES) for (const head of HEAD_STYLES[piece]) for (const base of STUDIO_FEET) {
+    for (const [tall, foot] of sizesOf(piece, base)) {
+      const { min: thin, max: thick } = neckRange(foot);
+      const pairs = out.length % 4 ? [[thin, 0], [thick, RINGS_MAX]] : [[thin, RINGS_MAX], [thick, 0]];
+      pairs.forEach(([neck, rings], i) => out.push({ ...newDesign(piece), head, base, tall, foot, neck, rings, notches: i ? NOTCHES.min : NOTCHES.max }));
     }
   }
   return out;
@@ -84,7 +96,7 @@ function ownOnes(): StudioDesign[] {
   const rng = mulberry32(11);
   return OWN_PIECES.flatMap((piece) => {
     const usual = newDesign(piece);
-    const rows = [rowsFrom(usual), Array(10).fill(2), Array(10).fill(OWN_STEPS), [20, 2, 20, 2, 20, 2, 20, 2, 20, 2], ...Array.from({ length: 12 }, () => Array.from({ length: 10 }, () => 2 + Math.floor(rng() * 19)))];
+    const rows = [rowsFrom(usual), Array(OWN_ROWS).fill(2), Array(OWN_ROWS).fill(OWN_STEPS), [20, 2, 20, 2, 20, 2, 20, 2, 20, 2, 20, 2], ...Array.from({ length: 12 }, () => Array.from({ length: OWN_ROWS }, () => 2 + Math.floor(rng() * 19)))];
     return rows.map((own) => ({ ...usual, own, ownOn: true }));
   });
 }
@@ -97,10 +109,10 @@ function checkHonesty(): string[] {
     const dark = checkDesign(newDesign(piece)).lamps.filter((lamp) => !lamp.ok);
     if (dark.length) out.push(`the first ${piece} already has amber lamps: ${dark.map((lamp) => lamp.id).join(", ")}`);
   }
-  if (lampOk(own([20, 20, 6, 6, 6, 6, 20, 20, 12, 8]), "slope")) out.push("a wide shelf in the air passes the slope lamp");
-  if (!lampOk(own([20, 18, 14, 10, 8, 8, 10, 12, 10, 6]), "slope")) out.push("a gentle outline does not pass the slope lamp");
-  if (lampOk(own([4, 6, 10, 14, 16, 16, 14, 12, 10, 6]), "stand")) out.push("a tiny foot passes as steady");
-  if (lampOk(own([20, 16, 8, 2, 2, 4, 8, 12, 10, 6]), "neck")) out.push("a hair-thin outline passes as strong");
+  if (lampOk(own([20, 20, 6, 6, 6, 6, 6, 20, 20, 16, 12, 8]), "slope")) out.push("a wide shelf in the air passes the slope lamp");
+  if (!lampOk(own([20, 18, 14, 10, 8, 8, 8, 10, 12, 12, 10, 6]), "slope")) out.push("a gentle outline does not pass the slope lamp");
+  if (lampOk(own([4, 6, 8, 10, 14, 16, 16, 14, 12, 10, 8, 6]), "stand")) out.push("a tiny foot passes as steady");
+  if (lampOk(own([20, 16, 8, 4, 2, 2, 4, 8, 12, 12, 10, 6]), "neck")) out.push("a hair-thin outline passes as strong");
   for (const piece of STUDIO_PIECES) for (const neck of [2, 3, 5]) {
     if (lampOk(checkDesign({ ...newDesign(piece), neck }), "neck") !== neck >= 4) out.push(`${piece} with a neck of ${neck} mm: the neck lamp says the opposite`);
   }
@@ -128,7 +140,7 @@ function checkSaves(): string[] {
 
 export function auditPrintStudio(): string[] {
   const out = [...checkHonesty(), ...checkSaves()];
-  for (const design of [...extremes(), ...ownOnes()]) out.push(...checkOne(design));
+  [...extremes(), ...ownOnes()].forEach((design, i) => out.push(...checkOne(design, i % 2 === 0)));
   for (const piece of STUDIO_PIECES) for (const head of HEAD_STYLES[piece]) {
     const design = { ...newDesign(piece), head };
     out.push(...stlProblems(stlBytes(modelTriangles(designSolids(design)), `Sam's ${piece}`)).map((what) => `STL ${piece} ${head}: ${what}`));

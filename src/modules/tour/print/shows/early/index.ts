@@ -2,5 +2,26 @@
 import type { ComponentType } from "react";
 import type { PrintIntroKey } from "../../../../../engine/print/types";
 import type { ShowStageProps } from "../../../show/types";
+import { AxesStage } from "./axes";
+import { GravityStage } from "./gravity";
+import { LayersStage } from "./layers";
+import { LineStage } from "./line";
+import { MachineStage } from "./machine";
+import { PostsStage } from "./posts";
+import { SafetyStage } from "./safety";
+import { SlicerStage } from "./slicer";
+import { ThinStage } from "./thin";
+import { TumbleStage } from "./tumble";
 
-export const EARLY_STAGES: Partial<Record<PrintIntroKey, ComponentType<ShowStageProps>>> = {};
+export const EARLY_STAGES: Partial<Record<PrintIntroKey, ComponentType<ShowStageProps>>> = {
+  machine: MachineStage,
+  axes: AxesStage,
+  line: LineStage,
+  safety: SafetyStage,
+  layers: LayersStage,
+  slicer: SlicerStage,
+  thin: ThinStage,
+  gravity: GravityStage,
+  tumble: TumbleStage,
+  posts: PostsStage,
+};

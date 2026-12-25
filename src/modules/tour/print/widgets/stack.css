@@ -78,10 +78,7 @@
 .tour .pl-stack-teach .pl-teach-side { flex-basis: 120px; }
 
 @container (min-aspect-ratio: 1 / 1) {
-  .tour .pl-stack-views { flex-direction: column; gap: 8px; }
-  .tour .pl-stack-goal { flex: 42 1 0; }
-  .tour .pl-stack-mine { flex: 58 1 0; }
   .tour .pl-stack-side { width: auto; height: 100%; justify-content: center; }
-  .tour .pl-stack-side .pl-help { width: 100%; }
-  .tour .pl-stack-cards { --cols: 2 !important; --rows: calc((var(--n) + 1) / 2); --card: clamp(62px, (100cqh - 64px) / 3.6, 120px); }
+  .tour .pl-stack-side .pl-help { width: 0; min-width: 100%; }
+  .tour .pl-stack-cards { --cols: 2 !important; --card: clamp(58px, (100cqh - 84px) / 4, 120px); gap: 8px; }
 }

@@ -183,9 +183,6 @@ export const CHESS = {
 
   /** Lesson shows ("Meet the Rook"): `lines` = the rule in short, `tell` = Pogo's story, beat by beat. */
   meet: {
-    letsGo: "Let's go!",
-    tryIt: "Drag it to any dot!",
-    again: "Again",
     priceless: "Priceless!",
     points: (n: number) => (n === 1 ? "1 point" : `${n} points`),
     intro: {

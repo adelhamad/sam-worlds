@@ -10,6 +10,7 @@ import type { GameStore } from "../../../state/store";
 import { stampedCount } from "../../../state/tour";
 import { CHESS } from "../../../strings/chess";
 import { TOUR } from "../../../strings/tour";
+import { StudioCard } from "../print/studio/StudioCard";
 import { KingGlyph, PassportGlyph, TrophyGlyph } from "./glyphs";
 import { KeepsakeShelf, type CollectionSheetProps } from "./KeepsakeShelf";
 import { Passport } from "./Passport";
@@ -33,6 +34,8 @@ export interface CourseFamily {
   finishedSub: string;
   /** 0-based lesson slot drawn with the mix-up arrows, if the course has one. */
   mixSlot?: number;
+  /** Something special of this course, between its title and the trail. */
+  Extra?: ComponentType;
 }
 
 const chestsOwned = (state: GameStore, course: Course) =>
@@ -72,6 +75,7 @@ const COURSE_FAMILIES: Record<string, Partial<CourseFamily>> = {
     Glyph: KingGlyph,
     label: CHESS.path.set,
   },
+  print: { Extra: StudioCard },
 };
 
 export function courseFamily(course: Course): CourseFamily {

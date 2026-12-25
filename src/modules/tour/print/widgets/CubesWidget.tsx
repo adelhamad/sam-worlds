@@ -13,7 +13,8 @@ import type { PrintViewHandle, ViewOptions } from "../three/api";
 import { PrintCanvas } from "../three/PrintCanvas";
 import { useDraft, type WidgetProps } from "../../exercises/shared";
 import type { PrintTeachProps } from "../teachProps";
-import { CubesPicture, PlanSign, shadowCells, ShadowPicture, VIEWS, type View } from "./CubesArt";
+import { CubesPicture, PlanSign, ShadowPicture } from "./CubesArt";
+import { shadowCells, VIEWS, type View } from "./cubesGeo";
 import { COLOURS, missOf, printAgain, useTwinTurn } from "./designTwin";
 import "../art2d/flat.css";
 import "./design.css";
@@ -29,10 +30,10 @@ function ShadowCard({ payload, view, fits, onLook }: { payload: CubesPayload; vi
   const { towers, size, maxTall } = payload;
   const name = S[view];
   return (
-    <button type="button" className={`pl-shadow-card ${fits ? "is-fit" : ""}`} data-testid={`pl-look-${view}`} aria-label={fits ? `${S.look(name)}. ${S.fits}` : S.look(name)} onClick={() => onLook(view)}>
+    <button type="button" className={`pl-cubes-shadow-card ${fits ? "is-fit" : ""}`} data-testid={`pl-look-${view}`} aria-label={fits ? `${S.look(name)}. ${S.fits}` : S.look(name)} onClick={() => onLook(view)}>
       <ShadowPicture {...{ towers, size, maxTall, view }} />
-      <span className="pl-shadow-name">{name}</span>
-      {fits && <svg className="pl-shadow-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M6.5 12.5l3.8 3.8L17.5 8.5" /></svg>}
+      <span className="pl-cubes-shadow-name">{name}</span>
+      {fits && <svg className="pl-cubes-shadow-tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M6.5 12.5l3.8 3.8L17.5 8.5" /></svg>}
     </button>
   );
 }
@@ -40,17 +41,17 @@ function ShadowCard({ payload, view, fits, onLook }: { payload: CubesPayload; vi
 /** The squares to tap. Each one rises with its tower. */
 function Plan({ towers, size, disabled, onTap }: { towers: number[]; size: number; disabled: boolean; onTap: (i: number) => void }) {
   return (
-    <div className="pl-plan" style={{ "--n": size } as React.CSSProperties}>
-      <div className="pl-plan-bed">
+    <div className="pl-cubes-plan" style={{ "--n": size } as React.CSSProperties}>
+      <div className="pl-cubes-plan-bed">
         {towers.map((tall, i) => {
           const row = Math.floor(i / size);
           return (
             <button
-              key={i} type="button" className={`pl-plan-spot ${tall ? "is-built" : ""}`} disabled={disabled} data-testid={`pl-tower-${i}`}
+              key={i} type="button" className={`pl-cubes-plan-spot ${tall ? "is-built" : ""}`} disabled={disabled} data-testid={`pl-tower-${i}`}
               aria-label={S.square(row + 1, (i % size) + 1, tall)} onClick={() => onTap(i)}
               style={{ gridColumn: (i % size) + 1, gridRow: size - row, "--tall": tall } as React.CSSProperties}
             >
-              <span key={tall} className="pl-plan-cube">{tall || ""}</span>
+              <span key={tall} className="pl-cubes-plan-cube">{tall || ""}</span>
             </button>
           );
         })}
@@ -72,7 +73,7 @@ export function CubesWidget({ payload, question, disabled, onDraft }: WidgetProp
   const solved = solvedNow(disabled, draft, question.answer);
   const twin = useTwinTurn();
 
-  const options = useMemo<ViewOptions>(() => ({ frame: size * CELL * 0.98 + maxTall * 1.6, focus: maxTall * CELL * 0.4 }), [size, maxTall]);
+  const options = useMemo<ViewOptions>(() => ({ frame: Math.max(size * CELL, maxTall * 7.4), focus: maxTall * CELL * 0.4 }), [size, maxTall]);
   const showGoal = (view: PrintViewHandle) => view.setModel("goal", solidsOf(goal, size, maxTall), { color: COLOURS.goal });
   useEffect(() => {
     if (!mine) return;
@@ -91,7 +92,7 @@ export function CubesWidget({ payload, question, disabled, onDraft }: WidgetProp
     if (taking) next = Math.max(0, now - 1);
     if (next > now) flatSound.bead(next * 3);
     else flatSound.unbead();
-    setTowers(towers.map((tall, at) => (at === i ? next : tall)));
+    setTowers((all) => all.map((tall, at) => (at === i ? next : tall)));
   };
   const clear = () => {
     flatSound.unbead();
@@ -110,20 +111,20 @@ export function CubesWidget({ payload, question, disabled, onDraft }: WidgetProp
   return (
     <div className={`pl pl-flat pl-cubes ${solved ? "is-won" : ""}`} data-testid="print-cubes">
       <div className={`pl-cubes-in ${views ? "is-views" : "is-model"}`}>
-        {views && <div className="pl-shadows">{VIEWS.map((view) => <ShadowCard key={view} payload={payload} view={view} fits={fits(view)} onLook={look} />)}</div>}
-        <div ref={twin} className={`pl-cubes-3d ${views ? "" : "pl-twin"}`}>
-          {!views && <div className="pl-panel"><span className="pl-tag is-goal">{DESIGN.goal}</span><PrintCanvas options={options} onReady={showGoal} label={S.target} /></div>}
-          <div className="pl-panel"><span className="pl-tag">{DESIGN.yours}</span><PrintCanvas options={options} onReady={setMine} label={S.mine} /></div>
+        {views && <div className="pl-cubes-shadows">{VIEWS.map((view) => <ShadowCard key={view} payload={payload} view={view} fits={fits(view)} onLook={look} />)}</div>}
+        <div ref={twin} className={`pl-cubes-3d ${views ? "" : "pl-d-twin"}`}>
+          {!views && <div className="pl-d-view"><span className="pl-d-tag is-goal">{DESIGN.goal}</span><PrintCanvas options={options} onReady={showGoal} label={S.target} /></div>}
+          <div className="pl-d-view"><span className="pl-d-tag">{DESIGN.yours}</span><PrintCanvas options={options} onReady={setMine} label={S.mine} /></div>
         </div>
         <div className="pl-cubes-desk">
           <p className="pl-help" aria-live="polite">{solved ? S.done : help}</p>
           <Plan towers={towers} size={size} disabled={disabled} onTap={tap} />
           <div className="pl-cubes-tools">
-            <div className="pl-mode">
+            <div className="pl-cubes-mode">
               <button type="button" className={taking ? "" : "is-on"} aria-pressed={!taking} disabled={disabled} data-testid="pl-mode-add" onClick={() => setTaking(false)}><Sign plus />{S.add}</button>
               <button type="button" className={taking ? "is-on" : ""} aria-pressed={taking} disabled={disabled} data-testid="pl-mode-take" onClick={() => setTaking(true)}><Sign />{S.take}</button>
             </div>
-            <button type="button" className="tbtn tbtn-ghost pl-clear" disabled={disabled || empty} data-testid="pl-clear" onClick={clear}>{S.clear}</button>
+            <button type="button" className="tbtn tbtn-ghost pl-cubes-clear" disabled={disabled || empty} data-testid="pl-clear" onClick={clear}>{S.clear}</button>
           </div>
         </div>
       </div>
@@ -152,11 +153,13 @@ export function CubesTeach({ payload, submitted }: PrintTeachProps<CubesPayload>
 /** The towers that differ, one after the other, in both pictures. */
 function CopyTeach({ payload, mine }: { payload: CubesPayload; mine: number[] | null }) {
   const { towers, size, explain } = payload;
-  const spots = towers.flatMap((tall, i) => ((mine ? mine[i] !== tall : tall > 0) ? [i] : []));
+  const other = mine ?? towers.map(() => 0);
+  const spots = towers.flatMap((tall, i) => (other[i] === tall ? [] : [i]));
   const lit = spots[useLoop(spots.length, 2600)] ?? 0;
   const goal = towers[lit];
+  const own = mine?.[lit];
   let say = S.noDraft(goal);
-  if (mine) say = goal ? S.towerIs(goal, mine[lit]) : S.empty(mine[lit]);
+  if (own !== undefined) say = goal ? S.towerIs(goal, own) : S.empty(own);
   return (
     <div className="pl-teach pl-cubes-teach">
       <figure><CubesPicture towers={towers} size={size} lit={lit} {...GOAL} /><figcaption>{DESIGN.goal}</figcaption></figure>

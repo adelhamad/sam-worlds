@@ -134,6 +134,7 @@ function CoursePath({ course }: { course: Course }) {
         onFilms={showStages(course).length > 0 ? () => { unlockAudio(); tourSfx.whoosh(); setFilmsOpen(true); } : undefined}
       />
       <h1 className="tp-title-inline">{text.title}</h1>
+      {family.Extra && <family.Extra />}
 
       <div className="tp-trail" ref={trailRef} style={{ height: model.height }}>
         <Landmarks courseId={course.id} model={model} amp={amp} />

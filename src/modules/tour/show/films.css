@@ -4,6 +4,7 @@
 .tour-path .pp-pages.fs-wall {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-auto-rows: max-content;
   align-content: start;
   gap: 14px 12px;
   padding: 16px 14px 20px;

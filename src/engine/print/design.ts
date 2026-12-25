@@ -9,6 +9,9 @@ import type { PieceName, Solid } from "./types";
 
 export const STUDIO_PIECES: PieceName[] = ["pawn", "rook", "bishop", "knight", "queen", "king"];
 
+/** How many of each one player needs. */
+export const SET_COUNT: Record<PieceName, number> = { pawn: 8, rook: 2, bishop: 2, knight: 2, queen: 1, king: 1 };
+
 export const STUDIO_COLORS = ["violet", "coral", "gold", "mint", "sky", "white", "night"] as const;
 export type StudioColor = (typeof STUDIO_COLORS)[number];
 
@@ -56,7 +59,7 @@ export const NO_STUDIO: StudioSave = { designs: {}, saved: [], printed: [], paid
 export const SQUARE_MM = 50;
 export const SQUARE_PART = 0.75;
 
-export const OWN_ROWS = 10;
+export const OWN_ROWS = 12;
 export const OWN_STEPS = 20;
 export const OWN_PIECES: PieceName[] = ["pawn", "bishop"];
 export const NAME_MAX = 14;
@@ -220,10 +223,10 @@ function ownOutline(design: StudioDesign, rows: number[]): Pt[] {
       ]);
     }
   }
-  // The top closes with a round cap as high as half a row.
+  // The top closes with a round cap, half a row high, almost to a point.
   const [r, z] = spots[spots.length - 1];
   const cap = design.tall - z;
-  const flat = Math.max(0, r - cap);
+  const flat = r * 0.2;
   for (let k = 1; k <= 8; k++) {
     const a = (k / 8) * (Math.PI / 2);
     line.push([flat + (r - flat) * Math.cos(a), z + cap * Math.sin(a)]);

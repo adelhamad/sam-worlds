@@ -1,0 +1,50 @@
+/* print-fix: the request, the AI's model with rulers, and his answer to it. */
+.tour .pl-fix-in { --helper: 92px; width: 100%; height: 100%; display: grid; grid-template: "card" auto "look" minmax(0, 1fr) "desk" auto / 1fr; gap: 8px; }
+.tour .pl-fix-card { grid-area: card; padding: 7px 14px 10px; border-radius: 18px; background: #fff8e6; border-bottom: 5px solid #d9cba4; color: #2a2f4d; }
+.tour .pl-fix-card span { font-size: 14px; font-weight: 900; color: #8a7a4b; }
+.tour .pl-fix-card p { margin: 0; font-size: 18px; font-weight: 800; line-height: 1.25; text-wrap: pretty; }
+
+.tour .pl-fix-look { grid-area: look; grid-template-columns: minmax(0, 1fr) 124px; }
+.tour .pl-fix-helper { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 10px; padding: 0 8px 8px 0; pointer-events: none; }
+.tour .pl-fix-helper p { position: relative; margin: 0; padding: 8px 10px; border-radius: 16px; background: #f4f7ff; color: #1b2447; font-size: 16px; font-weight: 900; line-height: 1.15; text-align: center; }
+.tour .pl-fix-helper p::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 0 0 4px 0; }
+.tour .pl-fix-frame { fill: rgba(34, 211, 238, 0.08); stroke: var(--t-go); stroke-width: 3; stroke-dasharray: 8 7; stroke-linecap: round; animation: pl-fix-frame 1.2s linear infinite; }
+@keyframes pl-fix-frame { to { stroke-dashoffset: -30; } }
+
+.tour .pl-fix-desk { grid-area: desk; display: flex; flex-direction: column; gap: 7px; }
+.tour .pl-fix-say { margin: 0; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 7px; white-space: nowrap; font-size: 20px; font-weight: 900; }
+.tour .pl-fix-say b { min-width: 58px; padding: 2px 11px; border-radius: 12px; border: 2px dashed var(--t-line); color: var(--t-ink-dim); text-align: center; white-space: nowrap; }
+.tour .pl-fix-say b.is-full { border: 2px solid var(--t-pogo); background: #35277c; color: #fff; }
+.tour .pl-fix.is-won .pl-fix-say b { border-color: var(--t-yes); background: #1d4a1a; }
+.tour .pl-fix-chips { display: flex; gap: 7px; }
+.tour .pl-fix-chips .ttile { flex: 1 1 auto; min-width: 50px; min-height: 52px; padding: 4px 6px; font-size: 17px; line-height: 1.05; border-color: var(--t-go-deep); }
+.tour .pl-fix-chips.is-change { padding-top: 7px; border-top: 2px solid var(--t-line-deep); }
+
+@container (min-width: 560px) and (min-height: 560px) {
+  .tour .pl-fix-in { --helper: 180px; gap: 16px; }
+  .tour .pl-fix-card { padding: 14px 22px 18px; }
+  .tour .pl-fix-card span { font-size: 18px; }
+  .tour .pl-fix-card p { font-size: 26px; }
+  .tour .pl-fix-look { grid-template-columns: minmax(0, 1fr) 210px; }
+  .tour .pl-fix-helper { padding: 0 16px 18px 0; gap: 16px; }
+  .tour .pl-fix-helper p { font-size: 22px; padding: 12px 16px; }
+  .tour .pl-fix-desk { gap: 12px; }
+  .tour .pl-fix-say { font-size: 27px; gap: 11px; }
+  .tour .pl-fix-say b { min-width: 90px; padding: 5px 16px; }
+  .tour .pl-fix-chips { gap: 12px; }
+  .tour .pl-fix-chips .ttile { min-height: 68px; font-size: 23px; }
+}
+@container (min-aspect-ratio: 1 / 1) {
+  .tour .pl-fix-in { --helper: 74px; grid-template: "look card" auto "look desk" minmax(0, 1fr) / minmax(0, 1fr) 270px; gap: 6px 10px; }
+  .tour .pl-fix-in .pl-fix-look { grid-template-columns: minmax(0, 1fr) 84px; }
+  .tour .pl-fix-in .pl-fix-helper { padding: 0 5px 5px 0; }
+  .tour .pl-fix-in .pl-fix-helper p { font-size: 13.5px; padding: 6px; }
+  .tour .pl-fix-in .pl-fix-card { padding: 4px 12px 7px; }
+  .tour .pl-fix-in .pl-fix-card p { font-size: 16px; }
+  .tour .pl-fix-in .pl-fix-desk { justify-content: center; gap: 6px; }
+  .tour .pl-fix-in .pl-fix-say { font-size: 16.5px; gap: 5px; }
+  .tour .pl-fix-in .pl-fix-say b { min-width: 40px; padding: 1px 7px; }
+  .tour .pl-fix-in .pl-fix-chips { gap: 5px; }
+  .tour .pl-fix-in .pl-fix-chips .ttile { min-height: 50px; font-size: 15px; padding: 3px 4px; }
+  .tour .pl-fix-in .is-change { padding-top: 6px; }
+}

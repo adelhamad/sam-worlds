@@ -146,7 +146,7 @@ function Fix({ scene, onDid }: LookProps) {
     play(grid, program, { lead: 700, onStep: (step, k) => (step.won ? codeSound.win() : codeSound.step(k)), onEnd: onDid });
   };
   return (
-    <div className="cd">
+    <div className="cd is-fix">
       <CodeGridView grid={grid} pogo={poseOf(run, grid.start)} won={wonBy(run)} className="cd-grid" />
       <ProgramTrack
         program={withArrow(program, bug.key, dir)} mode="edit" active={activeRef(run)} marks={{ [bug.key]: dir === right ? "fixed" : "edit" }}

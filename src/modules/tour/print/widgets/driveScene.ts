@@ -3,7 +3,7 @@
 // to the nozzle. They ARE the three numbers of the read-out, made visible.
 import type { Solid } from "../../../../engine/print/types";
 import { CELL } from "./spaceView";
-import type { PrintViewHandle, ViewOptions } from "../three/api";
+import type { ModelLook, PrintViewHandle, ViewOptions } from "../three/api";
 
 export type Spot = [number, number, number];
 export type Axis = "x" | "y" | "z";
@@ -47,8 +47,10 @@ function bar([x1, y1]: [number, number], [x2, y2]: [number, number]): Solid {
   const turn = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI;
   return { kind: "box", at: [(x1 + x2) / 2, (y1 + y2) / 2, 0], size: [Math.hypot(x2 - x1, y2 - y1) + 0.9, 1.3, 0.5], turn };
 }
-/** A crumb behind the plate, lower than all: the viewer puts its contact shadow under the lowest part, not the whole grid. */
-const SPECK = box([0, 48, -6], [0.1, 0.1, 0.1]);
+/** Everything painted on the plate starts this deep in it: that keeps the viewer's contact shadow (at a model's foot) out of sight. */
+const SUNK = 1.2;
+const painted = (solids: Solid[]): Solid[] => solids.map((solid) => (solid.kind === "box" ? { ...solid, at: [solid.at[0], solid.at[1], solid.at[2] + SUNK] } : solid));
+const flatLook = (color: string): ModelLook => ({ color, layer: 0, at: [0, 0, -SUNK] });
 
 type Stroke = [[number, number], [number, number]];
 const LETTERS: Record<"x" | "y", Stroke[]> = {
@@ -73,14 +75,26 @@ export function buildGrid(view: PrintViewHandle, size: number): void {
   const long = size * CELL;
   // First in line: the spot where the reward will burst. Until then a speck under the plate.
   view.setModel("drop", [{ kind: "ball", at: [0, 0, 0], r: 0.05 }], { at: [0, 0, -4], layer: 0 });
-    view.setModel("grid", [SPECK, ...steps(size).flatMap((i) => [
+    view.setModel("grid", painted(steps(size).flatMap((i) => [
     box([mid, o + i * CELL, 0], [long, 0.45, 0.12]), box([o + i * CELL, mid, 0], [0.45, long, 0.12]),
-  ])], { color: "#93a4ee", layer: 0 });
-  view.setModel("nx", [SPECK, ...steps(size).flatMap((i) => digit(i, [o + i * CELL, o - 5.5, 0], true)), ...titleX(mid - 7, o - 11.5)], { color: AXIS_INK.x, layer: 0 });
-  view.setModel("ny", [SPECK, ...steps(size).slice(1).flatMap((i) => digit(i, [o - 5, o + i * CELL, 0], true)), ...titleY(o - 11, mid - 7)], { color: AXIS_INK.y, layer: 0 });
-  // The height ruler at the far corner, out of the nozzle's way.
-  const post: Solid[] = [SPECK, box([o, end, 0], [0.8, 0.8, long])];
-  view.setModel("nz", [...post, ...steps(size).slice(1).flatMap((i) => [box([o - 0.9, end, i * CELL - 0.4], [2.6, 0.8, 0.8]), ...digit(i, [o - 5, end, i * CELL], false)])], { color: AXIS_INK.z, layer: 0 });
+  ])), flatLook("#93a4ee"));
+  view.setModel("nx", painted([...steps(size).flatMap((i) => digit(i, [o + i * CELL, o - 5.5, 0], true)), ...titleX(mid - 7, o - 11.5)]), flatLook(AXIS_INK.x));
+  view.setModel("ny", painted([...steps(size).slice(1).flatMap((i) => digit(i, [o - 5, o + i * CELL, 0], true)), ...titleY(o - 11, mid - 7)]), flatLook(AXIS_INK.y));
+}
+
+/** The height ruler at the far corner. From above it would only be a smudge, so it goes. */
+export function showHeights(view: PrintViewHandle, size: number, on: boolean): void {
+  if (!on) {
+    view.removeModel("nz");
+    view.removeModel("tz");
+    return;
+  }
+  const [o, long] = [origin(size), size * CELL];
+  const end = o + long;
+  view.setModel("nz", painted([
+    box([o, end, 0], [0.8, 0.8, long]),
+    ...steps(size).slice(1).flatMap((i) => [box([o - 0.9, end, i * CELL - 0.4], [2.6, 0.8, 0.8]), ...digit(i, [o - 5, end, i * CELL], false)]),
+  ]), flatLook(AXIS_INK.z));
   view.setModel("tz", TITLE_Z, { color: AXIS_INK.z, layer: 0, at: [o - 11.5, end, long / 2 - 5] });
 }
 
@@ -95,7 +109,7 @@ export function layRulers(view: PrintViewHandle, size: number, at: Spot): void {
     z: box([x, y, 0], [thick, thick, Math.max(0.1, z)]),
   };
   AXES.forEach((axis, i) => {
-    if (at[i] > 0) view.setModel(`r${axis}`, [rulers[axis], SPECK], { color: AXIS_INK[axis], layer: 0 });
+    if (at[i] > 0) view.setModel(`r${axis}`, painted([rulers[axis]]), flatLook(AXIS_INK[axis]));
     else view.removeModel(`r${axis}`);
   });
 }

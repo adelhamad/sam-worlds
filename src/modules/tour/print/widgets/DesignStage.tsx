@@ -74,12 +74,12 @@ export function DesignStage({ room, label, onReady, set = "none", facing = "fron
     timer.current = window.setTimeout(() => settle(facing, 650), REST_MS);
   };
   const drawing = (draw: StageDrawing | undefined, where: string) => (draw && at && box ? (
-    <svg className={`pl-stage-ink is-${where} ${level === facing ? "" : "is-away"}`} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">{draw(at, box)}</svg>
+    <svg className={`pl-d-sight-ink is-${where} ${level === facing ? "" : "is-away"}`} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">{draw(at, box)}</svg>
   ) : null);
 
   return (
     <div
-      ref={host} className={`pl-stage ${className}`.trim()} data-testid={testId}
+      ref={host} className={`pl-d-sight ${className}`.trim()} data-testid={testId}
       onPointerDown={press} onPointerMove={move} onPointerUp={lift} onPointerCancel={lift}
     >
       {drawing(back, "back")}

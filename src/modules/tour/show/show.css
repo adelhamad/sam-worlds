@@ -35,10 +35,13 @@
     radial-gradient(circle at 5px 4px, var(--t-ink-dim) 1.4px, transparent 1.9px) 0 100% / 10px 8px repeat-x,
     #050c1c;
 }
-.tour .sh-frames i { width: 22px; height: 16px; border-radius: 3px; background: #22355f; transition: background 0.3s ease, transform 0.3s ease; }
+.tour .sh-frames { min-width: 0; flex: 0 1 auto; }
+.tour .sh-frames i { flex: 0 1 auto; width: 22px; height: 16px; border-radius: 3px; background: #22355f; transition: background 0.3s ease, transform 0.3s ease; }
 .tour .sh-frames i.is-seen { background: #9a7a35; }
 .tour .sh-frames i.is-on { background: var(--t-gold); transform: scale(1.12); box-shadow: 0 0 12px rgba(255, 209, 102, 0.6); }
 .tour .sh-skip {
+  flex: none;
+  white-space: nowrap;
   font: inherit;
   font-size: 14px;
   font-weight: 800;

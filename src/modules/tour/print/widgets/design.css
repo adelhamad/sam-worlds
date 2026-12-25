@@ -1,5 +1,5 @@
 /* Shared by the design puzzles: the measured 3D stage, its rulers and paper. */
-.tour .pl-stage {
+.tour .pl-d-sight {
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -7,21 +7,27 @@
   overflow: hidden;
   touch-action: none;
 }
-.tour .pl-stage-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.22s ease; }
-.tour .pl-stage-ink.is-away { opacity: 0; }
-.tour .pl-stage-ink text { font-family: inherit; font-weight: 900; }
-.tour .pl-ruler rect { fill: #ffd98a; }
-.tour .pl-ruler path { fill: none; stroke: #4a3208; stroke-linecap: round; }
-.tour .pl-ruler text { fill: #3b2706; }
-.tour .pl-ruler path.pl-ruler-level { stroke: #ffc34d; stroke-width: 2; stroke-dasharray: 1 6; }
-.tour .pl-paper path { fill: none; stroke: #2b4582; stroke-width: 1.4; }
-.tour .pl-paper path.is-axis { stroke: #8aa2dc; stroke-width: 2; stroke-dasharray: 7 5; }
-.tour .pl-paper path.is-floor { stroke: #8aa2dc; stroke-width: 3; stroke-linecap: round; }
-.tour .pl-paper text { fill: #9fb3de; }
+.tour .pl-d-sight-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity 0.22s ease; }
+.tour .pl-d-sight-ink.is-away { opacity: 0; }
+.tour .pl-d-sight-ink text { font-family: inherit; font-weight: 900; }
+.tour .pl-d-ruler rect { fill: #ffd98a; }
+.tour .pl-d-ruler path { fill: none; stroke: #4a3208; stroke-linecap: round; }
+.tour .pl-d-ruler text { fill: #3b2706; }
+.tour .pl-d-ruler path.pl-d-ruler-level { stroke: #ffc34d; stroke-width: 2; stroke-dasharray: 1 6; }
+.tour .pl-d-ruler.is-fine path.pl-d-ruler-level { stroke-width: 0.8; stroke-dasharray: 0.4 2.2; }
+.tour .pl-d-figure { width: 100%; height: clamp(112px, 34cqw, 140px); }
+.tour .pl-d-figure text { font-weight: 900; }
+.tour .pl-d-frame { fill: none; stroke: var(--t-almost); stroke-width: 1.3; stroke-dasharray: 3.5 2.6; stroke-linecap: round; }
+.tour .pl-d-pair figure { margin: 0; width: clamp(88px, 30cqw, 160px); display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tour .pl-d-pair figcaption { white-space: nowrap; font-size: 15.5px; font-weight: 900; color: var(--t-ink-dim); }
+.tour .pl-d-paper path { fill: none; stroke: #2b4582; stroke-width: 1.4; }
+.tour .pl-d-paper path.is-axis { stroke: #8aa2dc; stroke-width: 2; stroke-dasharray: 7 5; }
+.tour .pl-d-paper path.is-floor { stroke: #8aa2dc; stroke-width: 3; stroke-linecap: round; }
+.tour .pl-d-paper text { fill: #9fb3de; }
 
 /* two views side by side */
-.tour .pl-twin { width: 100%; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tour .pl-panel {
+.tour .pl-d-twin { width: 100%; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tour .pl-d-view {
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -31,7 +37,7 @@
   border: 2px solid var(--t-line-deep);
   overflow: hidden;
 }
-.tour .pl-tag {
+.tour .pl-d-tag {
   position: absolute;
   left: 8px;
   top: 7px;
@@ -45,9 +51,8 @@
   line-height: 1.35;
   pointer-events: none;
 }
-.tour .pl-tag.is-goal { background: var(--t-gold); color: #3b2706; }
-.tour .pl .is-won-tag { background: var(--t-yes); color: var(--t-yes-ink); }
+.tour .pl-d-tag.is-goal { background: var(--t-gold); color: #3b2706; }
 @container (min-width: 560px) and (min-height: 560px) {
-  .tour .pl-twin { gap: 14px; }
-  .tour .pl-tag { font-size: 18px; left: 12px; top: 11px; padding: 3px 14px; }
+  .tour .pl-d-twin { gap: 14px; }
+  .tour .pl-d-tag { font-size: 18px; left: 12px; top: 11px; padding: 3px 14px; }
 }

@@ -30,21 +30,22 @@
 .tour .pl-drive-eye:active { transform: translateY(3px); border-bottom-width: 1px; }
 
 /* The view leaves air above and below: cut some of it off. */
-.tour .pl-drive .pl-stage .pl-3d { inset: -11% 0; height: auto; }
+.tour .pl-drive .pl-stage .pl-3d { inset: -6% 0; height: auto; }
 
 /* ---------- the numbers ---------- */
 .tour .pl-drive-read { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .tour .pl-drive-nums {
   display: inline-flex;
   align-items: baseline;
-  gap: 9px;
-  padding: 4px 13px 5px;
+  gap: 7px;
+  padding: 4px 10px 5px;
   border-radius: 14px;
   background: var(--t-surface);
   border: 2px solid var(--t-line-deep);
-  font-size: 25px;
+  font-size: clamp(21px, 5.6cqw, 28px);
   font-weight: 900;
   line-height: 1.15;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
 .tour .pl-drive-nums small { font-size: 15px; font-weight: 800; color: var(--t-ink-dim); }
@@ -100,4 +101,5 @@
 
 @container (min-aspect-ratio: 1 / 1) {
   .tour .pl-drive-side { width: calc(var(--b) * 4.95); }
+  .tour .pl-drive-nums { font-size: 25px; }
 }

@@ -14,6 +14,7 @@ import { persistSettings, settingsState } from "./settings";
 import { giftActions } from "./gifts";
 import { tourActions, tourInitial, type TourSlice } from "./tour";
 import { showsActions, showsInitial, type ShowsSlice } from "./shows";
+import { printActions, printInitial, type PrintSlice } from "./print";
 import { questActions, questInitial, type QuestSlice } from "./quests";
 import { voiceActions, voiceInitial, type VoiceSlice } from "./voices";
 import { setVoicePrefs } from "../engine/feedback/speech";
@@ -51,7 +52,7 @@ export interface Session extends SessionRow {
 /** Star Dust it costs to reveal an answer and skip a question. */
 export const REVEAL_COST = 15;
 
-export interface GameStore extends TourSlice, ShowsSlice, QuestSlice, VoiceSlice {
+export interface GameStore extends TourSlice, ShowsSlice, PrintSlice, QuestSlice, VoiceSlice {
   loaded: boolean;
   hasSave: boolean;
   starDust: number;
@@ -179,6 +180,7 @@ export const useGame = create<GameStore>((set, get) => ({
   gifts: [], lastGiftDay: null, giftStreak: 0, giftBestStreak: 0,
   ...tourInitial,
   ...showsInitial,
+  ...printInitial,
   ...questInitial,
   ...voiceInitial,
   session: null,
@@ -471,6 +473,7 @@ export const useGame = create<GameStore>((set, get) => ({
   ...giftActions(set, get),
   ...tourActions(set, get),
   ...showsActions(set, get),
+  ...printActions(set, get),
   ...questActions(set, get),
   ...voiceActions(set, get),
   ...videoActions(set, get),

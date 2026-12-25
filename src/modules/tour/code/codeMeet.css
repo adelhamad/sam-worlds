@@ -16,6 +16,8 @@
 .tour .cd-code { position: relative; max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .tour .cd-track.cp-track { --cp-size: 48px; width: auto; max-width: 100%; min-height: 0; padding: 7px 10px; }
 .tour .cd.is-long .cd-track.cp-track { --cp-size: min(48px, 10.5cqw); }
+/* these blocks are buttons: a whole finger each */
+.tour .cd.is-fix .cd-track.cp-track { --cp-size: 56px; padding: 7px 4px; }
 .tour .cd.is-steer .cd-track.cp-track { --cp-size: 26px; min-width: 60%; min-height: 40px; padding: 4px 8px; }
 .tour .cd.is-steer .cp-palette { --cp-size: 58px; }
 .tour .cd-counts { display: flex; gap: 12px; }
@@ -39,6 +41,7 @@
   .tour .cd { --cg-max: min(94cqw, calc(100cqh - 108px), 560px); gap: 20px; }
   .tour .cd.is-steer, .tour .cd.is-count { --cg-max: min(94cqw, calc(100cqh - 214px), 520px); }
   .tour .cd-track.cp-track { --cp-size: 62px; }
+  .tour .cd.is-fix .cd-track.cp-track { --cp-size: 66px; }
   .tour .cd.is-steer .cd-track.cp-track { --cp-size: 40px; min-height: 56px; }
   .tour .cd.is-steer .cp-palette { --cp-size: 76px; }
   .tour .cd-counts .cp-loop-key { min-height: 72px; min-width: 104px; font-size: 26px; }
@@ -47,7 +50,8 @@
   .tour .cd, .tour .cd.is-steer, .tour .cd.is-count { --cg-max: min(56cqw, 96cqh); flex-direction: row; gap: 14px; }
   .tour .cd-grid { width: var(--cg-max); margin: 0; }
   .tour .cd-code { flex: 1; min-width: 0; }
-  .tour .cd-track.cp-track { --cp-size: 38px; justify-content: center; }
+  .tour .cd-track.cp-track { --cp-size: 30px; justify-content: center; }
+  .tour .cd.is-fix .cd-track.cp-track { --cp-size: 56px; }
   .tour .cd.is-steer .cp-palette { --cp-size: 50px; }
   .tour .cd.is-steer .cp-palette-arrows { display: grid; grid-template-columns: auto auto; gap: 8px; }
   .tour .cd-counts { flex-direction: column; gap: 6px; }

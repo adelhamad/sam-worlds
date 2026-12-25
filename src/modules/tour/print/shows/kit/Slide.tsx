@@ -68,7 +68,7 @@ export function Slide({ value, min, max, step = 1, upright = false, label, onCha
         <div ref={track} className="pl-slide-track">
           <span className="pl-slide-fill" />
           {marks.map(({ at, name, good }) => <span key={at} className={`pl-slide-mark ${good ? "is-good" : ""}`} style={{ "--m": part(at) } as CSSProperties}><i />{name}</span>)}
-          <span className="pl-slide-thumb">{thumb}</span>
+          <span className="pl-slide-thumb">{thumb ?? <svg viewBox="0 0 40 40" aria-hidden="true"><path d={upright ? "M9 14h22M9 25h22" : "M14 9v22M25 9v22"} stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg>}</span>
         </div>
       </div>
       {ends && <span className="pl-slide-end is-low">{upright ? ends[0] : ends[1]}</span>}

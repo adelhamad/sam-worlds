@@ -62,7 +62,7 @@ function Badge({ scene, did, onDid }: { scene: Scene; did: boolean; onDid: () =>
         <span className="kx-meet-glow" aria-hidden="true" />
         <span className="kx-meet-rim" aria-hidden="true" />
         <span className="kx-meet-orbit" aria-hidden="true"><i /><i /><i /></span>
-        <span key={`${part}.${pokes}`} className={`kx-meet-art ${slide.art.kind === "clock" ? "is-clock" : ""} is-boing`}><KitArtView art={slide.art} spot="badge" /></span>
+        <span key={`${part}.${pokes}`} className={`kx-meet-art ${slide.art.kind === "clock" ? "is-clock" : ""} ${covered ? "is-covered" : ""} is-boing`}><KitArtView art={slide.art} spot="badge" /></span>
         {part === 0 && (
           <svg className={`kx-meet-cloth ${covered ? "" : "is-off"}`} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <path d="M8 58C6 20 26 2 50 2s44 18 42 56l4 34c-8 7-14 0-20 1s-10 6-18 3-12-3-19 0-12-4-18-3-13 5-17-1Z" fill="#ff5d73" stroke="#16123a" strokeWidth="3" strokeLinejoin="round" />
