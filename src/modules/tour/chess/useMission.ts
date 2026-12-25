@@ -14,6 +14,7 @@ import { chessSound } from "./chessSound";
 
 /** The piece needs ~300ms to arrive; then the beat the brief asks for. */
 const WIN_BEAT_MS = 1000;
+const MATE_BEAT_MS = 1200; // a checkmated king needs a moment to topple
 const OUT_BEAT_MS = 900;
 
 export type MissionPhase = "play" | "won" | "out";
@@ -133,7 +134,7 @@ export function useMission(
     setPlay({ state: next, moves: trail, keys: playKeys(state.position, keys, move) });
     setPicked(move.to); // carry on with the same piece
     const open = missionOpen(payload, next) && missionMovers(payload, next).length > 0;
-    if (next.won) later(() => submit.current(missionVerdict(payload, trail)), WIN_BEAT_MS);
+    if (next.won) later(() => submit.current(missionVerdict(payload, trail)), payload.goal === "mate" ? MATE_BEAT_MS : WIN_BEAT_MS);
     else if (!open) later(() => submit.current(missionVerdict(payload, trail)), OUT_BEAT_MS);
   };
 

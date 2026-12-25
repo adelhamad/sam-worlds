@@ -91,14 +91,23 @@ function crownIn({ art, body }: Parts, arrive: number): void {
   ], { duration: 560, delay: arrive, fill: "backwards", easing: "ease-out" });
 }
 
+/** Keep a moving piece above everything it passes, until its LAST move is over (jumps can chain fast). */
+function raise(wrap: HTMLElement, anim: Animation): void {
+  const turn = String(Number(wrap.dataset.turn ?? 0) + 1);
+  wrap.dataset.turn = turn;
+  wrap.style.zIndex = "5";
+  anim.onfinish = () => {
+    if (wrap.dataset.turn === turn) wrap.style.zIndex = "";
+  };
+}
+
 /** Plays one move; returns when (ms from now) the piece touches down. */
 function playMove(parts: Parts, plan: MovePlan, size: number, byHand: boolean): number {
   const { wrap, art, shadow, layer } = parts;
   const from = plan.path[0];
   const to = plan.path[plan.path.length - 1];
-  wrap.style.zIndex = "5"; // above everything it passes
   if (byHand) {
-    art.animate(SET_DOWN, { duration: HAND_MS, easing: "ease-out" }).onfinish = () => { wrap.style.zIndex = ""; };
+    raise(wrap, art.animate(SET_DOWN, { duration: HAND_MS, easing: "ease-out" }));
     dust(layer, size, to, HAND_LANDS_MS);
     return HAND_LANDS_MS;
   }
@@ -106,7 +115,7 @@ function playMove(parts: Parts, plan: MovePlan, size: number, byHand: boolean): 
   const lean = Math.sign((to % size) - (from % size)) * (plan.hop ? 9 : 6);
   travel(wrap, plan.path, size, plan.ms);
   const frames = plan.hop ? hopFrames(plan.ms, total, lean) : slideFrames(plan.ms, total, lean);
-  art.animate(frames, { duration: total }).onfinish = () => { wrap.style.zIndex = ""; };
+  raise(wrap, art.animate(frames, { duration: total }));
   if (plan.hop) shadow?.animate(hopShadow(plan.ms, total), { duration: total });
   else streak(layer, size, from, to, plan.ms);
   if (plan.hoof) dust(layer, size, from, 0, 4);

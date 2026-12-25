@@ -367,3 +367,11 @@
 @media (prefers-reduced-motion: reduce) {
   .tour .cx-promo { animation: none; }
 }
+
+/* a phone held sideways: the goal and the moves stand beside the board, not above it */
+@media (max-height: 480px) and (min-width: 600px) {
+  .tour .cx-mission, .tour .cx-spot { flex-direction: row; justify-content: center; gap: 26px; }
+  .tour .cx-mission .cx-bar, .tour .cx-spot .cx-bar { width: 170px; flex: none; flex-direction: column; gap: 14px; }
+  .tour .cx-mission .cx-help, .tour .cx-spot .cx-help { flex: none; text-align: center; }
+  .tour .cx-mission .cb, .tour .cx-spot .cb { margin: 0; flex: 0 0 var(--cb-max); width: var(--cb-max); }
+}

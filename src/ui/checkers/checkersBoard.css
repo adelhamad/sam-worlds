@@ -258,9 +258,9 @@
   0% { transform: scale(0.88) rotate(0); }
   10% { transform: scale(1, 0.72) rotate(0); }
   36% { transform: scale(1.12) rotate(-200deg); }
-  78% { transform: scale(0.55, 0.46) rotate(-360deg); }
-  89% { transform: scale(0.5, 0.54) rotate(-360deg); }
-  100% { transform: scale(0.52) rotate(-360deg); }
+  78% { transform: scale(0.63, 0.52) rotate(-360deg); }
+  89% { transform: scale(0.57, 0.62) rotate(-360deg); }
+  100% { transform: scale(0.6) rotate(-360deg); }
 }
 /* no tray: it spins up and vanishes */
 .tour .ckr-pop-x.is-gone { animation-name: ckr-pop-gone; }

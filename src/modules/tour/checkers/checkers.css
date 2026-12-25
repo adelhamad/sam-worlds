@@ -182,7 +182,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .tour .ckr-meet > .pogo-say { align-self: stretch; flex: none; margin-top: auto; }
-.tour .ckr-stage { width: 100%; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tour .ckr-stage { width: 100%; flex: none; display: flex; flex-direction: column; align-items: center; gap: 17px; }
 .tour .ckr-try {
   margin: 0;
   display: inline-flex;
@@ -225,4 +225,12 @@
   .tour .ckr-help,
   .tour .ckr-try,
   .tour .ckr-lines li { animation: none; }
+}
+
+/* a phone held sideways: the goal and the moves stand beside the board, not above it */
+@media (max-height: 480px) and (min-width: 600px) {
+  .tour .ckr-mission, .tour .ckr-spot { flex-direction: row; justify-content: center; gap: 26px; }
+  .tour .ckr-mission .ckr-bar, .tour .ckr-spot .ckr-bar { width: 170px; flex: none; flex-direction: column; gap: 14px; }
+  .tour .ckr-mission .ckr-help, .tour .ckr-spot .ckr-help { flex: none; text-align: center; }
+  .tour .ckr-mission .ckr-board, .tour .ckr-spot .ckr-board { margin: 0; flex: 0 0 var(--ckr-max); width: var(--ckr-max); }
 }

@@ -292,7 +292,7 @@
 }
 
 /* checkmate: he tips over (toward the middle) and his little crown hops off */
-.tour .is-fallen .bfx-body { animation: cb-topple 0.72s ease-in 0.42s both; }
+.tour .is-fallen .bfx-body { animation: cb-topple 0.64s ease-in 0.36s both; }
 @keyframes cb-topple {
   0% { transform: translate(0, 0) rotate(0); }
   20% { transform: translate(0, 0) rotate(calc(var(--in) * -9deg)); }
@@ -302,7 +302,7 @@
   93% { transform: translate(calc(var(--in) * -28%), -17%) rotate(calc(var(--in) * 80deg)); }
   100% { transform: translate(calc(var(--in) * -28%), -16%) rotate(calc(var(--in) * 84deg)); }
 }
-.tour .cb-loose-crown { left: 33%; top: 6%; width: 36%; animation: cb-loose-crown 0.86s linear 0.72s both; }
+.tour .cb-loose-crown { left: 33%; top: 6%; width: 36%; animation: cb-loose-crown 0.74s linear 0.62s both; }
 @keyframes cb-loose-crown {
   0% { transform: translate(calc(var(--in) * 40%), 60%) scale(0); opacity: 0; animation-timing-function: ease-out; }
   22% { transform: translate(calc(var(--in) * 72%), -110%) rotate(calc(var(--in) * 70deg)) scale(1); opacity: 1; animation-timing-function: ease-in; }
