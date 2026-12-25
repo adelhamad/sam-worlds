@@ -1,5 +1,6 @@
 // Settings round-trip: one place owns the SettingsRow defaults and writes.
 import { db, type SettingsRow } from "../engine/save/db";
+import { readStudio } from "../engine/print/design";
 import { NO_COUNTERS } from "../engine/quests/daily";
 import { withWorldDefaults } from "./gates";
 import type { GameStore } from "./store";
@@ -30,7 +31,11 @@ export function persistSettings(get: () => GameStore): void {
     tourChests: s.tourChests,
     tourDays: s.tourDays,
     tourLastDay: s.tourLastDay,
+    shows: s.shows,
+    showsMaySkip: s.showsMaySkip,
+    printStudio: s.printStudio,
     questDay: s.questDay,
+    lastLessonDay: s.lastLessonDay,
     questCounters: s.questCounters,
     questClaimed: s.questClaimed,
     questChestDay: s.questChestDay,
@@ -78,10 +83,16 @@ function tourSettings(s: SettingsRow | undefined) {
   };
 }
 
+/** Lesson shows: nothing watched yet, no plain Skip. */
+function showSettings(s: SettingsRow | undefined) {
+  return { shows: s?.shows ?? {}, showsMaySkip: s?.showsMaySkip ?? false };
+}
+
 /** Daily quests defaults. */
 function questSettings(s: SettingsRow | undefined) {
   return {
     questDay: s?.questDay ?? null,
+    lastLessonDay: s?.lastLessonDay ?? null,
     questCounters: s?.questCounters ?? NO_COUNTERS,
     questClaimed: s?.questClaimed ?? [],
     questChestDay: s?.questChestDay ?? null,
@@ -104,6 +115,8 @@ export function settingsState(settings: SettingsRow | undefined) {
     ...scalarSettings(settings),
     ...giftSettings(settings),
     ...tourSettings(settings),
+    ...showSettings(settings),
+    printStudio: readStudio(settings?.printStudio),
     ...questSettings(settings),
     ...voiceSettings(settings),
     enabledWorlds: withWorldDefaults(settings?.enabledWorlds),

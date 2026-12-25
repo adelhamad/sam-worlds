@@ -61,12 +61,6 @@ export const LANG = {
 
   /** The teach-first slides and the real-life mission card. */
   meet: {
-    newWords: "New words",
-    newLetters: "New letters",
-    sayIt: "Say it out loud!",
-    next: "Next",
-    start: "Let's go!",
-    skip: "Skip",
     soundsLike: (sound: string) => `Sounds like ${sound}`,
     mission: "Real-life mission",
     missionNote: "Do it today, with someone at home.",

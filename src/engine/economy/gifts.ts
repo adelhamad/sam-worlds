@@ -150,3 +150,10 @@ export function drawTreasure(ownedIds: string[], seed: number, minRarity: Rarity
 export function vaultProgress(ownedIds: string[]): { owned: number; total: number } {
   return { owned: new Set(ownedIds).size, total: TREASURES.length };
 }
+
+/** Whole days between two `YYYY-MM-DD` keys (null when `from` is null). */
+export function daysBetween(from: string | null, to: string): number | null {
+  if (!from) return null;
+  const ms = Date.parse(`${to}T00:00:00`) - Date.parse(`${from}T00:00:00`);
+  return Number.isFinite(ms) ? Math.max(0, Math.round(ms / 86_400_000)) : null;
+}

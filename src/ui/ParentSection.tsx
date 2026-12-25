@@ -7,8 +7,7 @@ import { clearAxisMaps, requestTiltPermission } from "../engine/sensors";
 import { TiltCalibrator } from "./TiltCalibrator";
 import { GiftControls, RewardHistory } from "./ParentRewards";
 import { Glyph, TourControls } from "./tour/ParentTour";
-import { persona } from "../persona.config";
-import { testCheer, timedRemindersSupported } from "../engine/notify/reminders";
+import { ParentReminders } from "./tour/ParentReminders";
 import { ParentGate } from "./ParentGate";
 import { VOICES } from "../strings/voices";
 
@@ -249,48 +248,6 @@ function AccessControls() {
   );
 }
 
-/** Encouragement reminders: timed local notifications to draw Sam back. */
-function ReminderControls() {
-  const on = useGame((s) => s.remindersOn);
-  const setReminders = useGame((s) => s.setReminders);
-  const [note, setNote] = useState<string | null>(null);
-  const supported = timedRemindersSupported();
-
-  return (
-    <section className="panel parent-block">
-      <h2>🔔 Encouragement reminders</h2>
-      <p className="dim">
-        One friendly notification a day inviting {persona.name} back (daytime only, never after a lesson).
-        They arrive as push once the push keys are set up — see docs/NOTIFICATIONS.md.
-      </p>
-      <div className="parent-row">
-        <button
-          className={`btn ${on ? "btn-primary" : "btn-secondary"}`}
-          onClick={() => {
-            void setReminders(!on).then((armed) => {
-              setNote(!on && !armed ? "Couldn't turn on — please allow notifications for this app, then try again." : null);
-            });
-          }}
-        >
-          {on ? "✅ On" : "⬜ Off"}
-        </button>
-        {on && (
-          <button className="btn btn-secondary" onClick={() => void testCheer()}>
-            Send a test now
-          </button>
-        )}
-      </div>
-      {!supported && (
-        <p className="dim">
-          Heads up: push is not set up yet (or this browser lacks it), so nothing arrives while the
-          app is closed. The app-icon badge still works. Setup: docs/NOTIFICATIONS.md.
-        </p>
-      )}
-      {note && <p className="history-redeemed">{note}</p>}
-    </section>
-  );
-}
-
 async function forceUpdate(): Promise<void> {
   try {
     const regs = (await navigator.serviceWorker?.getRegistrations()) ?? [];
@@ -436,7 +393,7 @@ function ParentControls() {
 
       <GiftControls />
 
-      <ReminderControls />
+      <ParentReminders />
 
       <VideoControls />
 

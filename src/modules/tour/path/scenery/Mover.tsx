@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /** The slow motions the scenery knows (keyframes in scenery.css; transform/opacity only). */
-type Move = "spin" | "unspin" | "sway" | "flag" | "blink" | "bob" | "sweep" | "puff" | "none";
+type Move = "spin" | "unspin" | "sway" | "flag" | "blink" | "bob" | "sweep" | "puff" | "print" | "ride" | "reel" | "none";
 
 interface MoverProps {
   /** Box in the art units of whatever it stands on. */

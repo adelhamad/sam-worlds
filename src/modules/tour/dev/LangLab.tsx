@@ -80,7 +80,7 @@ export default function LangLab() {
         <button className="tbtn" style={css.chip} onClick={() => go({ meet: query.get("meet") ? "" : "1" })}>slides</button>
       </div>
       {query.get("meet") && (
-        <div className="tour-lesson" style={css.meet}><LangMeet key={stage.id} params={langParams(stage)} onStart={() => go({ meet: "" })} /></div>
+        <div className="tour-lesson" style={css.meet}><LangMeet key={stage.id} params={langParams(stage)} title="Lab show" again={false} onEnd={() => go({ meet: "" })} /></div>
       )}
       {questions.map((question) => <Bench key={question.id} question={question} />)}
     </div>

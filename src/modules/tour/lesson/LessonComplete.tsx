@@ -16,6 +16,7 @@ import { Glyph, Icon } from "../../../ui/icons/Icon";
 import { Confetti, Pogo } from "../../../ui/tour/Pogo";
 import { TOUR } from "../../../strings/tour";
 import { FinishEntrance } from "./FinishEntrance";
+import { GladLine } from "./GladLine";
 import { entranceAct, entranceOff } from "./finishActs";
 import type { LessonTheme } from "./fxThemes";
 import { lessonSound } from "./lessonSound";
@@ -238,6 +239,8 @@ export function LessonComplete(props: LessonCompleteProps) {
   const chestWaiting = useGame((s) => Boolean(unit && unitComplete(unit, s.progress) && !s.tourChests.includes(unit.id)));
   const bonus = perfectBonus(result.payout, result.perfect, stage.payout, total, result.firstTime);
   const [entered, enter] = useEntrance(result);
+  // dayNumber: the first course lesson of the day; the counter also knows the classic worlds.
+  const firstToday = useGame((s) => dayNumber !== null && s.questCounters.lessons <= 1);
 
   if (!entered) {
     return (
@@ -257,6 +260,7 @@ export function LessonComplete(props: LessonCompleteProps) {
           <span className="tl-done-pogo"><Pogo mood={result.perfect ? "starry" : "cheer"} size={compact ? 104 : 168} /></span>
         </div>
         <h1 className="tl-done-title">{TOUR.lesson.complete}</h1>
+        {firstToday && <GladLine seed={seed} />}
         {result.noQuestions && <p className="tl-done-note">{TOUR.lesson.noQuestions}</p>}
         {result.perfect && !result.noQuestions && (
           <div className="tl-ribbon"><Icon name="star" size="1.1em" /> {TOUR.lesson.perfect}</div>

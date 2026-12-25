@@ -20,10 +20,16 @@ const KitLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/KitLa
 const LangLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/LangLab")) : null;
 const CodeLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/CodeLab")) : null;
 const TickLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/TickLab")) : null;
+const PrintLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/PrintLab")) : null;
+const FilmLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/FilmLab")) : null;
+const Print3dLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/print/three/lab")) : null;
 const SoundLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/SoundLab")) : null;
+const NotifyLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/NotifyLab")) : null;
 const IconLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/IconLab")) : null;
 // Parent Section → Voices (device voice + the parent's recordings), loaded on demand.
 const VoicesPage = lazy(() => import("./ui/voices/VoicesPage").then((m) => ({ default: m.VoicesPage })));
+// Print Lab's studio, My Chess Set.
+const Studio = lazy(() => import("./modules/tour/print/studio/Studio"));
 const WriteLab = import.meta.env.DEV ? lazy(() => import("./modules/tour/dev/WriteLab")) : null;
 
 /** Each screen starts at the top — no inherited scroll position. */
@@ -133,11 +139,16 @@ export default function App() {
           <Route key={course.path} path={course.path} element={<TourPath />} />,
           <Route key={`${course.path}/lesson`} path={`${course.path}/lesson/:stageId`} element={<TourLesson />} />,
         ])}
+        <Route path="/print/studio" element={<Suspense fallback={null}><Studio /></Suspense>} />
         {KitLab && <Route path="/tour/lab/kit" element={<Suspense fallback={null}><KitLab /></Suspense>} />}
         {LangLab && <Route path="/tour/lab/lang" element={<Suspense fallback={null}><LangLab /></Suspense>} />}
         {CodeLab && <Route path="/tour/lab/code" element={<Suspense fallback={null}><CodeLab /></Suspense>} />}
         {TickLab && <Route path="/tour/lab/tick" element={<Suspense fallback={null}><TickLab /></Suspense>} />}
+        {PrintLab && <Route path="/tour/lab/print" element={<Suspense fallback={null}><PrintLab /></Suspense>} />}
+        {FilmLab && <Route path="/tour/lab/films" element={<Suspense fallback={null}><FilmLab /></Suspense>} />}
+        {Print3dLab && <Route path="/tour/lab/print3d" element={<Suspense fallback={null}><Print3dLab /></Suspense>} />}
         {SoundLab && <Route path="/tour/lab/sound" element={<Suspense fallback={null}><SoundLab /></Suspense>} />}
+        {NotifyLab && <Route path="/tour/lab/notify" element={<Suspense fallback={null}><NotifyLab /></Suspense>} />}
         {IconLab && <Route path="/tour/lab/icons" element={<Suspense fallback={null}><IconLab /></Suspense>} />}
         {WriteLab && <Route path="/tour/lab/write" element={<Suspense fallback={null}><WriteLab /></Suspense>} />}
         {ChessLab && <Route path="/tour/lab/chess" element={<Suspense fallback={null}><ChessLab /></Suspense>} />}

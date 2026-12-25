@@ -2,7 +2,7 @@
 // key (`VITE_PUSH_PUBLIC_KEY`) — without it nothing here touches the network.
 // With it, and only after the parent switches reminders on, the device asks
 // the browser for a push subscription and registers it with /api/push so the
-// daily sender can reach the app while it is closed. Setup: docs/NOTIFICATIONS.md.
+// sender can reach the app while it is closed. Setup: docs/NOTIFICATIONS.md.
 
 const PUBLIC_KEY = (import.meta.env.VITE_PUSH_PUBLIC_KEY as string | undefined) ?? "";
 const ENDPOINT = "/api/push";
@@ -34,14 +34,27 @@ async function registration(): Promise<ServiceWorkerRegistration | null> {
   return Promise.race([navigator.serviceWorker.ready, timeout]);
 }
 
+/** A subscription made with another key can never be reached again. */
+function sameKey(subscription: PushSubscription, key: ArrayBuffer): boolean {
+  const used = subscription.options.applicationServerKey;
+  if (!used) return true; // not told: keep it
+  const [a, b] = [new Uint8Array(used), new Uint8Array(key)];
+  return a.length === b.length && a.every((byte, i) => byte === b[i]);
+}
+
 /** Subscribe this device (idempotent) and tell the sender. Notification permission must be granted. */
 export async function enablePush(): Promise<boolean> {
   if (!pushReady() || Notification.permission !== "granted") return false;
   try {
     const reg = await registration();
     if (!reg) return false;
-    const existing = await reg.pushManager.getSubscription();
-    const subscription = existing ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(PUBLIC_KEY) });
+    const key = keyBytes(PUBLIC_KEY);
+    let existing = await reg.pushManager.getSubscription();
+    if (existing && !sameKey(existing, key)) {
+      await existing.unsubscribe();
+      existing = null;
+    }
+    const subscription = existing ?? await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
     return await post({ action: "subscribe", subscription: subscription.toJSON(), tz });
   } catch {
@@ -63,7 +76,7 @@ export async function disablePush(): Promise<void> {
   }
 }
 
-/** A lesson was finished today: the sender keeps today quiet for this device. */
+/** Tell the sender the last day with a lesson: that day stays quiet, and it knows how Pogo feels. */
 export async function notePlayedToday(day: string): Promise<void> {
   if (!pushReady()) return;
   try {

@@ -1,0 +1,25 @@
+/* Films "gravity", "tumble", "posts" */
+.tour .pl-help { color: #0d3d22; animation: pl-helped 0.4s cubic-bezier(0.2, 1.5, 0.45, 1) backwards; }
+@keyframes pl-helped { from { opacity: 0; margin-top: -22px; } }
+.tour .pl-help .pl-arrow { width: clamp(24px, 7.4cqmin, 46px); }
+.tour .pl-block-tap { position: absolute; translate: -50% -50%; min-width: 48px; min-height: 48px; border: none; border-radius: 12px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tour .pl-block-tap:active { background: rgba(255, 255, 255, 0.25); }
+.tour .pl-noodle-pogo { position: absolute; left: 0; bottom: 0; }
+.tour .pl-noodle-pogo svg:last-child { position: absolute; left: 0; top: -4%; width: 100%; animation: pl-plop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 0.3s backwards; }
+@keyframes pl-plop { from { transform: translateY(-260px) rotate(-40deg); } }
+
+.tour .pl-tips { display: flex; gap: clamp(10px, 4cqw, 26px); }
+.tour .pl-tips svg { width: clamp(34px, 11cqmin, 56px); }
+.tour .pl-top-tag { position: absolute; top: 3%; left: 0; right: 0; display: grid; place-items: center; }
+.tour .pl-grow, .tour .pl-swipe { position: absolute; inset: 0; border: none; background: none; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.tour .pl-grow-spot { width: clamp(44px, 14cqmin, 80px); aspect-ratio: 1; border-radius: 50%; border: 5px dashed var(--t-go); box-sizing: border-box; animation: pl-spot 1.2s ease-in-out infinite alternate; }
+@keyframes pl-spot { from { transform: scale(0.8); opacity: 0.55; } }
+.tour .pl-swipe-hint { position: absolute; animation: pl-swiping 1.7s ease-in-out infinite; pointer-events: none; }
+@keyframes pl-swiping { 0% { transform: translateX(-16cqmin); opacity: 0; } 25% { opacity: 1; } 75% { opacity: 1; } 100% { transform: translateX(34cqmin); opacity: 0; } }
+.tour .pl-crumb { position: absolute; width: 9px; height: 9px; border-radius: 3px; background: var(--t-gold); animation: pl-crumb 0.7s ease-in forwards; }
+@keyframes pl-crumb { to { transform: translate(var(--dx), 90px) rotate(300deg); opacity: 0; } }
+.tour .pl-bin { position: absolute; right: 1%; bottom: 0; width: clamp(92px, 32cqmin, 190px); }
+.tour .pl-bin svg { display: block; width: 100%; }
+.tour .pl-tumble-down { color: var(--t-almost); animation: pl-drip 0.9s ease-in infinite; }
+@keyframes pl-drip { from { margin-top: -10px; opacity: 0; } 40% { opacity: 1; } to { margin-top: 22px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tour .pl-crumb { display: none; } .tour .pl-pull-hint, .tour .pl-swipe-hint { opacity: 1; } }

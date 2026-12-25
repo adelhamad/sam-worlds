@@ -1,0 +1,25 @@
+/* The AI helper (Helper.tsx). Resting styles are the final picture. */
+.tour .pl-helper { display: block; flex: none; overflow: visible; }
+.tour .pl-helper-float { animation: pl-helper-float 3.4s ease-in-out infinite; }
+@keyframes pl-helper-float { 50% { transform: translateY(-4px); } }
+.tour .pl-helper-shade { transform-origin: 60px 118px; animation: pl-helper-shade 3.4s ease-in-out infinite; }
+@keyframes pl-helper-shade { 50% { transform: scaleX(0.86); } }
+.tour .pl-helper-blink { transform-origin: 60px 44px; animation: pl-helper-blink 4.2s linear infinite; }
+@keyframes pl-helper-blink { 0%, 93%, 100% { transform: none; } 96.5% { transform: scaleY(0.12); } }
+.tour .pl-helper-place { transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.tour .pl-helper-head { transform-origin: 60px 80px; transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.tour .pl-helper.is-listen .pl-helper-head { transform: rotate(7deg); }
+.tour .pl-helper.is-puzzled .pl-helper-head { transform: rotate(-8deg); }
+.tour .pl-helper.is-build .pl-helper-head { transform: translateY(3px); }
+.tour .pl-helper-dot { animation: pl-helper-dot 0.9s ease-in-out infinite; }
+@keyframes pl-helper-dot { 40% { transform: translateY(-6px); } 80% { transform: none; } }
+.tour .pl-helper:is(.is-think, .is-build) .pl-helper-light { animation: pl-helper-light 0.7s ease-in-out infinite alternate; }
+@keyframes pl-helper-light { to { fill: #fff3c4; } }
+.tour .pl-helper.is-build .pl-helper-hand.is-r { animation: pl-helper-write 0.42s ease-in-out infinite alternate; }
+@keyframes pl-helper-write { from { transform: translate(-4px, 1px); } to { transform: translate(5px, -2px); } }
+.tour .pl-helper.is-proud .pl-helper-hand { animation: pl-helper-tada 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes pl-helper-tada { from { transform: scale(0.6); } }
+.tour .pl-helper.is-happy .pl-helper-float { animation: pl-helper-hop 0.62s cubic-bezier(0.3, 0, 0.4, 1) 3; }
+@keyframes pl-helper-hop { 40% { transform: translateY(-13px); } 80% { transform: translateY(1px); } }
+.tour .pl-helper-ask { animation: pl-helper-ask 1.4s ease-in-out infinite; }
+@keyframes pl-helper-ask { 50% { transform: translateY(-3px) rotate(9deg); } }

@@ -4,6 +4,7 @@ import type { Course } from "../../../content/courses";
 import { sfx, unlockAudio } from "../../../engine/feedback/audio";
 import { tourSfx } from "../../../engine/feedback/tourSfx";
 import { useGame } from "../../../state/store";
+import { SHOW } from "../../../strings/show";
 import { TOUR } from "../../../strings/tour";
 import { CourseEmblem } from "../../../ui/tour/CourseEmblem";
 import { Icon } from "../../../ui/icons/Icon";
@@ -63,10 +64,12 @@ interface TopBarProps {
   /** Courses the picker offers (the current one included). */
   courses: Course[];
   onCollection: () => void;
+  /** Pogo's films. Missing when the course has none. */
+  onFilms?: () => void;
 }
 
-/** Back home, the courses button, Star Dust, the day streak and the collection. */
-export function TopBar({ course, courses, onCollection }: TopBarProps) {
+/** Back home, the courses button, Star Dust, the day streak, the films and the collection. */
+export function TopBar({ course, courses, onCollection, onFilms }: TopBarProps) {
   const [picking, setPicking] = useState(false);
   return (
     <>
@@ -90,6 +93,11 @@ export function TopBar({ course, courses, onCollection }: TopBarProps) {
         <div className="tp-chips">
           <DustChip />
           <DayChip />
+          {onFilms && (
+            <button type="button" className="tp-chip tp-chip-pass tp-chip-film" aria-label={SHOW.shelfTitle} onClick={onFilms} data-testid="films">
+              <Icon name="film" size={26} />
+            </button>
+          )}
           <CollectionChip course={course} onOpen={onCollection} />
         </div>
       </header>

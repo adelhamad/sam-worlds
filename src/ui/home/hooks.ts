@@ -1,13 +1,16 @@
 // Small hooks + helpers for the home screen.
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
-import { todayKey } from "../../engine/economy/gifts";
+import { daysBetween, todayKey } from "../../engine/economy/gifts";
 import { pogoLine, type MotivatorLine } from "../../engine/quests/motivator";
 import { questDone } from "../../engine/quests/daily";
+import { feelingFor, type Feeling } from "../../engine/notify/feelings";
 import { questView, type QuestView } from "../../state/quests";
+import { lastLessonDay } from "../../state/questSignals";
 import { useGame } from "../../state/store";
 import type { Course } from "../../content/courseTypes";
 import { devPadCourses } from "./devShelf";
-import { courseStatus, daysBetween, focusCourse, nextAction, visibleCourses, type HomeState, type NextAction } from "./nextAction";
+import { useVisit } from "./reunion";
+import { courseStatus, focusCourse, nextAction, visibleCourses, type HomeState, type NextAction } from "./nextAction";
 
 /** True while the media query matches (re-renders on change). */
 export function useMedia(query: string): boolean {
@@ -51,20 +54,35 @@ export function useQuestView(): QuestView {
   );
 }
 
+export interface NextUp {
+  action: NextAction;
+  line: MotivatorLine;
+  /** How Pogo feels about when he last saw Sam (his reunion, see reunion.ts). */
+  feeling: Feeling;
+  /** Rotates between equally good lines; changes every time home opens. */
+  turn: number;
+}
+
 /** The big button + what Pogo says about it. */
-export function useNextUp(state: HomeState, courses: Course[], quests: QuestView): { action: NextAction; line: MotivatorLine } {
-  const tourLastDay = useGame((s) => s.tourLastDay);
+export function useNextUp(state: HomeState, courses: Course[], quests: QuestView): NextUp {
+  const lastDay = useGame(lastLessonDay);
+  const visit = useVisit();
   const [turn] = useState(() => Math.floor(Math.random() * 1_000_000));
   return useMemo(() => {
+    void visit; // coming back after a while: look at the clock again
+    const now = new Date();
     const action = nextAction(state, courses);
     const focus = action.course ?? focusCourse(state, courses);
     const statuses = courses.map((course) => ({ course, status: courseStatus(course, state.progress, state.tourChests) }));
     const chest = statuses.find(({ status }) => status.chestUnit);
     const focusStatus = statuses.find(({ course }) => course === focus)?.status;
     const done = quests.quests.filter((quest) => questDone(quest, quests.counters));
+    const daysAway = daysBetween(lastDay, todayKey(now));
+    const feeling = feelingFor(daysAway, now.getHours() * 60 + now.getMinutes());
     const line = pogoLine({
-      hour: new Date().getHours(),
-      daysAway: daysBetween(tourLastDay, todayKey()),
+      hour: now.getHours(),
+      daysAway,
+      feeling,
       questsToCollect: done.filter((quest) => !quests.claimed.includes(quest.id)).length,
       questsOpen: quests.quests.length - done.length,
       questChestReady: quests.chestReady,
@@ -74,8 +92,8 @@ export function useNextUp(state: HomeState, courses: Course[], quests: QuestView
       lessonsToday: quests.counters.lessons,
       turn,
     });
-    return { action, line };
-  }, [state, courses, quests, tourLastDay, turn]);
+    return { action, line, feeling, turn };
+  }, [state, courses, quests, lastDay, turn, visit]);
 }
 
 export interface DustFlight {

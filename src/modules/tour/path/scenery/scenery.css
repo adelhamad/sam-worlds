@@ -85,7 +85,28 @@
   100% { opacity: 0; transform: translateY(-60px) scale(1.5); }
 }
 
+/* Print Lab: a piece grows layer by layer (the box and its drawing slide
+   opposite ways, so the reveal is transform-only) while the print head rides up.
+   `--ride` is how far the head climbs, in heights of its own box. At rest the
+   piece is whole and the head is at the top. */
+.tour-path .tsc-print { overflow: hidden; animation: tsc-rise 14s steps(15) infinite; }
+/* Mover sets the box's time and start inline; the drawing must keep step. */
+.tour-path .tsc-mover.tsc-print svg { overflow: hidden; animation: tsc-sink 14s steps(15) infinite; animation-duration: inherit; animation-delay: inherit; }
+.tour-path .tsc-ride { animation: tsc-ride 14s infinite; }
+.tour-path .tsc-ride .tsc-shuttle { animation: tsc-shuttle 2.8s ease-in-out infinite; }
+.tour-path .tsc-reel { animation: tsc-spin 18s linear infinite; }
+.tour-path .tsc-mover:not([data-on]) * { animation-play-state: paused; }
+.tour-path .tsc-mark.is-ahead .tsc-mover * { animation: none; }
+@keyframes tsc-rise { 0% { transform: translateY(100%); } 80%, 100% { transform: none; } }
+@keyframes tsc-sink { 0% { transform: translateY(-100%); } 80%, 100% { transform: none; } }
+@keyframes tsc-ride {
+  0% { transform: translateY(var(--ride, 300%)); animation-timing-function: steps(15); }
+  80%, 92% { transform: none; animation-timing-function: ease-in-out; }
+  100% { transform: translateY(var(--ride, 300%)); }
+}
+@keyframes tsc-shuttle { 0%, 100% { transform: translateX(-13px); } 50% { transform: translateX(13px); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .tour-path .tsc span { animation: none !important; }
-  .tour-path .tsc-marks span { animation: none !important; }
+  .tour-path .tsc span, .tour-path .tsc span * { animation: none !important; }
+  .tour-path .tsc-marks span, .tour-path .tsc-marks span * { animation: none !important; }
 }

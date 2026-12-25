@@ -9,6 +9,7 @@ import "@fontsource-variable/noto-sans-arabic";
 import {
   ArabicArt, BlocksArt, CheckersArt, ChessArt, FrenchArt, GlobeArt, RobotArt, TickArt,
 } from "./EmblemArt";
+import { PrinterArt } from "./PrinterArt";
 import "./course-emblem.css";
 
 export interface CourseEmblemProps {
@@ -27,6 +28,7 @@ const ART: Record<string, ComponentType> = {
   ai: RobotArt,
   arabic: ArabicArt,
   french: FrenchArt,
+  print: PrinterArt,
 };
 
 export function CourseEmblem({ course, size = 64, className = "" }: CourseEmblemProps) {

@@ -9,10 +9,11 @@ export type PogoOutfitId =
   | "timekeeper" // Tick Tock: bow tie and pocket watch
   | "traveller" // World Tour: backpack and camera
   | "vest" // Yalla Arabic: embroidered vest
-  | "breton"; // Bonjour French: striped shirt and a small scarf
+  | "breton" // Bonjour French: striped shirt and a small scarf
+  | "maker"; // Print Lab: work apron and safety glasses
 
 export const OUTFIT_IDS: PogoOutfitId[] = [
-  "none", "royal", "checkers", "coder", "timekeeper", "traveller", "vest", "breton",
+  "none", "royal", "checkers", "coder", "timekeeper", "traveller", "vest", "breton", "maker",
 ];
 
 /** Keyed by `Course.id` (src/content/courses.ts). */
@@ -24,6 +25,7 @@ const OUTFIT_BY_COURSE: Record<string, PogoOutfitId> = {
   tick: "timekeeper",
   arabic: "vest",
   french: "breton",
+  print: "maker",
 };
 
 /** The costume of a course; a course without one leaves Pogo in his own scarf. */

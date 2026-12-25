@@ -1,8 +1,7 @@
-// The little stage behind Pogo on the opening slides: Teta's kitchen (or a
-// French one), a café, the street, a playground. Drawn on 400×150, floor at
-// y≈128; the frame keeps the bottom right corner and crops the top or the left, so
-// what matters sits right of x≈130 and below y≈35. Pogo stands on the left and
-// his bubble covers the middle.
+// The room of a language lesson's show, along the bottom of the stage: Teta's
+// kitchen (or a French one), a café, the street, a playground. Drawn on 400×150,
+// floor at y≈128; the frame keeps the bottom right corner and crops the top or the
+// left, so what matters sits right of x≈130 and below y≈35.
 import type { ReactNode } from "react";
 import type { LangCode } from "../../../engine/lang/types";
 import type { Place } from "./meetPlace";

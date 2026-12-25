@@ -136,8 +136,10 @@ function checkStrings(failures: string[]): void {
   };
   const samples = [...made, ...flat(CHECKERS.engine), ...flat(CHECKERS.exercise), ...flat(CHECKERS.meet)];
   if (samples.some((text) => /wrong|fail/i.test(text))) failures.push("CHECKERS: forbidden word");
-  const long = samples.filter((text) => text.trim().split(/\s+/).length > 8);
-  if (long.length) failures.push(`CHECKERS: more than 8 words: ${long.join(" | ")}`);
+  // Lines Pogo tells in a show may be longer than puzzle text (show/types.ts: ≤ 14 words).
+  const told = new Set(flat(CHECKERS.meet));
+  const long = samples.filter((text) => text.trim().split(/\s+/).length > (told.has(text) ? 14 : 8));
+  if (long.length) failures.push(`CHECKERS: too many words: ${long.join(" | ")}`);
   if (E.stars(1, 1) !== "Collect the star in 1 move" || E.double(2) !== "Jump both in one move") failures.push("CHECKERS.engine wording");
 }
 

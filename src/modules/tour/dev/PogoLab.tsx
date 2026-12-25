@@ -18,7 +18,7 @@ import { usePogoGaze } from "../lesson/usePogoLive";
 const MOODS: PogoMood[] = [
   "idle", "happy", "cheer", "think", "wave", "talk", "wow", "sleep", "sad", "dizzy", "zoom", "splat", "starry",
   "oops", "worried", "focus", "determined", "relieved", "proud", "whoa", "giggle", "beckon", "twirl", "flip",
-  "dig", "sneak", "hero",
+  "dig", "sneak", "hero", "hopeful", "teary", "crying", "longing",
 ];
 const SIZES = [56, 110, 220];
 

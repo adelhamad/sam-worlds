@@ -1,49 +1,8 @@
-/* Course Kit — teach-first slides. The root also carries the lesson shell's
-   `.tl-meet` (flex: 1, gutters, column); everything else is prefixed `kx-meet`. */
-.tour .kx-meet {
-  position: relative;
-  box-sizing: border-box;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.tour .kx-meet > .pogo-say { align-self: stretch; flex: none; margin-top: auto; padding-right: 64px; }
-.tour .kx-meet-skip {
-  position: absolute;
-  top: 2px;
-  right: var(--tl-gutter, 16px);
-  min-width: 56px;
-  min-height: 48px;
-  padding: 6px 14px;
-  border: none;
-  border-radius: 14px;
-  background: transparent;
-  color: var(--t-ink-dim);
-  font: inherit;
-  font-size: 16px;
-  font-weight: 800;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.tour .kx-meet-skip:active { background: rgba(255, 255, 255, 0.08); }
-
-.tour .kx-meet-slide {
-  width: 100%;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  margin-block: auto;
-}
+/* Course Kit — the stage of a kit lesson's show, on ShowPlayer's stage (a size
+   container: cqw / cqh). Everything is prefixed `kx-meet`. */
+.tour .kx-meet-slide { width: 100%; display: flex; flex-direction: column; align-items: center; }
 .tour .kx-meet-badge {
-  --badge: clamp(170px, 48vw, 240px);
+  --badge: min(68cqw, 72cqh, 420px);
   position: relative;
   width: var(--badge);
   height: var(--badge);
@@ -78,48 +37,23 @@
 }
 .tour .kx-meet-art.is-boing { animation: kx-meet-boing 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 .tour .kx-meet-art .kx-art.is-clock { --clock: calc(var(--badge) * 0.8); }
-/* no picture: Pogo (a size up) is the picture; the lines sit right under him, the pair centred */
-.tour .kx-meet-slide.is-plain { margin-top: 24px; margin-bottom: auto; }
-.tour .kx-meet-slide.is-plain .kx-meet-lines { font-size: clamp(22px, 6.2vw, 30px); }
-.tour .kx-meet-lines {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  text-align: center;
-  font-size: clamp(20px, 5.6vw, 26px);
-  font-weight: 800;
-  line-height: 1.22;
-  text-wrap: balance;
-}
-.tour .kx-meet-lines li { animation: t-fade-up 0.4s ease both; animation-delay: calc(var(--i) * 0.55s + 0.45s); }
-.tour .kx-meet-lines li:first-child { color: var(--t-gold); font-weight: 900; }
-
-.tour .kx-meet-foot {
-  flex: none;
-  align-self: stretch;
-  margin-top: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
-}
-.tour .kx-meet-dots { display: flex; gap: 8px; }
-.tour .kx-meet-dots i {
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  background: var(--t-surface-2);
-  box-shadow: inset 0 0 0 2px var(--t-line);
-  transition: width 0.25s ease, background 0.25s ease;
-}
-.tour .kx-meet-dots i.is-seen { background: var(--t-pogo-deep); box-shadow: none; }
-.tour .kx-meet-dots i.is-on { width: 30px; background: var(--t-pogo); box-shadow: none; }
-.tour .kx-meet-next { min-height: 60px; font-size: 20px; letter-spacing: 0.06em; }
+.tour .kx-meet-art .kx-art.is-icon, .tour .kx-meet-art .kx-art.is-icon > * { width: calc(var(--badge) * 0.6) !important; height: calc(var(--badge) * 0.6) !important; }
+/* every line gives the coin another turn, so the picture never just stands there */
+.tour .kx-meet-slide.is-part-1 .kx-meet-badge { animation: kx-meet-turn 1s ease both, kx-meet-sway 6s 1s ease-in-out infinite; }
+.tour .kx-meet-slide.is-part-2 .kx-meet-badge { animation: kx-meet-jump 0.9s ease both, kx-meet-sway 5s 0.9s ease-in-out infinite; }
+@keyframes kx-meet-turn { from { transform: rotateY(360deg); } }
+@keyframes kx-meet-jump { 0%, 100% { transform: none; } 40% { transform: translateY(-12%) rotate(-12deg) scale(1.08); } 70% { transform: rotate(6deg); } }
+.tour .kx-meet-cloth { position: absolute; inset: -9%; width: 118%; height: 118%; z-index: 2; overflow: visible; transform-origin: 50% 0; animation: kx-meet-breathe 1.6s ease-in-out infinite; }
+@keyframes kx-meet-breathe { 50% { transform: scale(1.03, 0.97) rotate(1.5deg); } }
+/* the picture floats in 3D, in front of the cloth: it only appears when the cloth goes */
+.tour .kx-meet-art.is-covered { visibility: hidden; }
+.tour .kx-meet-cloth.is-off { animation: kx-meet-pull 0.8s cubic-bezier(0.5, -0.3, 0.7, 1) both; }
+@keyframes kx-meet-pull { to { transform: translate(80%, -130%) rotate(60deg) scale(0.4, 1.3); opacity: 0; } }
+.tour .kx-meet-words { margin: 0; padding: 0 4cqw; font-size: min(11cqw, 14cqh, 64px); font-weight: 900; line-height: 1.1; text-align: center; text-wrap: balance; color: var(--t-gold); animation: kx-meet-pop 0.6s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+.tour .kx-meet-recall { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 4cqw; }
+.tour .kx-meet-card { --badge: min(40cqw, 60cqh, 280px); width: var(--badge); height: var(--badge); border-radius: 26px; border: 3px solid var(--t-go); border-bottom-width: 8px; background: #2a2370; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.tour .kx-meet-card.is-no { animation: t-shake 0.4s ease; }
+.tour .kx-meet-card.is-found { border-color: var(--t-gold); box-shadow: 0 0 34px rgba(255, 209, 102, 0.7); animation: kx-meet-boing 0.6s ease 2; }
 
 @keyframes kx-meet-in {
   from { opacity: 0; transform: scale(0.6) rotate(-8deg); }
@@ -142,11 +76,3 @@
   50% { transform: scale(1.06); opacity: 1; }
 }
 
-@media (min-width: 700px) and (min-height: 900px) {
-  .tour .kx-meet { gap: 18px; }
-  .tour .kx-meet-badge { --badge: 260px; }
-  .tour .kx-meet-next { min-height: 66px; font-size: 22px; }
-}
-@media (max-height: 700px) {
-  .tour .kx-meet-badge { --badge: clamp(120px, 30vh, 170px); }
-}

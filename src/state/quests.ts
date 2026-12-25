@@ -17,6 +17,8 @@ type Get = () => GameStore;
 export interface QuestSlice {
   /** Day the counters belong to; a new day starts from zero. */
   questDay: string | null;
+  /** Local day of the last finished lesson, in a course or a classic world (Pogo's feelings). */
+  lastLessonDay: string | null;
   questCounters: QuestCounters;
   /** Ids of today's quests whose reward was collected. */
   questClaimed: string[];
@@ -42,6 +44,7 @@ export interface QuestSlice {
 
 export const questInitial = {
   questDay: null as string | null,
+  lastLessonDay: null as string | null,
   questCounters: NO_COUNTERS,
   questClaimed: [] as string[],
   questChestDay: null as string | null,
@@ -107,7 +110,7 @@ export function questActions(set: Set, get: Get) {
     questNoteStage: (payout: number, perfect: boolean) => {
       const { day, counters, claimed } = todays(get);
       set({
-        questDay: day, questClaimed: claimed,
+        questDay: day, lastLessonDay: day, questClaimed: claimed,
         questCounters: {
           ...counters,
           lessons: counters.lessons + 1,
@@ -141,7 +144,7 @@ export function questActions(set: Set, get: Get) {
     },
 
     resetQuestsToday: () => {
-      set({ questDay: null, questCounters: NO_COUNTERS, questClaimed: [], questChestDay: null, questRun: 0 });
+      set({ questDay: null, lastLessonDay: null, questCounters: NO_COUNTERS, questClaimed: [], questChestDay: null, questRun: 0 });
       persistSettings(get);
       logEvent("parent.resetQuests", {});
     },

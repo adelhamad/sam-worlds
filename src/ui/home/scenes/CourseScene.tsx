@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import type { Course } from "../../../content/courseTypes";
 import { CourseEmblem } from "../../tour/CourseEmblem";
 import { ArabicScene, FrenchScene, TourScene } from "./adventureScenes";
+import { PrintScene } from "./printScene";
 import { CheckersScene, ChessScene, CodeScene, TickScene } from "./puzzleScenes";
 import "./scenes.css";
 
@@ -15,6 +16,7 @@ const SCENES: Partial<Record<string, ComponentType>> = {
   tick: TickScene,
   arabic: ArabicScene,
   french: FrenchScene,
+  print: PrintScene,
 };
 
 export function CourseScene({ course }: { course: Course }) {

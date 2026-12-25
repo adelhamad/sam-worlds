@@ -1,0 +1,59 @@
+/* "Pogo's films": the posters of a course's shows. The sheet itself reuses the
+   passport's book (path/passport.css). Prefixed `fs-`. */
+.tour-path .fs-book { width: min(100%, 620px); }
+.tour-path .pp-pages.fs-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 14px 12px;
+  padding: 16px 14px 20px;
+  background: radial-gradient(ellipse 80% 50% at 50% 0, rgba(255, 209, 102, 0.14), transparent 70%), var(--t-surface);
+}
+.tour-path .fs-poster {
+  font: inherit;
+  color: var(--t-ink);
+  min-width: 0;
+  padding: 0 0 8px;
+  border: 3px solid #16123a;
+  border-radius: 16px;
+  background: #0d1838;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 5px 0 #0a0f28;
+  transition: transform 0.1s ease;
+}
+.tour-path .fs-poster:active { transform: translateY(4px); box-shadow: 0 1px 0 #0a0f28; }
+.tour-path .fs-poster:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* film holes along both edges, the picture between them */
+.tour-path .fs-screen {
+  position: relative;
+  align-self: stretch;
+  height: 96px;
+  padding: 0 14px;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 7px 8px, #fff 2.8px, transparent 3.4px) 0 0 / 14px 16px repeat-y,
+    radial-gradient(circle at 7px 8px, #fff 2.8px, transparent 3.4px) 100% 0 / 14px 16px repeat-y,
+    #050c1c;
+}
+.tour-path .fs-art { width: 100%; height: 100%; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--hue) 80%, #fff), var(--hue) 60%, color-mix(in srgb, var(--hue) 60%, #06102a)); }
+.tour-path .fs-play { position: absolute; right: 18px; bottom: 6px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--t-go); color: var(--t-go-ink); border: 3px solid #16123a; }
+.tour-path .fs-mark { position: absolute; left: 18px; top: 6px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #22386b; border: 3px solid #16123a; }
+.tour-path .fs-mark.is-seen { background: var(--t-yes); color: var(--t-yes-ink); }
+.tour-path .fs-name { padding: 2px 6px 0; font-size: 15px; font-weight: 900; line-height: 1.15; text-align: center; text-wrap: balance; }
+.tour-path .fs-state { font-size: 13px; font-weight: 800; color: var(--t-ink-dim); margin-top: auto; }
+.tour-path .fs-poster.is-skipped { border-color: var(--t-almost); }
+.tour-path .fs-poster.is-skipped .fs-state { color: var(--t-almost); }
+.tour-path .fs-poster.is-new .fs-state { color: var(--t-gold); }
+.tour-path .fs-poster.is-locked .fs-art { filter: grayscale(0.85) brightness(0.5); }
+.tour-path .fs-poster.is-locked .fs-name { color: var(--t-ink-dim); }
+@media (min-width: 600px) {
+  .tour-path .fs-screen { height: 116px; }
+}

@@ -228,69 +228,6 @@
   .tour .tk-teach.is-later .tk-teach-side { flex-basis: 100%; flex-direction: row; justify-content: center; align-items: baseline; gap: 10px; }
 }
 
-/* ---------- opening demo ---------- */
-.tour .tk-meet {
-  --tk-clock: min(340px, 86vw, max(180px, calc(100dvh - 480px)));
-  box-sizing: border-box;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.tour .tk-meet > .pogo-say { align-self: stretch; flex: none; margin-top: auto; }
-.tour .tk-meet-stage { width: 100%; flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.tour .tk-meet-caption {
-  min-height: 44px;
-  padding: 4px 20px;
-  border-radius: 999px;
-  background: var(--t-surface);
-  border: 2px solid var(--t-line);
-  font-size: 26px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  display: inline-flex;
-  align-items: center;
-}
-.tour .tk-meet-caption.is-named { color: var(--t-gold); border-color: var(--t-gold-deep); animation: t-pop 0.32s ease; }
-.tour .tk-try {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: 900;
-  color: #a5efff;
-  animation: tk-nudge 1.3s ease-in-out 2s infinite;
-}
-.tour .tk-try.is-done { visibility: hidden; }
-.tour .tk-try-dot { width: 15px; height: 15px; border-radius: 50%; background: var(--t-go); box-shadow: inset 0 -2px 0 var(--t-go-deep); }
-@keyframes tk-nudge {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-.tour .tk-meet-lines {
-  flex: none;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  text-align: center;
-  font-size: clamp(17px, 4.7vw, 22px);
-  font-weight: 800;
-  line-height: 1.2;
-}
-.tour .tk-meet-lines li { animation: t-fade-up 0.4s ease both; animation-delay: calc(var(--i) * 0.9s + 0.5s); }
-.tour .tk-meet-lines li:first-child { color: var(--t-gold); font-weight: 900; }
-.tour .tk-meet-start { flex: none; margin-top: auto; min-height: 60px; font-size: 20px; letter-spacing: 0.06em; }
-
 /* ---------- tablets ---------- */
 @media (min-width: 600px) and (min-height: 900px) {
   .tour .tk { gap: 14px; }
@@ -306,5 +243,4 @@
   .tour .tk-step { min-width: 140px; min-height: 62px; }
   .tour .tk-teach-clock { width: 140px; }
   .tour .tk-teach-time { font-size: 48px; }
-  .tour .tk-meet { --tk-clock: min(400px, calc(100dvh - 560px)); gap: 16px; }
 }

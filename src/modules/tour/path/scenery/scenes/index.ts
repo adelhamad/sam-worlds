@@ -4,6 +4,7 @@ import { checkersScene } from "./checkers";
 import { chessScene } from "./chess";
 import { codeScene } from "./code";
 import { frenchScene } from "./french";
+import { printScene } from "./print";
 import { tickScene } from "./tick";
 import { tourScene } from "./tour";
 
@@ -16,6 +17,7 @@ const SCENES: Record<string, Scene> = {
   tick: tickScene,
   arabic: arabicScene,
   french: frenchScene,
+  print: printScene,
 };
 
 /** The place of a course; one without its own scene gets the open sky of World Tour. */

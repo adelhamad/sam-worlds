@@ -167,64 +167,8 @@
 .tour .ckr-legend-dot.is-missed { border: 3px dashed var(--t-almost); background: rgba(255, 180, 84, 0.3); }
 .tour .ckr-legend-dot.is-extra { background: #b9c0e6; }
 
-/* ---------- the opening demo ---------- */
-.tour .ckr-meet {
-  --ckr-max: min(440px, 100%, 43dvh);
-  box-sizing: border-box;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 12px;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
-}
-.tour .ckr-meet > .pogo-say { align-self: stretch; flex: none; margin-top: auto; }
-.tour .ckr-stage { width: 100%; flex: none; display: flex; flex-direction: column; align-items: center; gap: 17px; }
-.tour .ckr-try {
-  margin: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  font-weight: 900;
-  color: #a5efff;
-  animation: ckr-nudge 1.3s ease-in-out 2s infinite;
-}
-.tour .ckr-try.is-done { visibility: hidden; }
-.tour .ckr-try-dot { width: 15px; height: 15px; border-radius: 50%; background: var(--t-go); box-shadow: inset 0 -2px 0 var(--t-go-deep); }
-@keyframes ckr-nudge {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
-}
-.tour .ckr-lines {
-  flex: none;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  text-align: center;
-  font-size: clamp(17px, 4.7vw, 22px);
-  font-weight: 800;
-  line-height: 1.2;
-}
-.tour .ckr-lines li { animation: t-fade-up 0.4s ease both; animation-delay: calc(var(--i) * 0.9s + 0.5s); }
-.tour .ckr-lines li:first-child { color: var(--t-gold); font-weight: 900; }
-.tour .ckr-start { flex: none; margin-top: auto; min-height: 60px; font-size: 20px; letter-spacing: 0.06em; }
-
-@media (min-width: 600px) and (min-height: 900px) {
-  .tour .ckr-meet { --ckr-max: min(500px, 46dvh); gap: 18px; }
-  .tour .ckr-try { font-size: 19px; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .tour .ckr-help,
-  .tour .ckr-try,
-  .tour .ckr-lines li { animation: none; }
+  .tour .ckr-help { animation: none; }
   .tour .ckr-fly { display: none; }
 }
 

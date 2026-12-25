@@ -89,6 +89,10 @@ html:has(.tour-lesson) body {
 }
 .tour .tl-quit:active { transform: scale(0.88); background: var(--t-surface); color: var(--t-ink); }
 
+/* the lesson's show, any time */
+.tour .tl-film { flex: 0 0 auto; width: 48px; height: 48px; padding: 0; border: none; border-bottom: 4px solid var(--t-go-deep); border-radius: 14px; background: var(--t-go); display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+.tour .tl-film:active { transform: translateY(3px); border-bottom-width: 1px; }
+.tour .tl-sheet-film { font: inherit; font-size: 17px; font-weight: 800; min-height: 48px; padding: 4px 14px; border: none; border-radius: 14px; background: transparent; color: var(--t-ink); display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; touch-action: manipulation; }
 .tour .tl-bar {
   flex: 1 1 auto;
   height: 22px;
@@ -439,7 +443,7 @@ html:has(.tour-lesson) body {
   100% { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(0.92); }
 }
 
-/* ---------- meet intro ---------- */
+/* ---------- a plain page between the top bar and the end (dev labs) ---------- */
 .tour .tl-meet {
   flex: 1 1 auto;
   min-height: 0;
@@ -450,57 +454,6 @@ html:has(.tour-lesson) body {
   padding-top: 8px;
   padding-bottom: 8px;
   overflow-y: auto;
-}
-.tour .tl-meet-sub { margin: 0; text-align: center; font-size: 18px; color: var(--t-ink-dim); }
-.tour .tl-meet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.tour .tl-meet-grid.tl-meet-1 { grid-template-columns: minmax(0, 320px); justify-content: center; }
-.tour .tl-meet-card {
-  position: relative;
-  flex-direction: column;
-  gap: 6px;
-  min-height: 150px;
-  padding: 16px 10px 12px;
-  border-radius: 22px;
-  animation: tl-card-in 0.45s var(--tl-spring) both;
-}
-@keyframes tl-card-in {
-  from { opacity: 0; transform: translateY(18px) scale(0.92); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.tour .tl-meet-card.is-met { background: #17402a; border-color: var(--t-yes); }
-.tour .tl-meet-flag-pop { animation: tl-flag-pop 0.5s var(--tl-spring); }
-@keyframes tl-flag-pop {
-  0% { transform: scale(1) rotate(0); }
-  40% { transform: scale(1.28) rotate(-8deg); }
-  100% { transform: scale(1) rotate(0); }
-}
-.tour .tl-meet-name { font-size: 21px; font-weight: 900; line-height: 1.1; text-align: center; text-wrap: balance; }
-.tour .tl-meet-where {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--t-ink-dim);
-}
-.tour .tl-meet-outline { width: 26px; height: 26px; flex: 0 0 auto; }
-.tour .tl-meet-outline path { fill: var(--t-ink-dim); opacity: 0.85; }
-.tour .tl-meet-card.is-met .tl-meet-where { color: #bfe9c9; }
-.tour .tl-meet-card.is-met .tl-meet-outline path { fill: var(--t-yes); }
-.tour .tl-meet-tick {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--t-yes);
-  color: var(--t-yes-ink);
-  font-size: 17px;
-  font-weight: 900;
-  animation: tl-badge-in 0.4s var(--tl-spring) both;
 }
 
 /* ---------- lesson complete ---------- */
@@ -712,12 +665,6 @@ html:has(.tour-lesson) body {
   .tour .tl-sheet-inner { padding-top: 24px; padding-bottom: max(26px, env(safe-area-inset-bottom)); gap: 16px; }
   .tour .tl-sheet-title { font-size: 30px; }
   .tour .tl-sheet-badge { width: 52px; height: 52px; }
-  .tour .tl-meet-grid { gap: 16px; }
-  .tour .tl-meet-card { min-height: 220px; gap: 10px; }
-  .tour .tl-meet-name { font-size: 27px; }
-  .tour .tl-meet-where { font-size: 18px; }
-  .tour .tl-meet-outline { width: 34px; height: 34px; }
-  .tour .tl-meet-sub { font-size: 21px; }
   .tour .tl-done-scroll { gap: 18px; }
   .tour .tl-stat-label { font-size: 15px; padding: 7px 4px 6px; }
   .tour .tl-stat-value { min-height: 84px; font-size: 36px; }
@@ -726,14 +673,11 @@ html:has(.tour-lesson) body {
   .tour .tl-combo-banner { font-size: 30px; bottom: calc(100% + 20px); }
 }
 @media (max-width: 520px) {
-  .tour .tl-meet-where { font-size: 14px; gap: 5px; text-align: left; line-height: 1.1; }
-  .tour .tl-meet-outline { width: 22px; height: 22px; }
   .tour .tl-chip { padding: 8px 12px; font-size: 16px; }
   .tour .tl-chip-icon { font-size: 24px; }
   .tour .tl-done-scroll { gap: 10px; }
 }
 @media (max-height: 640px) {
-  .tour .tl-meet-card { min-height: 122px; padding-top: 10px; }
   .tour .tl-done-glow { width: 190px; height: 190px; }
 }
 

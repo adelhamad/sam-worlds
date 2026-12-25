@@ -1,0 +1,13 @@
+/* Print Lab 3D view: fills its parent; the canvas never takes part in layout. */
+.pl-3d { position: relative; width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden; -webkit-user-select: none; user-select: none; }
+.pl-3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.25s ease; -webkit-tap-highlight-color: transparent; }
+.pl-3d-canvas:active { cursor: grabbing; }
+.pl-3d.is-loading .pl-3d-canvas { opacity: 0; }
+.pl-3d-standin { position: absolute; inset: 0; margin: auto; width: min(38%, 140px); height: min(60%, 140px); color: #2c4a86; }
+.pl-3d.is-loading .pl-3d-standin { animation: pl-3d-wait 1.6s ease-in-out infinite alternate; }
+.pl-3d.is-none .pl-3d-standin { color: #4b6ab0; }
+@keyframes pl-3d-wait { from { opacity: 0.35; } to { opacity: 0.8; } }
+@media (prefers-reduced-motion: reduce) {
+  .pl-3d-canvas { transition: none; }
+  .pl-3d.is-loading .pl-3d-standin { animation: none; }
+}

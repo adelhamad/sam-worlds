@@ -1,0 +1,25 @@
+/* Print Lab — shared look. Every class is prefixed `pl-` and scoped under `.tour`.
+   Widget-specific rules live next to the widget (widgets/<name>.css). */
+.tour .pl {
+  --pl-hot: #ff9f43;
+  --pl-plate: #2b3357;
+  --pl-metal: #aab4d6;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+.tour .pl-help { margin: 0; text-align: center; font-size: 18px; color: var(--t-ink-dim); }
+.tour .pl-goal {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--t-surface);
+  border: 2px solid var(--t-line);
+  font-size: 18px;
+}

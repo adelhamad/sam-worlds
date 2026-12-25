@@ -1,4 +1,4 @@
-# Pogo's courses — World Tour, Chess Camp, Checkers Club, Code Lab, Tick Tock, Yalla Arabic, Bonjour French
+# Pogo's courses — World Tour, Chess Camp, Checkers Club, Print Lab, Code Lab, Tick Tock, Yalla Arabic, Bonjour French
 
 Duolingo-style lesson paths that sit next to the existing worlds (nothing was removed).
 **Pogo**, a small alien from Sam's base, is the mascot of all of them:
@@ -9,6 +9,8 @@ Duolingo-style lesson paths that sit next to the existing worlds (nothing was re
   picking the piece a pawn becomes).
 - **Checkers Club** (`/checkers`) — checkers (English draughts) from zero: stepping on the
   dark squares, jumping, double jumps, crowning a king, then "if you can jump, you must".
+- **Print Lab** (`/print`) — how a real 3D printer works, designing for it, asking an AI, and a
+  studio that saves STL files of his own chess set: `docs/PRINT_LAB.md`.
 - **Code Lab** (`/code`) — thinking like a programmer: steering Pogo on a grid with code
   blocks, reading and debugging programs, loops; plus Course Kit cards (steps in order,
   if-then rules, patterns).
@@ -102,8 +104,8 @@ re-solves each one).
   jump as decoys), `promote-pick` (the pawn reaches the top, a picker offers queen, rook,
   bishop, knight; the new piece must give check — on hard boards only a knight does).
 - **Castling is the king's two-square drag**; the rook glides over him (`playKeys` in
-  `src/ui/chess/boardTypes.ts`). The opening demos `castle`, `passant` (a lead move: Black
-  jumps first) and `pick` are in `content/chess/intros.ts`.
+  `src/ui/chess/boardTypes.ts`). The shows `castle`, `passant` (Black jumps first,
+  then it is his turn) and `pick` are in `content/chess/intros.ts`.
 
 ## Checkers Club
 
@@ -129,7 +131,7 @@ Modelled on Chess Camp (a custom-mechanic course: its own planner entry `checker
   Jump!, Double Jumps, Crown a King, Clear the Board — 4 lessons each, a chest and a
   keepsake (drawn icons) per unit. `jumps` / `chains` / `mustJump` per unit keep puzzles
   inside what has been taught (no enemy checkers before jumping, no chains before
-  "Double Jumps"). Each new idea opens with a free-play demo (`intros.ts`).
+  "Double Jumps"). Each new idea opens with a show (`intros.ts`).
 - **Prefix**: every class is `ckr-` (`ck-` belongs to Code Lab).
 
 ## The language courses
@@ -145,7 +147,7 @@ for Arabic and both syllabuses: `docs/LANGUAGES.md`.
 | Contract, planner, answer helpers | `src/engine/lang/` (`types.ts`, `planner.ts`, `tasks.ts`, `cards.ts`, `answers.ts`) |
 | Course builder | `src/content/langCourse.ts` (`defineLangCourse`), registry `src/content/langCourses.ts` |
 | Content | `src/content/arabic/` (`course.ts`, `alphabet.ts`, `units/uNN.ts`), `src/content/french/` |
-| Widgets, opening slides, teach card, mission card | `src/modules/tour/lang/` |
+| Widgets, show, teach card, mission card | `src/modules/tour/lang/` |
 | Voices (Arabic, French) | ranking `src/engine/feedback/voiceRank.ts`, `rankedVoices` / `voiceFor` / `speakIn` in `src/engine/feedback/speech.ts`, `useVoice` (recording first, then device voice) |
 | Parent's recorded clips | table `voiceClips` (db v3), playback `src/engine/feedback/clips.ts`, keys `clipKeys.ts`, mic `recorder.ts`, studio `src/ui/voices/` (route `/parent/voices`), strings `src/strings/voices.ts`, audit `scripts/audit-voices.ts`; guide: "How it is spoken" in `docs/LANGUAGES.md` |
 | Writing a letter with a finger | judge `src/engine/write/`, canvas `src/ui/write/`, strokes `src/content/arabic/strokes.gen.ts`, guide `docs/ARABIC_WRITING.md` |
@@ -182,6 +184,46 @@ Things to know before touching them:
 - The course's world id is `yalla`, not `arabic`: the classic Letter Garden world owns
   `arabic` and saves refer to it.
 
+## Shows: how a lesson opens
+
+A lesson that brings something new opens with a **show**: a little theatre where Pogo tells a
+short story beat by beat and the child takes part. (The old openings were a title over a
+picture; they were tapped away at once and could not be found again.) Code: `src/modules/tour/show/`.
+
+| What | Where |
+|---|---|
+| Contract (`ShowBeat`, `ShowStageProps`, `OpeningProps`) | `show/types.ts` |
+| The player: curtain, narrator, film strip, ask pill, NEXT; its rhythm | `show/ShowPlayer.tsx`, `show/useShowRun.ts`, `show/speakLine.ts` |
+| Which lesson has which show | `show/showList.ts` (`openingOf`, `hasShow`, `showStages`, `showFor`) |
+| Playing a lesson's show, over the lesson or the path; the film ticket | `show/openings.tsx` (`<StageShow>`, `<ShowOverlay>`), `show/FilmTicket.tsx` |
+| "Pogo's films" | `show/FilmShelf.tsx` |
+| Memory | `src/state/shows.ts` |
+| The stages | `<course>/<Course>Meet.tsx`, `lesson/MeetIntro.tsx` (countries), `print/shows/` |
+| Beats as data | words: `tell` in `src/strings/<course>.ts`; stage directions: `src/content/<course>/intros.ts`; joined by `beatsOf` (`src/content/showBeats.ts`) |
+
+Rules of the player:
+
+- **It cannot be tapped away.** NEXT fills while the line is told (voice, or timing without one)
+  and opens after it. A beat with an `ask` waits until the stage calls `onDid`; Pogo beckons after
+  8 s and NEXT opens anyway after 25 s, so nobody is stuck. On a first showing the only way out is a
+  three-second press on "Hold to skip". A film seen to the end has NEXT ready and a plain Skip, and
+  so has every film when the parent allows it (`showsMaySkip`).
+- **It is never lost.** The film button in the lesson's top bar plays it over the lesson (the
+  question keeps what he built); the "Almost" sheet offers it, or the nearest earlier one of the
+  unit; the lesson card on the path has "Watch the show"; "Pogo's films" in the path's top bar has
+  all of them. Lessons with a film not yet watched to the end wear a small film badge.
+- **It is remembered**: `shows[stageId]` is `"seen"` or `"skipped"` ("seen" never goes back), in the
+  settings row like the tour state. A skipped show plays again as a first showing when the lesson
+  starts afresh. The first full showing pays a ticket of +5 Star Dust, once. Parent Section →
+  "Lesson shows" counts them, plays a course's shows again and holds the skip switch.
+
+Writing one: 3–6 beats, one idea each, ≤ 14 simple words per line and ≤ 7 per ask, at least one ask
+where he acts, a surprise near the end, and nothing false. The picture must change with every line. The
+stage box is a CSS size container: size everything in `cqw` / `cqh`. `useShowTold()` says when Pogo
+has finished his line (let the stage speak only then). With `still` (reduced motion) show the end state.
+Board games share `show/useBoardShow.ts`. In DEV, `window.dispatchEvent(new Event("show-end"))` ends the
+show, then its ticket (the lesson bot does).
+
 ## Pogo, the lesson's rhythm and the finish
 
 Shared by every course — a new course gets all of it for free.
@@ -193,7 +235,8 @@ Shared by every course — a new course gets all of it for free.
   block (a static pose plus motion; `.pogo-still` and reduced motion keep the pose).
   Moods: idle, happy, cheer, think, wave, talk, wow, sleep, sad, dizzy, zoom, splat,
   starry; the miss arc oops, worried, focus, determined, relieved, proud, whoa; and
-  giggle, beckon, twirl, flip. Every mood is in the dev gallery `/#/tour/lab/pogo`
+  giggle, beckon, twirl, flip, and the ones for missing Sam: hopeful, teary, crying, longing
+  (see `docs/NOTIFICATIONS.md`; `/#/tour/lab/notify` shows the notification pictures). Every mood is in the dev gallery `/#/tour/lab/pogo`
   (three sizes, plus buttons that play the whole miss arc).
 - **A mistake registers — then gets fixed.** The owner asked that a miss make Pogo show
   feelings so the child senses "I need to fix this and concentrate", without any

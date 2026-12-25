@@ -8,33 +8,16 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from "react-route
 import { useGame, type Session } from "../../state/store";
 import { COURSES, courseOfStage, lessonPlayable, type Course } from "../../content/courses";
 import type { StageDef } from "../../content/types";
-import { checkersParams } from "../../content/checkers/units";
-import { chessParams } from "../../content/chess/units";
-import { codeParams } from "../../content/code/units";
-import { kitParams } from "../../content/kitCourse";
-import { langParams } from "../../content/langCourse";
-import { tickParams } from "../../content/tick/units";
 import { tourParams } from "../../content/tour/units";
 import { missedDoneSlots, runningPayout } from "../../engine/answers/lessonRewards";
-import type { CheckersIntroKey } from "../../engine/checkers/types";
-import type { ChessIntroKey } from "../../engine/chess/types";
-import type { CodeIntroKey } from "../../engine/code/types";
-import type { KitSlide } from "../../engine/kit/types";
-import type { LangParams } from "../../engine/lang/types";
-import type { TickIntroKey } from "../../engine/tick/types";
-import { unlockAudio } from "../../engine/feedback/audio";
 import { releaseMic } from "../../engine/feedback/recorder";
+import { primeSpeech } from "../../engine/feedback/speech";
 import { LockedScreen } from "../../ui/LockedScreen";
 import { Pogo, PogoWardrobe, type PogoMood } from "../../ui/tour/Pogo";
+import { SHOW } from "../../strings/show";
 import { TOUR } from "../../strings/tour";
-import { CheckersMeet } from "./checkers/CheckersMeet";
-import { ChessMeet } from "./chess/ChessMeet";
-import { CodeMeet } from "./code/CodeMeet";
-import { KitMeet } from "./kit/KitMeet";
-import { LangMeet } from "./lang/LangMeet";
 import { SpeakBreak } from "./lang/SpeakBreak";
 import { speakOfferOf } from "./lang/speakOffer";
-import { TickMeet } from "./tick/TickMeet";
 import { AnswerFx, type FxLevel } from "./lesson/AnswerFx";
 import { CheerBreak } from "./lesson/CheerBreak";
 import { DustToken } from "./lesson/DustMeter";
@@ -43,65 +26,25 @@ import { GiftBreak } from "./lesson/GiftBreak";
 import { LessonBackdrop } from "./lesson/LessonBackdrop";
 import { LessonComplete } from "./lesson/LessonComplete";
 import { LessonTopBar, QuitSheet } from "./lesson/LessonTopBar";
-import { MeetIntro } from "./lesson/MeetIntro";
 import type { PaneState } from "./lesson/PuzzlePane";
 import { QuestionView } from "./lesson/QuestionView";
 import { lessonTheme, type LessonTheme } from "./lesson/fxThemes";
 import { lessonSound } from "./lesson/lessonSound";
 import { useDustMeter, type DustMeterState } from "./lesson/useDustMeter";
 import { COMBO_MILESTONES, useLessonFlow, type LessonFlow, type LessonSheet } from "./lesson/useLessonFlow";
+import { ShowOverlay, StageShow } from "./show/openings";
+import { hasShow, showFor } from "./show/showList";
 import "../../ui/tour/tour-base.css";
 import "./lesson.css";
 import "./lesson/rewards.css";
 import "./lesson/lesson-fx.css";
 import "./lesson/landscape.css";
 
-const MEET_MAX = 4;
 const DEFAULT_PATH = COURSES[0].path;
 
-/** Nothing answered yet — the only moment the opening demo may show. */
+/** Nothing answered yet — the only moment a lesson may open with its show. */
 function isPristine(s: Session): boolean {
   return s.index === 0 && s.correctCount === 0 && s.firstTryMisses === 0 && !s.attemptMissed && s.wrongStamps.length === 0;
-}
-
-/** What a lesson opens with: a teach-first demo of its course family, or nothing. */
-type Opening =
-  | { kind: "countries"; codes: string[] }
-  | { kind: "chess"; intro: ChessIntroKey }
-  | { kind: "checkers"; intro: CheckersIntroKey }
-  | { kind: "code"; intro: CodeIntroKey }
-  | { kind: "tick"; intro: TickIntroKey }
-  | { kind: "kit"; slides: KitSlide[] }
-  | { kind: "lang"; params: LangParams }
-  | null;
-
-function openingOf(course: Course, stage: StageDef): Opening {
-  if (stage.generator === "kit") {
-    const slides = kitParams(stage).intro;
-    return slides?.length ? { kind: "kit", slides } : null;
-  }
-  if (stage.generator === "lang") {
-    const params = langParams(stage);
-    return params.teach.length + params.letters.length ? { kind: "lang", params } : null;
-  }
-  if (stage.generator === "code") {
-    const intro = codeParams(stage).intro;
-    return intro ? { kind: "code", intro } : null;
-  }
-  if (stage.generator === "tick") {
-    const intro = tickParams(stage).intro;
-    return intro ? { kind: "tick", intro } : null;
-  }
-  if (stage.generator === "checkers") {
-    const intro = checkersParams(stage).intro;
-    return intro ? { kind: "checkers", intro } : null;
-  }
-  if (course.id === "tour") {
-    const codes = tourParams(stage).focus;
-    return codes.length <= MEET_MAX ? { kind: "countries", codes } : null;
-  }
-  const intro = chessParams(stage).intro;
-  return intro ? { kind: "chess", intro } : null;
 }
 
 /** Pogo's acting after an answer, in beats from the moment the sheet opens. A
@@ -233,17 +176,6 @@ function InterludeView({ flow, theme }: { flow: LessonFlow; theme: LessonTheme }
   return <CheerBreak key={interlude.id} id={interlude.id} left={interlude.left} shapes={theme.shapes} onDone={flow.endInterlude} />;
 }
 
-function OpeningView({ opening, onStart }: { opening: NonNullable<Opening>; onStart: () => void }) {
-  const start = () => { unlockAudio(); onStart(); };
-  if (opening.kind === "countries") return <MeetIntro codes={opening.codes} onStart={onStart} />;
-  if (opening.kind === "kit") return <KitMeet slides={opening.slides} onStart={start} />;
-  if (opening.kind === "lang") return <LangMeet params={opening.params} onStart={start} />;
-  if (opening.kind === "code") return <CodeMeet intro={opening.intro} onStart={start} />;
-  if (opening.kind === "tick") return <TickMeet intro={opening.intro} onStart={start} />;
-  if (opening.kind === "checkers") return <CheckersMeet intro={opening.intro} onStart={start} />;
-  return <ChessMeet intro={opening.intro} onStart={start} />;
-}
-
 /** How the question on screen stands: being worked on, solved, or missed. */
 function paneState(sheet: LessonSheet | null, finale: boolean): PaneState {
   if (sheet?.kind === "almost") return "missed";
@@ -274,10 +206,13 @@ function useSessionMeter(stage: StageDef, session: Session, flow: LessonFlow): D
   return useDustMeter(banked, missed, flow.giftCollected);
 }
 
-/** Top bar · opening demo / question / interlude · feedback sheet. */
+/** Top bar · show / question / interlude · feedback sheet. */
 function LessonPlay({ theme, course, stage, session, flow, meter }: LessonBodyProps & { flow: LessonFlow; meter: DustMeterState }) {
   const navigate = useNavigate();
-  const [introDone, setIntroDone] = useState(false);
+  // A show he has not watched to the end opens the lesson, until he has. Fixed on arrival.
+  const [opening, setOpening] = useState(() => isPristine(session) && hasShow(stage) && useGame.getState().shows[stage.id] !== "seen");
+  // A show played again, over the lesson: his own, or the unit's nearest one after a miss.
+  const [replay, setReplay] = useState<StageDef | null>(null);
   const [quitOpen, setQuitOpen] = useState(false);
   const { sheet, finale, interlude } = flow;
   const finished = session.result !== null;
@@ -292,7 +227,9 @@ function LessonPlay({ theme, course, stage, session, flow, meter }: LessonBodyPr
   const held = sheet?.question ?? finale;
   const question = held ?? next;
   const reaction = usePogoReaction(sheet, finale !== null);
-  const opening = !sheet && !between && !introDone && isPristine(session) ? openingOf(course, stage) : null;
+  const helper = useMemo(() => showFor(stage), [stage]);
+  const own = hasShow(stage) ? stage : null;
+  const film = (show: StageDef | null) => (show ? () => { primeSpeech(); lessonSound.tap(); setReplay(show); } : undefined);
 
   return (
     <>
@@ -301,9 +238,10 @@ function LessonPlay({ theme, course, stage, session, flow, meter }: LessonBodyPr
       <LessonTopBar
         done={finished ? total : session.index} total={total} combo={flow.combo}
         dust={meter.shown} dustBumps={meter.bumps} cheering={between && interlude.kind === "cheer"}
+        onFilm={!opening && question ? film(own) : undefined}
         onQuit={() => { lessonSound.tap(); setQuitOpen(true); }}
       />
-      {opening && <OpeningView opening={opening} onStart={() => setIntroDone(true)} />}
+      {opening && <StageShow stage={stage} course={course} onEnd={() => setOpening(false)} />}
       {!opening && question && (
         <QuestionView
           // Locked means "answered" to a puzzle (it plays its ending), so the leave sheet does not lock: its scrim covers the screen.
@@ -314,8 +252,9 @@ function LessonPlay({ theme, course, stage, session, flow, meter }: LessonBodyPr
       )}
       {between && <InterludeView flow={flow} theme={theme} />}
       <AnswerFx theme={theme} {...burstOf(sheet, finale, flow.combo)} />
-      {sheet && <FeedbackSheet key={sheet.id} sheet={sheet} onContinue={flow.dismiss} onSkip={flow.skip} />}
+      {sheet && <FeedbackSheet key={sheet.id} sheet={sheet} onContinue={flow.dismiss} onSkip={flow.skip} onFilm={film(helper)} />}
       {meter.tokens.map((token) => <DustToken key={token.id} token={token} onLand={meter.land} />)}
+      {replay && <ShowOverlay stage={replay} course={course} endLabel={SHOW.done} onEnd={() => setReplay(null)} />}
       {quitOpen && (
         <QuitSheet
           onStay={() => { lessonSound.tap(); setQuitOpen(false); }}

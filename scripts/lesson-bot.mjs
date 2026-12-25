@@ -13,6 +13,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import puppeteer from "puppeteer-core";
+import { printSolvers } from "./bot-print.mjs";
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -287,6 +288,8 @@ const SOLVERS = {
     await tid("code-run");
     await waitForRun();
   },
+  // ---- print lab
+  ...printSolvers(tid),
 };
 
 /** Self-submitting code widgets report on their own once the run animation ends. */
@@ -315,12 +318,19 @@ async function passInterludes() {
   }
 }
 
-/** Skip any opening demo (country cards, chess / code demo, kit slides). */
+/** Skip any opening: a show (in DEV it ends at once on "show-end", then its ticket does too) or an older demo. */
 async function passOpening() {
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 16; i++) {
     const s = await session();
     const widget = await page.evaluate(() => Boolean(document.querySelector(".tl-exercise")));
     if (!s || widget) return;
+    if (await page.evaluate(() => Boolean(document.querySelector("[data-testid^=show]")))) {
+      await tap('[data-testid="show-next"]:not(:disabled)');
+      await sleep(250);
+      await page.evaluate(() => window.dispatchEvent(new CustomEvent("show-end")));
+      await sleep(700);
+      continue;
+    }
     const started = (await tid("kit-meet-skip")) || (await tid("lang-meet-skip")) || (await tid("code-meet-start")) || (await tid("tick-meet-start")) || (await tid("chess-meet-start")) || (await tid("checkers-meet-start"));
     if (!started) await tapText("let's go");
     await sleep(700);

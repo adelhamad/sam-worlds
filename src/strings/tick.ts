@@ -93,19 +93,56 @@ export const TICK = {
     },
   },
 
-  /** Opening demos of the lessons (the UI agent owns this section). */
+  /** Lesson shows: `tell` = Pogo's story, beat by beat. */
   meet: {
-    letsGo: "Let’s go!",
-    tryIt: "Try it! Drag the long hand.",
-    tryHour: "Try it! Drag the short hand.",
     intros: {
-      hands: { title: "Meet the clock!", lines: ["Short hand: hours.", "Long hand: minutes."] },
-      oclock: { title: "O’clock!", lines: ["Long hand on 12: o’clock!", "The short hand shows the hour."] },
-      half: { title: "Half past!", lines: ["Half past: halfway round.", "The long hand points to 6."] },
-      quarter: { title: "Quarters!", lines: ["Quarter past. Quarter to.", "A quarter is 15 minutes."] },
-      fives: { title: "Count by fives!", lines: ["Each number is 5 minutes.", "5, 10, 15, 20…"] },
-      minutes: { title: "Every minute!", lines: ["Small marks are single minutes.", "Count them one by one."] },
-      later: { title: "Later!", lines: ["One full turn is one hour.", "The short hand moves one number."] },
+      hands: { title: "Meet the clock!", lines: ["Short hand: hours.", "Long hand: minutes."], tell: [
+        { say: "A clock has a face and hands… but no nose!" },
+        { say: "The short hand is slow. It shows the hours." },
+        { say: "The long hand is fast. It shows the minutes." },
+        { say: "Take the long hand for a ride!", ask: "Turn it all the way round!" },
+        { say: "One whole round is one hour. The short hand moved one number!" },
+      ] },
+      oclock: { title: "O’clock!", lines: ["Long hand on 12: o’clock!", "The short hand shows the hour."], tell: [
+        { say: "The long hand points straight up, to 12." },
+        { say: "Then it is o’clock! The short hand tells which one." },
+        { say: "I get hungry at 3 o’clock.", ask: "Make it 3 o’clock!" },
+        { say: "And I go to bed at 8.", ask: "Make it 8 o’clock!" },
+        { say: "Cuckoo! The short hand walks from hour to hour." },
+      ] },
+      half: { title: "Half past!", lines: ["Half past: halfway round.", "The long hand points to 6."], tell: [
+        { say: "Cut the clock in half, like a pizza." },
+        { say: "Long hand on 6: half the hour is gone. Half past!" },
+        { say: "My football game starts at half past 7.", ask: "Make it half past 7!" },
+        { say: "Look, the short hand is halfway too: between 7 and 8." },
+      ] },
+      quarter: { title: "Quarters!", lines: ["Quarter past. Quarter to.", "A quarter is 15 minutes."], tell: [
+        { say: "Now cut the pizza in four. Four quarters!" },
+        { say: "One quarter gone: that is quarter past." },
+        { say: "My cartoon starts at quarter past 5.", ask: "Make it quarter past 5!" },
+        { say: "Only one quarter left: quarter to the next hour!" },
+        { say: "Bath time is at quarter to 7. Splash!", ask: "Make it quarter to 7!" },
+      ] },
+      fives: { title: "Count by fives!", lines: ["Each number is 5 minutes.", "5, 10, 15, 20…"], tell: [
+        { say: "A secret: from number to number is 5 minutes!" },
+        { say: "Count with me: 5, 10, 15, 20, 25, 30!" },
+        { say: "My cookies need 20 minutes. Yum!", ask: "Turn the long hand to 20!" },
+        { say: "The big cake needs 45. Keep counting!", ask: "Turn it on to 45!" },
+        { say: "Twelve numbers, five minutes each. Together that is 60!" },
+      ] },
+      minutes: { title: "Every minute!", lines: ["Small marks are single minutes.", "Count them one by one."], tell: [
+        { say: "See the tiny marks? Each one is a single minute." },
+        { say: "Jump to a big number, then count the tiny steps." },
+        { say: "The bus comes at 9:13. Not at 9:12!", ask: "Make it exactly 9:13!" },
+        { say: "Ten… and one, two, three. That is 13 minutes!" },
+      ] },
+      later: { title: "Later!", lines: ["One full turn is one hour.", "The short hand moves one number."], tell: [
+        { say: "One hour goes by: the long hand runs a whole round." },
+        { say: "It is back at the same place. The short hand moved on." },
+        { say: "It is 5 o’clock. My friend comes in one hour!", ask: "Turn it one hour later!" },
+        { say: "A trick one: now it is half past 2.", ask: "Turn it one hour later!" },
+        { say: "Half past 2, half past 3. Only the hour changed!" },
+      ] },
     },
   },
 };

@@ -1,0 +1,12 @@
+/* Film "axes" */
+.tour .pl-rock { position: relative; display: inline-flex; border-radius: 22px; background: var(--key); box-shadow: 0 6px 0 color-mix(in srgb, var(--key) 62%, #061028); animation: pl-pop 0.4s cubic-bezier(0.2, 1.5, 0.45, 1) backwards; }
+.tour .pl-rock button { width: clamp(48px, 15.4cqw, 78px); height: clamp(52px, 14cqmin, 74px); border: none; background: none; color: #fff; display: grid; place-items: center; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; border-radius: 22px; }
+.tour .pl-rock button + button { box-shadow: -2px 0 0 rgba(6, 16, 40, 0.25); border-radius: 0 22px 22px 0; }
+.tour .pl-rock button:active { background: rgba(6, 16, 40, 0.28); }
+.tour .pl-rock button:active svg { transform: scale(0.86); }
+.tour .pl-rock .pl-arrow { width: clamp(28px, 9cqmin, 46px); }
+.tour .pl-rock.is-big button { width: clamp(84px, 27cqw, 150px); }
+.tour .pl-rock b { display: none; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 44px; height: 44px; border-radius: 50%; place-items: center; background: #0f1a3c; color: var(--key); font-size: 26px; pointer-events: none; }
+.tour .pl-rock.is-big b { display: grid; }
+.tour .pl-axes-code { position: absolute; top: 3%; left: 0; right: 0; display: flex; justify-content: center; gap: 10px; }
+.tour .pl-axes-code .pl-tag { font-size: clamp(22px, 8cqmin, 44px); padding: 5px 18px 7px; }

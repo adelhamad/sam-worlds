@@ -1,0 +1,104 @@
+/* print-spin: the piece above, the squared paper below (beside it lying down). */
+.tour .pl-spin-in {
+  --row: clamp(48px, (62cqh - 34px) / var(--n), 72px);
+  --sq: min(var(--row), (100cqw - 124px) / var(--r));
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.tour .pl-spin-3d { flex: 1 1 0; width: 100%; min-height: 0; max-height: 420px; display: grid; }
+.tour .pl-spin-desk { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+
+.tour .pl-spin-graph { position: relative; display: grid; grid-template-rows: repeat(var(--n), var(--row)); }
+.tour .pl-spin-row { display: flex; align-items: stretch; gap: 6px; }
+.tour .pl-spin-track { position: relative; width: calc(var(--sq) * var(--r)); touch-action: none; cursor: ew-resize; }
+.tour .pl-spin-paper {
+  position: absolute;
+  left: 58px;
+  top: 0;
+  width: calc(var(--sq) * var(--r));
+  height: 100%;
+  border-radius: 0 12px 12px 0;
+  background:
+    linear-gradient(90deg, #c4cde6 2px, transparent 2px) 0 0 / var(--sq) 100%,
+    linear-gradient(#c4cde6 2px, transparent 2px) 0 0 / 100% var(--row),
+    #f4f0e2;
+  perspective: 900px;
+}
+.tour .pl-spin-paper::before { content: ""; position: absolute; z-index: 2; left: -2px; top: -5px; bottom: -5px; border-left: 4px dashed var(--t-pogo); }
+.tour .pl-spin-paper svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tour .pl-spin-goal { fill: none; stroke: #33406e; stroke-width: 5; stroke-dasharray: 10 8; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tour .pl-spin-half { position: absolute; inset: 0; transform-origin: 0 50%; }
+.tour .pl-spin-half span {
+  position: absolute;
+  left: 0;
+  height: calc(100% / var(--n) + 0.5px);
+  background: linear-gradient(#ffce6b, #f3ab33);
+  box-shadow: inset 0 -3px 0 #c98a1e, inset 0 2px 0 #ffe3a8;
+  border-radius: 0 9px 9px 0;
+  transition: width 0.16s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.tour .pl-spin-grip {
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: calc(var(--row) - 14px);
+  max-height: 46px;
+  transform: translate(-50%, -50%);
+  border-radius: 10px;
+  background: var(--t-go);
+  border: 3px solid #eafcff;
+  box-shadow: 0 3px 0 var(--t-go-deep);
+  transition: left 0.16s cubic-bezier(0.3, 1.4, 0.5, 1);
+  z-index: 3;
+}
+.tour .pl-spin-grip::after { content: ""; position: absolute; inset: 25% 4px; border-inline: 2px solid var(--t-go-deep); }
+.tour .pl-spin-track:active .pl-spin-grip { transform: translate(-50%, -50%) scale(1.12); }
+.tour .pl-spin-step {
+  position: relative;
+  z-index: 0;
+  width: 52px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t-go);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tour .pl-spin-step::before { content: ""; position: absolute; z-index: -1; inset: 2px 0; border-radius: 14px; background: var(--t-surface-2); border-bottom: 4px solid var(--t-line-deep); }
+.tour .pl-spin-step:active:not(:disabled) { transform: translateY(3px); }
+.tour .pl-spin-step:disabled { color: #48609a; cursor: default; }
+
+/* payoff: the half outline whirls round its middle line while the piece prints */
+.tour .pl-spin.is-won { overflow: clip; }
+.tour .pl-spin.is-won .pl-help { color: var(--t-yes); }
+.tour .pl-spin.is-won :is(.pl-spin-grip, .pl-spin-goal) { opacity: 0; }
+.tour .pl-spin.is-won .pl-spin-half { animation: pl-spin-whirl 0.55s linear 3; }
+@keyframes pl-spin-whirl { to { transform: rotateY(-360deg); } }
+
+/* teach */
+.tour .pl-spin-teach figure { margin: 0; width: clamp(96px, 36cqw, 190px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tour .pl-spin-picture { width: 100%; height: 132px; }
+.tour .pl-spin-teach figcaption { font-size: 16px; font-weight: 900; color: var(--t-ink-dim); }
+.tour .pl-spin-thin { stroke: rgba(200, 214, 250, 0.35); stroke-width: 0.5; }
+.tour .pl-spin-mid { stroke: #fff; stroke-width: 1; stroke-dasharray: 3 2; }
+.tour .pl-spin-lit { fill: none; stroke: var(--t-almost); stroke-width: 2.2; animation: pl-spin-lit 0.6s ease-in-out infinite alternate; }
+@keyframes pl-spin-lit { from { stroke-width: 1.2; } }
+
+@container (min-width: 560px) and (min-height: 560px) {
+  .tour .pl-spin-in { gap: 18px; }
+  .tour .pl-spin-step { width: 66px; }
+  .tour .pl-spin-paper { left: 72px; }
+}
+@container (min-aspect-ratio: 1 / 1) {
+  .tour .pl-spin-in { --row: min(48px, (100cqh - 12px) / var(--n)); --sq: min(var(--row), 42px); flex-direction: row; gap: 12px; }
+  .tour .pl-spin-in .pl-spin-3d { height: 100%; max-height: none; }
+  .tour .pl-spin-in .pl-d-twin { grid-template: 1fr 1fr / 1fr; }
+  .tour .pl-spin-in .pl-help { display: none; }
+}

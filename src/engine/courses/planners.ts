@@ -12,6 +12,7 @@ import { chessSessionParams } from "../chess/sessionParams";
 import { codeSessionParams, generateCode, planCodeLesson } from "../code/planner";
 import { generateKit, kitSessionParams, planKitLesson } from "../kit/planner";
 import { generateLang, langSessionParams, planLangLesson } from "../lang/planner";
+import { generatePrint, planPrintLesson, printSessionParams } from "../print/planner";
 import { generateTick, planTickLesson, tickSessionParams } from "../tick/planner";
 import { generateTour, planTourLesson } from "../tour/planner";
 import { tourSessionParams } from "../tour/sessionParams";
@@ -43,6 +44,7 @@ export const COURSE_PLANNERS = {
   kit: planner(planKitLesson, generateKit, kitSessionParams),
   code: planner(planCodeLesson, generateCode, codeSessionParams),
   tick: planner(planTickLesson, generateTick, tickSessionParams),
+  print: planner(planPrintLesson, generatePrint, printSessionParams),
   lang: planner(planLangLesson, generateLang, langSessionParams),
 } satisfies Record<string, CoursePlanner>;
 

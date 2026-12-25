@@ -215,20 +215,6 @@
 .tour .lx-teach-line { margin: 0; text-align: center; font-size: 16px; line-height: 1.3; color: var(--t-ink); }
 
 /* ---------- opening slides ---------- */
-.tour .lx-meet { position: relative; display: flex; flex-direction: column; gap: 14px; flex: 1 1 auto; min-height: 0; padding-top: 6px; padding-bottom: 14px; }
-.tour .lx-meet-skip {
-  align-self: flex-end;
-  font: inherit;
-  font-weight: 800;
-  font-size: 15px;
-  min-height: 48px;
-  padding: 6px 16px;
-  border: none;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--t-ink-dim);
-  cursor: pointer;
-}
 .tour .lx-meet-card {
   flex: 1 1 auto;
   min-height: 0;
@@ -249,10 +235,6 @@
 .tour .lx-meet-means { font-size: 22px; font-weight: 900; }
 .tour .lx-meet-tip { margin: 0; font-size: 16px; line-height: 1.3; color: var(--t-ink-dim); max-width: 26em; text-wrap: balance; }
 .tour .lx-meet-hear { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.tour .lx-meet-foot { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.tour .lx-meet-dots { display: flex; gap: 8px; }
-.tour .lx-meet-dots i { width: 12px; height: 12px; border-radius: 999px; background: var(--t-line-deep); }
-.tour .lx-meet-dots i.is-on { background: var(--t-pogo); }
 
 /* ---------- real-life mission (lesson complete) ---------- */
 .tour .lx-mission {

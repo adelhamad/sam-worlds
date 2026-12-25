@@ -31,6 +31,7 @@
 .home .hs-is-tick { background: linear-gradient(180deg, #ffe7a3, #ffcf66); }
 .home .hs-is-arabic { background: linear-gradient(180deg, #ffd08a, #ff9f6e 60%, #f27b62); }
 .home .hs-is-french { background: linear-gradient(180deg, #7fb4ff, #d3e6ff); }
+.home .hs-is-print { background: radial-gradient(circle at 50% 70%, #8a5f9e, transparent 62%), linear-gradient(180deg, #1c2458, #4a3f7c); }
 
 /* shared */
 .home .hs-sway { transform-origin: 50% 90%; animation: hs-sway 5s ease-in-out infinite; }
@@ -173,3 +174,20 @@
 .home .hs-sun { animation: hs-sun 12s linear infinite; }
 @keyframes hs-sun { to { transform: rotate(360deg); } }
 .home .hs-moon { animation: hs-sway 6s ease-in-out infinite; }
+
+/* Print Lab — the pawn grows a layer at a time while the head rides up with it.
+   The layer and its drawing slide opposite ways: a transform-only reveal. */
+.home .hs-print { overflow: hidden; animation: hs-rise 12s steps(15) infinite; }
+.home .hs-print .hs-svg { overflow: hidden; animation: hs-sink 12s steps(15) infinite; }
+@keyframes hs-rise { 0% { transform: translateY(100%); } 80%, 100% { transform: none; } }
+@keyframes hs-sink { 0% { transform: translateY(-100%); } 80%, 100% { transform: none; } }
+/* 39 of the 18 stage units of its box = the height of the pawn. */
+.home .hs-gantry { animation: hs-gantry 12s infinite; }
+@keyframes hs-gantry {
+  0% { transform: translateY(216%); animation-timing-function: steps(15); }
+  80%, 92% { transform: none; animation-timing-function: ease-in-out; }
+  100% { transform: translateY(216%); }
+}
+.home .hs-head { animation: hs-head 2.4s ease-in-out infinite; }
+@keyframes hs-head { 0%, 100% { transform: translateX(-13px); } 50% { transform: translateX(13px); } }
+.home .hs-reel { animation: hs-sun 16s linear infinite; }

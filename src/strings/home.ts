@@ -99,12 +99,6 @@ export const HOME = {
       (course: string) => `Ooh! Your ${course} chest is ready to open!`,
       (course: string) => `Psst… your ${course} treasure chest is ready!`,
     ],
-    welcome: [
-      "Welcome back! I saved your spot.",
-      `Welcome back, ${n}! Ready for more?`,
-      "Yay, you're here! Let's learn together!",
-      `Hello again, ${persona.title} ${n}! Let's go!`,
-    ],
     praise: [
       (lessons: number) => (lessons === 1 ? "One lesson done today. Super!" : `${lessons} lessons done today. Super!`),
       () => "You learned so much today!",
@@ -165,6 +159,61 @@ export const HOME = {
     questRowDone: (count: number) => (count === 1 ? "Quest done!" : `${count} quests done!`),
     questRowCollect: (count: number) => (count === 1 ? "Collect it at home!" : "Collect them at home!"),
     questRowLabel: "Today's quests",
+  },
+
+  /** Pogo missed Sam (engine/quests/motivator.ts + ui/home/reunion.ts). He says how
+   *  HE feels and how to cheer him up; never what Sam did or did not do. */
+  missed: {
+    /** The second before he notices that Sam is here. */
+    before: ["Sniff… who is there?", "Sniff… is that a friend?", "Sniff… I hear somebody!"],
+    /** The same second at the window: calm, no tears. */
+    beforeWindow: ["Hm… is somebody coming?", "Oh! I see somebody!", "Is that a friend out there?"],
+    joy: [
+      "You came! I missed you so much!",
+      `${n}! It's you! I missed you!`,
+      "You're here! My happy dance is back!",
+      `Yay, ${n} is here! Big hug!`,
+    ],
+    /** Then one small thing to do together. */
+    together: [
+      "Let's do one lesson together!",
+      "One little lesson with me? Please?",
+      "I saved your spot. One lesson together?",
+      `Come on, ${persona.title} ${n}! One lesson together!`,
+    ],
+    /** "Lesson complete!", first lesson of the day. */
+    glad: [
+      `${guide} is so happy you came!`,
+      `You made ${guide}'s whole day!`,
+      `${guide} loves learning with you!`,
+    ],
+  },
+
+  /** Pogo's notifications by feeling (engine/notify/feelings.ts). Title ≤ 5 words, body ≤ 12.
+   *  He may miss Sam and cry; every line says how to cheer him up and none blames him. */
+  notes: {
+    waiting: [
+      { title: `${guide} is waiting for you`, body: `He has a lesson ready. Will you come, ${n}?` },
+      { title: `${guide} saved you a seat`, body: "One little lesson together? He is so excited!" },
+    ],
+    teary: [
+      { title: `${guide} misses you`, body: "One little lesson makes him smile again." },
+      { title: `${guide} has a tear`, body: `He wants to play with you, ${n}. Come and hug him!` },
+      { title: `Where is ${n}?`, body: `${guide} keeps looking at the door. One lesson cheers him up!` },
+    ],
+    crying: [
+      { title: `${guide} is crying`, body: `Boo hoo! Only ${n} can cheer him up. One lesson!` },
+      { title: `${guide} made a puddle`, body: "So many tears! One lesson and he dances again." },
+      { title: `Please come, ${n}!`, body: `${guide} is sniffling. One little lesson dries his tears.` },
+    ],
+    window: [
+      { title: `${guide} is at the window`, body: "He is looking out for you. Come and say hi!" },
+      { title: `${guide} thinks of you`, body: `Your spot is safe, ${n}. He waits with a smile.` },
+      { title: `Hello from ${guide}`, body: "Come any time. One lesson makes his whole day!" },
+    ],
+    joy: { title: `${guide} is so happy`, body: "You played today! He is doing a happy dance." },
+    /** The button inside the notification. */
+    action: `Cheer up ${guide}`,
   },
 
   /** Reminder notifications (engine/notify/reminders.ts). Title ≤ 5 words, body ≤ 12. */

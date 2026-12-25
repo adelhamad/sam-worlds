@@ -27,6 +27,11 @@ export function badgeSupported(): boolean {
 
 let shown: number | null = null;
 
+/** The worker may have marked the icon while we were away: set it afresh next time. */
+export function forgetBadge(): void {
+  shown = null;
+}
+
 /** Show `count` on the app icon (0 clears it). Skips repeat calls with the same count. */
 export function setBadge(count: number): void {
   if (!badgeSupported() || count === shown) return;

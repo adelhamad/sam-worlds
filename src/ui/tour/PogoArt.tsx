@@ -5,7 +5,7 @@
 // themselves (as data) in pogoPoses.ts.
 import { useId, type ReactNode } from "react";
 import { Brows, EyeSet, MouthShape, Pivot } from "./PogoFace";
-import { Bulb, Dirt, Ears, Effort, Flames, OrbitStars, PartyStars, Puff, Scarf, Sweat, Tear, Zzz, type PogoPaint } from "./PogoProps";
+import { Bulb, Dirt, Ears, Effort, Flames, Fountain, OrbitStars, PartyStars, Puddle, Puff, Scarf, Sweat, Tear, Zzz, type PogoPaint } from "./PogoProps";
 import { ANTENNAS, BODY_D, GRIN_MOUTH_D, HAT_ANTENNAS, LIMB_LINE, OPEN_MOUTH_D, POSES, type HandKind, type PogoMood, type Pose } from "./pogoPoses";
 import { Cape } from "./outfits/bodywear";
 import { usePogoOutfit } from "./outfits/outfitContext";
@@ -145,6 +145,7 @@ export function PogoArt({ mood }: { mood: PogoMood }) {
       </Pivot>
 
       <g className="pg-all">
+        {pose.fountain && <Puddle />}
         {pose.flames && <Flames paint={paint} />}
         <Pivot x={120} y={227} className="pg-squash">
           {backOf(outfit, pose)}
@@ -185,6 +186,7 @@ export function PogoArt({ mood }: { mood: PogoMood }) {
             {outfit.Eyes && <outfit.Eyes mood={mood} />}
             {outfit.antenna?.front && antenna}
 
+            {pose.fountain && <Fountain />}
             {pose.sweat && <Sweat />}
             {pose.puff && <Puff />}
             {pose.effort && <Effort />}

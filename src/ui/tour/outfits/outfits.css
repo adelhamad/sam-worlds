@@ -15,7 +15,7 @@
 .pgo-cape { animation: pgo-sway 3.6s ease-in-out infinite; }
 .pogo-happy .pgo-cape, .pogo-cheer .pgo-cape, .pogo-starry .pgo-cape, .pogo-twirl .pgo-cape, .pogo-flip .pgo-cape { animation: pgo-flap 0.62s ease-in-out infinite; }
 .pogo-zoom .pgo-cape { transform: scale(0.86, 1.18); animation: pgo-rush 0.16s linear infinite alternate; }
-.pogo-sad .pgo-cape, .pogo-worried .pgo-cape, .pogo-sleep .pgo-cape { transform: scale(0.93, 1); animation: none; }
+.pogo-sad .pgo-cape, .pogo-worried .pgo-cape, .pogo-sleep .pgo-cape, .pogo-teary .pgo-cape, .pogo-crying .pgo-cape, .pogo-longing .pgo-cape { transform: scale(0.93, 1); animation: none; }
 @keyframes pgo-sway {
   0%, 100% { transform: skewX(-2deg); }
   50% { transform: skewX(3deg) scale(1.02, 1); }
@@ -34,7 +34,7 @@
 .pgo-camera { animation: pgo-swing-small 3.4s ease-in-out infinite; }
 .pogo-happy .pgo-watch, .pogo-cheer .pgo-watch, .pogo-starry .pgo-watch, .pogo-twirl .pgo-watch, .pogo-flip .pgo-watch { animation-duration: 0.62s; }
 .pogo-happy .pgo-camera, .pogo-cheer .pgo-camera, .pogo-starry .pgo-camera, .pogo-twirl .pgo-camera, .pogo-flip .pgo-camera { animation-duration: 0.8s; }
-.pogo-sad .pgo-watch, .pogo-worried .pgo-watch, .pogo-sad .pgo-camera, .pogo-worried .pgo-camera { animation: none; }
+.pogo-sad .pgo-watch, .pogo-worried .pgo-watch, .pogo-sad .pgo-camera, .pogo-worried .pgo-camera, .pogo-teary .pgo-watch, .pogo-teary .pgo-camera, .pogo-longing .pgo-watch, .pogo-longing .pgo-camera { animation: none; }
 @keyframes pgo-swing {
   0%, 100% { transform: rotate(-9deg); }
   50% { transform: rotate(9deg); }

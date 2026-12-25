@@ -209,7 +209,7 @@ function SoloMeet({ intro }: { intro: ChessIntroKey }) {
         <span className="tl-quit" aria-hidden="true">✕</span>
         <div className="tl-bar"><div className="tl-bar-fill" style={{ width: "4%" }} /></div>
       </div>
-      <ChessMeet intro={intro} onStart={() => setStarted(started + 1)} />
+      <ChessMeet intro={intro} again={false} onEnd={() => setStarted(started + 1)} />
       <div style={{ position: "absolute", top: 2, left: 6, ...css.status, fontSize: 9 }} data-testid="lab-meet-started">{started}</div>
     </div>
   );
@@ -266,7 +266,7 @@ export default function ChessLab() {
       {on("widgets") && shown.map((question) => <LabCard key={question.id} question={question} locked={locked} />)}
       {on("meet") && INTROS.filter((key) => !meet || key === meet).map((key) => (
         <section key={key} style={{ ...css.card, minHeight: 560 }} data-testid={`lab-meet-${key}`}>
-          <ChessMeet intro={key} onStart={() => undefined} />
+          <ChessMeet intro={key} again={false} onEnd={() => undefined} />
         </section>
       ))}
     </div>

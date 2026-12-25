@@ -4,6 +4,7 @@
 import { CHECKERS_COURSE } from "./checkers/units";
 import { CHESS_UNITS, CHESS_WORLD, CHESS_WORLD_ID } from "./chess/units";
 import { CODE_COURSE } from "./code/units";
+import { PRINT_COURSE } from "./print/units";
 import { TICK_COURSE } from "./tick/units";
 import type { Course, CourseUnit } from "./courseTypes";
 import { iconRef } from "./iconNames";
@@ -26,6 +27,7 @@ export const COURSES: Course[] = [
     units: CHESS_UNITS, world: CHESS_WORLD,
   },
   CHECKERS_COURSE,
+  PRINT_COURSE,
   CODE_COURSE,
   TICK_COURSE,
   ...LANG_COURSES,

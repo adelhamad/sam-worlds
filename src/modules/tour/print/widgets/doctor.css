@@ -1,0 +1,188 @@
+/* print-doctor: patient and magnifier over the control panel (beside it on a
+   phone lying down). */
+.tour .pl-doc-in {
+  --knob: clamp(100px, 23.5cqh, 119px);
+  --panel: calc(var(--rows) * (var(--knob) + 8px));
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.tour .pl-doc-look { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tour .pl-doc-scene {
+  position: relative;
+  aspect-ratio: 306 / 162;
+  width: min(100cqw, (100cqh - var(--panel) - 88px) * 1.889);
+}
+.tour .pl-doc-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.tour .pl-doc-clue {
+  margin: 0;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: #fff6dc;
+  color: #3b2a08;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+}
+.tour .pl-doc-side { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tour .pl-doc .pl-help.is-note { color: var(--t-almost); }
+.tour .pl-doc-panel { width: 100%; max-width: 640px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tour .pl-doc-panel.is-3 > :last-child { grid-column: 1 / -1; justify-self: center; width: calc(50% - 4px); min-width: 170px; }
+
+.tour .pl-doc-knob {
+  height: var(--knob);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 6px 7px;
+  border-radius: 18px;
+  background: var(--t-surface);
+  border: 2px solid var(--t-line);
+  border-bottom-width: var(--t-edge);
+  transition: border-color 0.15s ease;
+}
+.tour .pl-doc-knob.is-changed { border-color: var(--t-go); background: #10304f; }
+.tour .pl-doc-head {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--t-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.05;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tour .pl-doc-head > span { flex: 1 1 auto; }
+.tour .pl-doc-dial { flex: none; height: min(100%, 60px); aspect-ratio: 1; }
+.tour .pl-doc-lever { transform-origin: 24px 25px; transition: transform 0.38s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.tour .pl-doc-sign { flex: none; width: 24px; height: 24px; color: var(--t-ink-dim); }
+.tour .pl-doc-track {
+  position: relative;
+  flex: none;
+  height: 48px;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  border-radius: 13px;
+  background: #0a1430;
+  box-shadow: inset 0 3px 0 rgba(2, 6, 18, 0.6);
+}
+.tour .pl-doc-thumb {
+  position: absolute;
+  inset: 3px auto 3px 0;
+  width: calc(100% / var(--n) - 4px);
+  margin-left: 2px;
+  border-radius: 11px;
+  background: #d5ddf6;
+  border-bottom: 4px solid #8794c4;
+  transform: translateX(calc(var(--at) * (100% + 4px)));
+  transition: transform 0.32s cubic-bezier(0.3, 1.45, 0.5, 1), background 0.2s ease;
+}
+.tour .is-changed .pl-doc-thumb { background: var(--t-go); border-color: var(--t-go-deep); }
+.tour .pl-doc-track button {
+  position: relative;
+  min-width: 0;
+  padding: 0 1px 2px;
+  border: 0;
+  background: none;
+  color: var(--t-ink-dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.05;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tour .pl-doc-track button.is-on { color: #14204a; }
+.tour .pl-doc :is(.pl-doc-head, .pl-doc-track button):disabled { cursor: default; }
+
+/* the patient */
+.tour .pl-doc-sick { transform-origin: 80px 0; animation: pl-doc-shiver 3.2s ease-in-out infinite; }
+@keyframes pl-doc-shiver { 0%, 78%, 100% { transform: none; } 82% { transform: translateX(-1.6px); } 86% { transform: translateX(1.6px); } 90% { transform: translateX(-1.2px); } 94% { transform: translateX(1px); } }
+.tour .pl-doc-eyes { transform-origin: 0 -3px; animation: pl-doc-blink 4s linear infinite; }
+@keyframes pl-doc-blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+.tour .pl-doc-lens { transform-origin: 226px -74px; animation: pl-doc-lens 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes pl-doc-lens { from { transform: scale(0.4); opacity: 0; } }
+
+/* payoff: out with the old, a fresh print grows, then it hops */
+.tour .pl-doc.is-won .pl-doc-clue { background: var(--t-yes); color: var(--t-yes-ink); }
+.tour .pl-doc.is-won .pl-help { visibility: hidden; }
+.tour .pl-doc-gone { opacity: 0; transform-origin: 80px 0; animation: pl-doc-gone 0.4s ease-in; }
+@keyframes pl-doc-gone { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(8px) scaleY(0.7); } }
+.tour .pl-doc-scene > .pl-doc-new { animation: pl-doc-print calc(var(--print-ms) - 0.4s) linear 0.4s backwards; }
+@keyframes pl-doc-print { from { clip-path: inset(91% -10% -10% -10%); } to { clip-path: inset(0 -10% -10% -10%); } }
+.tour .pl-doc-well { transform-origin: 80px 0; animation: pl-doc-hop 0.8s cubic-bezier(0.3, 1.2, 0.5, 1) calc(var(--print-ms) + 0.35s); }
+@keyframes pl-doc-hop { 20% { transform: scale(1.06, 0.9); } 50% { transform: translateY(-13px) scale(0.96, 1.06); } 75% { transform: scale(1.04, 0.95); } }
+.tour .pl-doc-posts { opacity: 0; animation: pl-doc-posts 0.4s ease-in calc(var(--print-ms) + 0.1s) backwards; }
+@keyframes pl-doc-posts { from { opacity: 1; } to { opacity: 0; transform: translateY(16px); } }
+.tour .pl-doc-check { animation: pl-doc-late 0.3s ease-out calc(var(--print-ms) + 0.2s) backwards; }
+@keyframes pl-doc-late { from { opacity: 0; } }
+.tour .pl-doc-climb { opacity: 0; animation: pl-doc-climb calc(var(--print-ms) - 0.4s) linear 0.4s; }
+@keyframes pl-doc-climb { 0% { opacity: 1; transform: translateY(0); } 95% { opacity: 1; } 100% { opacity: 0; transform: translateY(-146px); } }
+.tour .pl-doc-sweep { animation: pl-doc-sweep 0.17s ease-in-out infinite alternate; }
+@keyframes pl-doc-sweep { from { transform: translateX(24px); } to { transform: translateX(136px); } }
+
+/* teach */
+.tour .pl-doc-teach figure { margin: 0; flex: 0 1 196px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.tour .pl-doc-teach figure > svg { width: 100%; height: clamp(140px, 20dvh, 210px); overflow: visible; }
+.tour .pl-doc-teach figcaption { font-size: 16px; font-weight: 900; color: var(--t-almost); }
+.tour .pl-doc-teach .is-cured figcaption { color: var(--t-yes); }
+.tour .pl-doc-swap { transform-origin: 80px 0; animation: pl-doc-swap 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes pl-doc-swap { from { transform: scale(0.94, 0.8); opacity: 0.3; } }
+.tour .pl-doc-cure { display: flex; align-items: center; gap: 10px; padding: 6px 12px; border-radius: 14px; background: var(--t-surface); font-size: 16px; }
+.tour .pl-doc-cure .pl-doc-dial { width: 48px; }
+.tour .pl-doc-cure b { display: flex; align-items: center; gap: 8px; font-size: 19px; font-weight: 900; }
+.tour .pl-doc-cure em { font-style: normal; opacity: 0.45; }
+.tour .pl-doc-cure em.is-on { opacity: 1; color: var(--t-almost); }
+.tour .pl-doc-cure em.is-ok { color: var(--t-yes); }
+
+@container (min-width: 560px) and (min-height: 560px) {
+  .tour .pl-doc-in { --knob: 132px; gap: 18px; }
+  .tour .pl-doc-in .pl-doc-clue { font-size: 23px; padding: 10px 26px; }
+  .tour .pl-doc-head { font-size: 20px; gap: 12px; padding: 0 6px; }
+  .tour .pl-doc-sign { width: 32px; height: 32px; }
+  .tour .pl-doc-track { height: 58px; }
+  .tour .pl-doc-track button { font-size: 18px; }
+  .tour .pl-doc-scene { width: min(100cqw, (100cqh - var(--panel) - 140px) * 1.889); }
+}
+@container (min-aspect-ratio: 1 / 1) {
+  .tour .pl-doc-in { flex-direction: row; gap: 14px; }
+  .tour .pl-doc-look { flex: 1 1 54%; min-width: 0; }
+  .tour .pl-doc-look .pl-doc-scene { width: min(52cqw, (100cqh - 60px) * 1.889); }
+  .tour .pl-doc-look .pl-doc-clue { font-size: 16px; padding: 7px 14px; border-radius: 18px; }
+  .tour .pl-doc-side { flex: 1 1 46%; min-width: 0; gap: 5px; }
+  .tour .pl-doc-side .pl-help { font-size: 15px; }
+  .tour .pl-doc-in .pl-doc-panel { grid-template-columns: 1fr; gap: 5px; }
+  .tour .pl-doc-panel.is-3 > :last-child { width: auto; justify-self: stretch; }
+}
+/* a phone lying down */
+@container (min-aspect-ratio: 1 / 1) and (max-height: 420px) {
+  /* dial and name beside the numbers, so every number keeps 48 px */
+  .tour .pl-doc-in .pl-doc-knob { height: auto; flex-direction: row; align-items: center; gap: 5px; padding: 4px 5px; border-bottom-width: 4px; }
+  .tour .pl-doc-in .pl-doc-head { flex: 0 0 64px; flex-direction: column; justify-content: center; gap: 1px; min-height: 56px; padding: 0; font-size: 12.5px; text-align: center; }
+  .tour .pl-doc-in .pl-doc-head > span { flex: none; }
+  .tour .pl-doc-in .pl-doc-dial { height: 32px; }
+  .tour .pl-doc-in .pl-doc-sign { display: none; }
+  .tour .pl-doc-in .pl-doc-track { flex: 1 1 auto; }
+}
+/* a tablet lying down has room for the full controls */
+@container (min-aspect-ratio: 1 / 1) and (min-height: 420.1px) {
+  .tour .pl-doc-in { --knob: clamp(98px, 21cqh, 124px); }
+  .tour .pl-doc-side .pl-help { font-size: 18px; }
+  .tour .pl-doc-look .pl-doc-clue { font-size: 19px; }
+  .tour .pl-doc-head { font-size: 17px; }
+}

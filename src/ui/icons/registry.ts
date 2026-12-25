@@ -9,6 +9,7 @@ import { FOOD_ART } from "./art-food";
 import { HOME_ART } from "./art-home";
 import { IDEA_ART } from "./art-ideas";
 import { PLACE_ART } from "./art-places";
+import { PRINT_ART } from "./art-print";
 import { REWARD_ART } from "./art-rewards";
 import { SHAPE_ART } from "./art-shapes";
 import { THING_ART } from "./art-things";
@@ -34,6 +35,7 @@ const ALL: Record<string, IconArt> = {
   ...VOCAB_ART,
   ...FACE_ART,
   ...DOT_ART,
+  ...PRINT_ART,
 };
 
 export function iconArt(name: IconName): IconArt | undefined {

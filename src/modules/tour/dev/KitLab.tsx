@@ -188,11 +188,11 @@ function MeetBench({ solo }: { solo: boolean }) {
       <div className="tl-top" style={css.topFake}><div style={css.bar14} /></div>
       {started > runs ? (
         <div className="tl-meet" data-testid="lab-meet-done">
-          <p style={{ textAlign: "center" }}>onStart called</p>
+          <p style={{ textAlign: "center" }}>onEnd called</p>
           <button type="button" className="tbtn tbtn-ghost" onClick={() => setRuns(started)}>again</button>
         </div>
       ) : (
-        <KitMeet key={runs} slides={LAB_SLIDES} onStart={() => setStarted(runs + 1)} />
+        <KitMeet key={runs} slides={LAB_SLIDES} title="Lab show" again={false} onEnd={() => setStarted(runs + 1)} />
       )}
     </>
   );

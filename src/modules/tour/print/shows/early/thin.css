@@ -1,0 +1,9 @@
+/* Film "thin" */
+.tour .pl-thin-count { position: absolute; top: 4%; left: 0; right: 0; display: grid; place-items: center; }
+.tour .pl-thin-count .pl-tag { font-size: clamp(20px, 7cqmin, 38px); }
+.tour .pl-thin-head { animation: pl-trip 0.3s linear infinite alternate; }
+@keyframes pl-trip { from { margin-left: -5cqmin; } to { margin-left: 5cqmin; } }
+.tour .pl-thin-rule { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour .pl-thin-rule path { stroke: #ffd166; stroke-width: 4; stroke-linecap: round; fill: none; }
+.tour .pl-thin-rule text { fill: #ffe6a8; font-size: clamp(15px, 4.6cqmin, 26px); font-weight: 900; text-anchor: end; dominant-baseline: central; }
+.tour .pl-thin-n { color: #22130a; font-size: clamp(18px, 6.2cqmin, 40px); font-weight: 900; animation: pl-pop 0.4s cubic-bezier(0.2, 1.5, 0.45, 1) backwards; }

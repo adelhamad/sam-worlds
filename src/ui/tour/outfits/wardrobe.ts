@@ -13,6 +13,7 @@ import {
   Backpack, BretonShirt, BretonSleeve, EmbroideredVest, RoyalCape, RoyalCollar, StrapsAndCamera,
 } from "./bodywear";
 import { Goggles, SmallCrown } from "./headwear";
+import { MakerApron, SafetyGlasses } from "./maker";
 import { BowTieAndWatch, StripedScarf } from "./neckwear";
 import type { PogoOutfitId } from "./outfitIds";
 
@@ -35,6 +36,7 @@ const WARDROBE: Record<PogoOutfitId, Outfit> = {
   traveller: { Back: Backpack, Body: StrapsAndCamera },
   vest: { Body: EmbroideredVest },
   breton: { Body: BretonShirt, Sleeve: BretonSleeve },
+  maker: { Head: SafetyGlasses, Body: MakerApron },
 };
 
 export const outfitArt = (id: PogoOutfitId): Outfit => WARDROBE[id];

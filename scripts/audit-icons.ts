@@ -21,6 +21,7 @@ import { CHECKERS } from "../src/strings/checkers";
 import { CHESS } from "../src/strings/chess";
 import { CODE } from "../src/strings/code";
 import { HOME } from "../src/strings/home";
+import { PRINT_TASKS } from "../src/strings/print/tasks";
 import { TICK } from "../src/strings/tick";
 import { TOUR } from "../src/strings/tour";
 import { pieceOfGlyph } from "../src/ui/icons/glyphText";
@@ -40,6 +41,7 @@ const SOURCES = [
   "src/ui/Workshop.tsx", "src/ui/CouponWallet.tsx", "src/ui/HubWorlds.tsx", "src/modules/play/WorldMap.tsx",
   "src/strings/home.ts", "src/strings/tour.ts", "src/strings/chess.ts", "src/strings/code.ts", "src/strings/tick.ts",
   "src/strings/checkers.ts", "src/modules/tour/checkers", "src/ui/checkers", "src/content/checkers",
+  "src/engine/print", "src/content/print", "src/strings/print", "src/strings/show.ts", "src/modules/tour/print", "src/modules/tour/show",
   "src/strings/voices.ts", "src/ui/voices", "src/ui/ParentGate.tsx",
 ];
 
@@ -131,7 +133,7 @@ export function auditIcons(): string[] {
   const texts: Array<[string, string]> = [];
   const icons = checkCourses(failures, texts);
   const worldIcons = checkWorlds(failures);
-  walk({ HOME, TOUR, CHESS, CHECKERS, CODE, TICK }, "strings", texts);
+  walk({ HOME, TOUR, CHESS, CHECKERS, CODE, TICK, PRINT_TASKS }, "strings", texts);
   allCheers("Lesson").forEach((cheer, i) => texts.push([`cheer[${i}].title`, cheer.title], [`cheer[${i}].body`, cheer.body]));
   for (const [label, text] of texts) if (hasEmoji(text)) failures.push(`emoji in ${label}: "${text}"`);
 

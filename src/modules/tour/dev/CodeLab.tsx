@@ -200,7 +200,7 @@ function SoloMeet({ intro }: { intro: CodeIntroKey }) {
         <span className="tl-quit" aria-hidden="true">✕</span>
         <div className="tl-bar"><div className="tl-bar-fill" style={{ width: "4%" }} /></div>
       </div>
-      <CodeMeet intro={intro} onStart={() => setStarted(started + 1)} />
+      <CodeMeet intro={intro} again={false} onEnd={() => setStarted(started + 1)} />
       <div style={{ position: "absolute", top: 2, left: 6, ...css.status, fontSize: 9 }} data-testid="lab-meet-started">{started}</div>
     </div>
   );
@@ -257,7 +257,7 @@ export default function CodeLab() {
       {on("widgets") && shown.map((question) => <LabCard key={question.id} question={question} locked={locked} />)}
       {on("meet") && INTROS.filter((key) => !meet || key === meet).map((key) => (
         <section key={key} className="tour-lesson" style={{ ...css.card, minHeight: 640, height: "auto", position: "relative" }} data-testid={`lab-meet-${key}`}>
-          <CodeMeet intro={key} onStart={() => undefined} />
+          <CodeMeet intro={key} again={false} onEnd={() => undefined} />
         </section>
       ))}
     </div>

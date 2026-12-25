@@ -1,0 +1,46 @@
+/* Tick Tock — the clock of the lesson shows, on ShowPlayer's stage (a size
+   container: cqw / cqh). */
+.tour .tk-show {
+  --tk-clock: min(92cqw, calc(100cqh - 78px), 560px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.tour .tk-show.has-legend { --tk-clock: min(92cqw, calc(100cqh - 112px), 560px); }
+.tour .tk-meet-caption {
+  min-height: 44px;
+  padding: 4px 20px;
+  border-radius: 999px;
+  background: var(--t-surface);
+  border: 2px solid var(--t-line);
+  font-size: 26px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 0 0 2px #16123a, inset 0 3px 0 rgba(255, 255, 255, 0.12);
+}
+.tour .tk-meet-caption.is-named { color: var(--t-gold); border-color: var(--t-gold-deep); animation: t-pop 0.32s ease; }
+/* the bird comes out from behind the top of the clock */
+.tour .tk-cuckoo { position: absolute; left: 50%; top: 0; width: calc(var(--tk-clock) * 0.44); translate: -50% -8%; z-index: 3; animation: tk-house 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both; pointer-events: none; filter: drop-shadow(0 6px 6px rgba(2, 4, 20, 0.45)); }
+.tour .tk-cuckoo svg { display: block; width: 100%; overflow: visible; }
+@keyframes tk-house { from { transform: translateY(-120%); } }
+.tour .tk-bird { transform-origin: 60px 100px; animation: tk-bird 0.45s cubic-bezier(0.3, 1.7, 0.5, 1) 0.4s backwards, tk-bow 0.5s ease-in-out 0.95s 3; }
+@keyframes tk-bird { from { transform: translateY(44px) scale(0.2); } }
+@keyframes tk-bow { 50% { transform: rotate(9deg) scale(1.16); } }
+.tour .tk-beak { transform-origin: 60px 78px; animation: tk-beak 0.25s ease-in-out 0.95s 6 alternate; }
+@keyframes tk-beak { from { transform: scaleY(0.5); } }
+
+@media (min-width: 700px) and (min-height: 900px) {
+  .tour .tk-show { --tk-clock: min(92cqw, calc(100cqh - 100px), 600px); gap: 24px; }
+  .tour .tk-show.has-legend { --tk-clock: min(92cqw, calc(100cqh - 130px), 600px); }
+  .tour .tk-meet-caption { font-size: 36px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .tour .tk-show, .tour .tk-show.has-legend { --tk-clock: min(62cqw, 90cqh); flex-direction: row; gap: 20px; }
+  .tour .tk-cuckoo { left: calc(var(--tk-clock) / 2); }
+}

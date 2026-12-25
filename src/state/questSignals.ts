@@ -8,9 +8,9 @@
 //       "Lesson complete!" quest row can pop the ones this lesson finished.
 // Debounced, never throws, does nothing before the store has loaded.
 import { courseOfStage, COURSES, lessonPlayable, unitComplete, type Course } from "../content/courses";
-import { giftReady, todayKey } from "../engine/economy/gifts";
-import { badgeCount, setBadge } from "../engine/notify/badge";
-import { armReminders, setReminderContextSource, type ReminderContext } from "../engine/notify/reminders";
+import { daysBetween, giftReady, todayKey } from "../engine/economy/gifts";
+import { badgeCount, forgetBadge, setBadge } from "../engine/notify/badge";
+import { armReminders, clearShownNotes, setReminderContextSource, type ReminderContext } from "../engine/notify/reminders";
 import { questDone } from "../engine/quests/daily";
 import { questView } from "./quests";
 import { useGame, type GameStore } from "./store";
@@ -51,6 +51,13 @@ export function chestWaitingCourse(s: State): Course | null {
   );
 }
 
+/** The last day with a finished lesson, in a course or a classic world. Older
+ *  saves have no `lastLessonDay`: the course day or the quest day stands in. */
+export function lastLessonDay(s: Pick<State, "lastLessonDay" | "tourLastDay" | "questDay" | "questCounters">): string | null {
+  const quests = s.questDay && s.questCounters.lessons > 0 ? s.questDay : null;
+  return [s.lastLessonDay, s.tourLastDay, quests].filter((day) => day !== null).sort((a, b) => a.localeCompare(b)).at(-1) ?? null;
+}
+
 export function reminderContext(s: State): ReminderContext {
   const today = todayKey();
   const view = questView(s, today);
@@ -59,6 +66,7 @@ export function reminderContext(s: State): ReminderContext {
     nextLesson: nextLessonTitle(s),
     chestWaiting: chestWaitingCourse(s) !== null,
     playedToday: lessonsToday(s, today) > 0,
+    daysAway: daysBetween(lastLessonDay(s), today),
   };
 }
 
@@ -120,9 +128,16 @@ function onChange(state: State, prev: State): void {
   if (lessonsToday(state) > lessonsToday(prev)) armTimer = later(armTimer, ARM_DEBOUNCE_MS, rearm);
 }
 
+/** He is here: Pogo's notification and his mark on the icon have done their job. */
+function welcomeBack(): void {
+  forgetBadge();
+  syncBadge(); // a new day may have brought a fresh gift
+  void clearShownNotes().catch(() => undefined);
+}
+
 function onVisibility(): void {
   if (document.visibilityState !== "hidden") {
-    syncBadge(); // a new day may have brought a fresh gift
+    welcomeBack();
     return;
   }
   // Leaving: settle now, the page may be frozen any moment.
@@ -142,5 +157,6 @@ export function startQuestSignals(): void {
     });
     useGame.subscribe((state, prev) => safely(() => onChange(state, prev)));
     document.addEventListener("visibilitychange", onVisibility);
+    void clearShownNotes().catch(() => undefined);
   });
 }

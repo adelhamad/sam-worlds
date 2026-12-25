@@ -1,0 +1,94 @@
+/* Languages — the stage of a lesson's show, on ShowPlayer's stage (a size
+   container: cqw / cqh). Prefixed `lv-`; the phrase card keeps its `lx-meet-*`. */
+.tour .lv { position: relative; width: 100%; height: 100%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+/* the room: a wide picture along the bottom of the stage */
+.tour .lv-room { position: absolute; inset: auto -26px -22px; height: 58%; opacity: 0.92; }
+.tour .lv-room .lx-stage { height: 100%; min-height: 0; padding: 0; border: none; border-radius: 0; box-shadow: none; mask-image: linear-gradient(transparent, #000 24%); }
+.tour .lv-dish { position: relative; width: 100%; height: 100%; display: grid; place-items: center; min-height: 0; }
+
+.tour .lv-lid { grid-area: 1 / 1; position: relative; width: min(82cqw, 100cqh, 460px); padding: 0; border: none; background: none; cursor: pointer; touch-action: manipulation; transform-origin: 50% 90%; animation: lv-rattle 1.9s ease-in-out infinite; filter: drop-shadow(0 12px 8px rgba(3, 2, 20, 0.45)); }
+.tour .lv-lid svg { display: block; width: 100%; }
+@keyframes lv-rattle { 0%, 55%, 100% { transform: none; } 62% { transform: translateY(-3%) rotate(-3deg); } 70% { transform: rotate(3deg); } 78% { transform: translateY(-4%) rotate(-2deg); } 86% { transform: rotate(2deg); } }
+.tour .lv-lid.is-open { pointer-events: none; animation: lv-lift 0.75s cubic-bezier(0.4, -0.3, 0.6, 1) both; z-index: 3; }
+@keyframes lv-lift { to { transform: translate(46%, -190%) rotate(48deg); opacity: 0; } }
+
+.tour .lv-card.lx-meet-card {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  flex: none;
+  width: min(100%, 560px);
+  max-height: 100%;
+  overflow-y: auto;
+  justify-content: safe center;
+  gap: min(12px, 2.4cqh);
+  padding: min(18px, 3cqh) 14px;
+  animation: lv-serve 0.6s cubic-bezier(0.2, 1.45, 0.4, 1) both;
+}
+@keyframes lv-serve { from { opacity: 0; transform: translateY(12%) scale(0.5); } to { opacity: 1; transform: none; } }
+.tour .lv-said { min-height: 52px; padding: 6px 18px; font-size: 18px; gap: 6px; }
+.tour .lv-said.is-done { background: var(--t-yes); color: var(--t-yes-ink); box-shadow: none; opacity: 1; }
+
+/* ---------- which one is meant? ---------- */
+.tour .lv-game { width: 100%; height: 100%; min-height: 0; position: relative; display: flex; flex-direction: column; justify-content: center; gap: min(14px, 2.5cqh); }
+.tour .lv-clue { flex: none; min-height: 60px; display: grid; place-items: center; font-size: 22px; font-weight: 900; }
+.tour .lv-clue .lx-meaning { padding: 6px 20px; border-radius: 18px; background: #16123a; }
+.tour .lv-party { font-size: min(8cqw, 32px); color: var(--t-gold); animation: sh-pop 0.4s cubic-bezier(0.2, 1.5, 0.45, 1) both; text-shadow: 0 3px 0 #16123a; }
+.tour .lv-cards { flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 10px; }
+.tour .lv-pick {
+  font: inherit;
+  min-height: 78px;
+  min-width: 0;
+  padding: 8px 6px;
+  border-radius: 20px;
+  border: 3px solid #16123a;
+  border-bottom-width: 8px;
+  background: #fff8ea;
+  color: #1c1740;
+  font-size: clamp(18px, 5.4cqw, 28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  animation: lv-deal 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--i) * 0.13s) backwards;
+}
+@keyframes lv-deal { from { opacity: 0; transform: translateY(80cqh) rotate(30deg); } }
+.tour .lv-pick .lx-roman { color: #5d4bc0; }
+.tour .lv-cards.is-letters .lv-pick .lx-script { font-size: 1.7em; line-height: 1.5; }
+.tour .lv-en { font-size: 0.72em; font-weight: 900; color: #1d6b3c; }
+.tour .lv-pick.is-no { animation: t-shake 0.4s ease; border-color: var(--t-almost); }
+.tour .lv-pick.is-found { background: #ffe9ad; border-color: var(--t-gold-deep); animation: lv-hop 0.55s ease 2; }
+.tour .lv-pick.is-party { animation: lv-hop 0.7s ease calc(var(--i) * 0.15s) 3; }
+@keyframes lv-hop { 45% { transform: translateY(-14%) rotate(-3deg) scale(1.05); } }
+
+@media (min-width: 700px) and (min-height: 900px) {
+  .tour .lv-pick { min-height: 130px; }
+  .tour .lv-said { min-height: 62px; font-size: 22px; }
+  .tour .lv-card.lx-meet-card { width: min(100%, 640px); font-size: 46px; gap: 18px; padding: 30px 20px; }
+  .tour .lv-card .lx-meet-tip { font-size: 20px; }
+}
+@media (max-height: 760px) {
+  .tour .lv-dish.has-mic .lx-meet-tip { display: none; }
+}
+/* with the microphone the card holds more: everything a size smaller, one row of buttons */
+@media (max-width: 699px), (max-height: 760px) {
+  .tour .lv-dish.has-mic .lv-card.lx-meet-card { font-size: 25px; gap: 8px; padding: 12px 8px; }
+  .tour .lv-dish.has-mic .lx-meet-hear { flex-wrap: nowrap; gap: 6px; }
+  .tour .lv-dish.has-mic .lx-speaker { width: 50px; height: 50px; min-width: 50px; min-height: 50px; }
+  .tour .lv-dish.has-mic .lx-slow { min-height: 50px; padding: 6px 10px; }
+  .tour .lv-dish.has-mic .lv-said { min-height: 50px; padding: 4px 12px; font-size: 16px; white-space: nowrap; }
+  .tour .lv-dish.has-mic .sp { --sp-size: 70px; gap: 6px; }
+}
+/* a short phone (or one on its side): the phrase left, the microphone right */
+@media (orientation: landscape) and (max-height: 480px) {
+  .tour .lv-dish.has-mic .lv-card.lx-meet-card { display: grid; grid-template-columns: auto auto; justify-content: space-evenly; grid-auto-rows: auto; justify-items: center; align-content: center; column-gap: 8px; padding: 10px 6px; width: 100%; }
+  .tour .lv-dish.has-mic .lv-card > .sp { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+  .tour .lv-dish.has-mic .sp-row { flex-direction: column; align-items: center; gap: 4px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .tour .lv-card.lx-meet-card { font-size: 26px; }
+  .tour .lv-card .lx-phrase.is-letter .lx-script { font-size: 2.4em; line-height: 1.5; }
+  .tour .lv-clue { min-height: 50px; }
+  .tour .lv-pick { min-height: 60px; }
+}

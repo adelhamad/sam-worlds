@@ -1,0 +1,52 @@
+// Print Lab — words of the 3D puzzles (drive, stack, slice, turn).
+// Short, warm, true; no emoji, and never "wrong" or "fail".
+export const SPACE = {
+  view: "3D view. Drag to look around.",
+  drive: {
+    help: "Drive to the star. Match its spot on the plate, then go up.",
+    helpCode: "Drive until your numbers match.",
+    solved: "You are there! One drop of plastic.",
+    goal: "Go to",
+    here: "You",
+    above: "Look from above",
+    corner: "Look from the side",
+    ways: {
+      x: { up: "X: go right", down: "X: go left" },
+      y: { up: "Y: go to the back", down: "Y: come to the front" },
+      z: { up: "Z: go up", down: "Z: go down" },
+    },
+    along: { x: "sideways", y: "back", z: "up" },
+  },
+  stack: {
+    goal: "Build this",
+    mine: "Your stack",
+    first: "Which slice sits on the plate?",
+    next: (nth: number, all: number) => `Now slice ${nth} of ${all}.`,
+    full: "All stacked! Press CHECK.",
+    solved: "Slice by slice, just like a printer!",
+    undo: "Take back",
+    card: (nth: number) => `Slice card ${nth}`,
+  },
+  slice: {
+    help: "Slide the cut up and down.",
+    target: "Find this slice",
+    now: "Your cut",
+    solved: "Found it! That is one layer.",
+    up: "Cut higher",
+    down: "Cut lower",
+    slider: "Height of the cut",
+    layer: (nth: number) => `Layer ${nth}`,
+  },
+  turn: {
+    help: "Tap an arrow to tip it over.",
+    air: "Blocks in the air",
+    judge: "Which blocks hang in the air?",
+    none: "Nothing droops. No posts needed!",
+    few: "Hardly any droop. That is the best way!",
+    again: "Start over",
+    ways: { left: "Tip it left", right: "Tip it right", front: "Tip it to the front", back: "Tip it to the back" },
+    before: "Needs posts",
+    after: "No posts!",
+    afterFew: "Fewest posts",
+  },
+} as const;
