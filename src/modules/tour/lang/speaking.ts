@@ -3,6 +3,7 @@
 // useVoice marks the start, and the end is noticed here (the device voice is
 // polled because iOS does not always fire `end`; a recording has a known length).
 import { useSyncExternalStore } from "react";
+import { DEV_QUIET } from "../../../engine/feedback/devQuiet";
 
 export interface Spoken {
   /** Grows with every line, so a repeat of the same words restarts its glow. */
@@ -45,7 +46,8 @@ export function markSpeaking(text: string, ms: number, device: boolean): void {
   const began = performance.now();
   const check = () => {
     const past = performance.now() - began;
-    const busy = device ? past < GRACE_MS || (deviceBusy() && past < ms * 2.5 + 1500) : past < ms;
+    // Quiet development has no real voice to watch: the guess stands in for it.
+    const busy = device && !DEV_QUIET ? past < GRACE_MS || (deviceBusy() && past < ms * 2.5 + 1500) : past < ms;
     if (busy) timer = window.setTimeout(check, POLL_MS);
     else set(null);
   };
