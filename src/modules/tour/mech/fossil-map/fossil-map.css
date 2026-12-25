@@ -1,0 +1,213 @@
+/* fossil-map — the dig site. Sand, dunes and a string grid on a wooden tray.
+   `--cell` is the side of one square: ≥ 48px wherever squares are tapped.
+   Loops and entrances move transform/opacity only. */
+.tour .fossil-map-ex,
+.tour .fossil-map-demo {
+  --cell: max(48px, min((min(100vw, 640px) - 40px) / 6, (100dvh - 330px) / 6, 86px));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* level 1: edge labels, but no row of signs */
+.tour .fossil-map-ex.is-plain { --cell: max(48px, min((min(100vw, 640px) - 66px) / 6, (100dvh - 310px) / 6, 86px)); }
+.tour .fossil-map-ex.is-plain:has([style*="--n: 5"]) { --cell: max(48px, min((min(100vw, 640px) - 66px) / 5, (100dvh - 310px) / 5, 96px)); }
+.tour .fossil-map-demo { --cell: clamp(48px, (100dvh - 420px) / 5, 72px); }
+.tour .fossil-map-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- the tray ---------- */
+.tour .fossil-map-board {
+  flex: none;
+  box-sizing: content-box;
+  width: calc(var(--cell) * var(--n));
+  display: grid;
+  padding: 4px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #c98645, #a8622a);
+  box-shadow: inset 0 2px 0 rgba(255, 236, 200, 0.55), 0 0 0 3px #16123a, 0 7px 0 3px #6a3812, 0 14px 22px rgba(2, 6, 18, 0.4);
+  margin: 3px 3px 10px;
+}
+.tour .fossil-map-board.has-labels {
+  --edge: 22px;
+  width: calc(var(--cell) * var(--n) + var(--edge));
+  grid-template: auto var(--edge) / var(--edge) auto;
+}
+.tour .fossil-map-edge { display: flex; font-size: 17px; font-weight: 900; line-height: 1; color: #fff6df; text-shadow: 0 2px 0 #6a3812; }
+.tour .fossil-map-edge span { flex: 1; display: grid; place-items: center; }
+.tour .fossil-map-edge.is-numbers { flex-direction: column; }
+.tour .fossil-map-edge.is-letters { grid-column: 2; padding-top: 2px; }
+.tour .fossil-map-field {
+  position: relative;
+  width: calc(var(--cell) * var(--n));
+  height: calc(var(--cell) * var(--n));
+  border-radius: 14px;
+  overflow: hidden;
+  isolation: isolate;
+}
+.tour .fossil-map-terrain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour .fossil-map-cloud {
+  position: absolute; left: 0; top: 18%; width: 46%; height: 24%; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(122, 74, 20, 0.22), transparent);
+  animation: fossil-map-drift 17s linear infinite;
+}
+@keyframes fossil-map-drift {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(330%); }
+}
+
+/* ---------- squares between the strings ---------- */
+.tour .fossil-map-grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-auto-rows: 1fr; }
+.tour .fossil-map-sq {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #fffaf0, inset 0 0 0 2px rgba(140, 84, 24, 0.5);
+  touch-action: manipulation;
+}
+.tour .fossil-map-sq.is-light { background: rgba(255, 252, 235, 0.3); }
+.tour button.fossil-map-sq { cursor: pointer; }
+.tour button.fossil-map-sq:disabled { cursor: default; }
+.tour .fossil-map-sq::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 10px;
+  border: 4px solid var(--t-go);
+  box-shadow: 0 0 0 2px #16123a, inset 0 0 0 2px #16123a;
+  background: rgba(34, 211, 238, 0.24);
+  opacity: 0;
+  transform: scale(0.7);
+  transition: transform 0.22s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.12s ease;
+}
+.tour .fossil-map-sq.is-picked::after { opacity: 1; transform: none; }
+.tour button.fossil-map-sq:active:not(:disabled)::after { opacity: 0.6; transform: scale(0.88); }
+.tour .fossil-map-sq:focus-visible { outline: 3px solid #16123a; outline-offset: -4px; z-index: 1; }
+
+/* ---------- things standing on a square ---------- */
+.tour .fossil-map-at {
+  position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); pointer-events: none;
+  transform: translate(calc(var(--col) * 100%), calc(var(--up) * 100%));
+}
+.tour .fossil-map-at svg { position: absolute; inset: 5%; width: 90%; height: 90%; overflow: visible; }
+.tour .fossil-map-landmark { transform-origin: 50% 88%; animation: fossil-map-stand 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
+@keyframes fossil-map-stand {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.tour .fossil-map-pole { transform-origin: 46px 82px; animation: fossil-map-plant 0.62s var(--d, 0s) both; }
+.tour .fossil-map-mound { transform-origin: 50px 88px; animation: fossil-map-heap 0.4s calc(var(--d, 0s) + 0.18s) cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+.tour .fossil-map-cloth { transform-origin: 49px 26px; animation: fossil-map-wave 1.5s calc(var(--d, 0s) + 0.6s) ease-in-out infinite; }
+.tour .fossil-map-puff { transform-origin: 50px 84px; opacity: 0; animation: fossil-map-puff 0.6s calc(var(--d, 0s) + 0.18s) ease-out both; }
+@keyframes fossil-map-plant {
+  0% { transform: translateY(-90px) rotate(-10deg); opacity: 0; }
+  12% { opacity: 1; }
+  34% { transform: translateY(6px) scale(1.16, 0.74); }
+  56% { transform: translateY(-7px) scale(0.92, 1.12) rotate(5deg); }
+  78% { transform: scale(1.04, 0.95) rotate(-2deg); }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes fossil-map-heap {
+  from { transform: scale(0.2, 0); }
+  to { transform: none; }
+}
+@keyframes fossil-map-wave {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(7deg) scaleX(0.92); }
+}
+@keyframes fossil-map-puff {
+  0% { transform: scale(0.3); opacity: 0; }
+  25% { opacity: 0.95; }
+  100% { transform: translate(var(--px), var(--py)) scale(1.25); opacity: 0; }
+}
+
+/* ---------- the walk ---------- */
+.tour .fossil-map-leg-0 { --leg: #6d4bea; }
+.tour .fossil-map-leg-1 { --leg: #d63c86; }
+.tour .fossil-map-leg-2 { --leg: #24864a; }
+.tour .fossil-map-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tour .fossil-map-dot { fill: var(--leg); stroke: #16123a; stroke-width: 3; animation: fossil-map-show 0.18s var(--d) ease-out both; }
+.tour .fossil-map-step { animation: fossil-map-step 0.36s var(--d) cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+.tour .fossil-map-step circle { fill: var(--leg); stroke: #16123a; stroke-width: 6; }
+.tour .fossil-map-step text { fill: #fff; font-size: 46px; font-weight: 900; text-anchor: middle; }
+@keyframes fossil-map-show { from { opacity: 0; } }
+@keyframes fossil-map-step { from { opacity: 0; transform: scale(0.2); } }
+
+/* ---------- the directions ---------- */
+.tour .fossil-map-signs { flex: none; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.tour .fossil-map-rose { flex: none; width: 56px; height: 56px; margin: -4px 0; }
+.tour .fossil-map-chip {
+  position: relative;
+  box-sizing: border-box;
+  height: 42px;
+  padding: 0 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 13px;
+  border: 2.5px solid #16123a;
+  background: var(--leg, #f6d08a);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.4), inset 0 -4px 0 rgba(22, 18, 58, 0.28);
+  color: #fff;
+  line-height: 1;
+  white-space: nowrap;
+}
+.tour .fossil-map-chip b { font-size: 23px; font-weight: 900; }
+.tour .fossil-map-chip i { font-style: normal; font-size: 15px; font-weight: 900; }
+.tour .fossil-map-chip.is-start { width: 44px; padding: 0; }
+.tour .fossil-map-chip .fossil-map-landmark { width: 34px; height: 34px; overflow: visible; }
+.tour .fossil-map-arrow { width: 24px; height: 24px; }
+.tour .fossil-map-chip.is-leg.is-timed { animation: fossil-map-nod 0.5s var(--d) ease-out both; }
+@keyframes fossil-map-nod {
+  0% { transform: scale(0.86); opacity: 0.45; }
+  50% { transform: scale(1.16); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ---------- teach card: small map, signs beside it ---------- */
+.tour .fossil-map-teach { --cell: 31px; display: flex; align-items: center; justify-content: center; gap: 14px; }
+.tour .fossil-map-teach .fossil-map-board:not(.has-labels) { --cell: calc(192px / var(--n)); }
+.tour .fossil-map-teach .has-labels { --cell: calc(172px / var(--n)); }
+.tour .fossil-map-teach .fossil-map-signs { flex-direction: column; gap: 6px; }
+.tour .fossil-map-teach .fossil-map-rose { width: 48px; height: 48px; margin: 0; }
+.tour .fossil-map-teach .fossil-map-chip { height: 34px; }
+.tour .fossil-map-teach .fossil-map-chip b { font-size: 20px; }
+.tour .fossil-map-teach .is-start .fossil-map-landmark { width: 27px; height: 27px; }
+
+/* ---------- demo ---------- */
+.tour .fossil-map-try { margin: 0; font-size: 16px; font-weight: 900; color: var(--t-go); transition: opacity 0.3s ease; }
+.tour .fossil-map-try.is-done { opacity: 0.35; }
+
+/* ---------- roomier screens ---------- */
+@media (min-width: 380px) {
+  .tour .fossil-map-ex .fossil-map-signs { gap: 7px; }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  .tour .fossil-map-ex, .tour .fossil-map-demo { gap: 14px; }
+  .tour .fossil-map-ex .fossil-map-signs { gap: 12px; }
+  .tour .fossil-map-ex .fossil-map-chip { height: 60px; padding: 0 18px; border-radius: 18px; gap: 8px; }
+  .tour .fossil-map-ex .fossil-map-chip b { font-size: 32px; }
+  .tour .fossil-map-ex .fossil-map-chip i { font-size: 22px; }
+  .tour .fossil-map-ex .fossil-map-chip.is-start { width: 64px; padding: 0; }
+  .tour .fossil-map-ex .fossil-map-chip .fossil-map-landmark { width: 48px; height: 48px; }
+  .tour .fossil-map-ex .fossil-map-arrow { width: 34px; height: 34px; }
+  .tour .fossil-map-ex .fossil-map-rose { width: 92px; height: 92px; }
+  .tour .fossil-map-edge { font-size: 21px; }
+}
+/* landscape phone: signs stand beside the map */
+@media (max-height: 500px) and (min-width: 560px) {
+  .tour .fossil-map-ex, .tour .fossil-map-demo { flex-direction: row; justify-content: center; gap: 18px; }
+  .tour .fossil-map-ex .fossil-map-signs, .tour .fossil-map-demo .fossil-map-signs { flex-direction: column; position: sticky; top: 0; align-self: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour .fossil-map-cloud, .tour .fossil-map-puff { display: none; }
+  .tour [class^="fossil-map-"] { animation-delay: 0s !important; }
+}
