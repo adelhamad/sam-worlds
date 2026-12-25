@@ -8,7 +8,7 @@ const INK = "#16123a";
 const LINE = { stroke: INK, strokeWidth: 4.5, strokeLinejoin: "round", strokeLinecap: "round" } as const;
 
 /** The colour of a light: always on, beat 1, beat 2. */
-const BEAT_COLOR = ["#ffe07a", "#ffc23d", "#ff9ccb"] as const;
+const BEAT_COLOR = ["#ffd24a", "#ffc23d", "#ff9ccb"] as const;
 
 const place = (cell: number, w: number) => ({ x: (cell % w) * U, y: Math.floor(cell / w) * U });
 const at = (cell: number, w: number) => { const { x, y } = place(cell, w); return `translate(${x} ${y})`; };
@@ -101,14 +101,29 @@ export function Robot({ cell, w, dir, beat, awake }: { cell: number; w: number; 
       {dir !== 2 && nozzle}
       <path d="M24 52 Q24 27 50 27 Q76 27 76 52 V76 Q76 87 65 87 H35 Q24 87 24 76 Z" fill="#94a4ec" {...LINE} />
       <path d="M32 48 Q33 36 46 34" fill="none" stroke="#fff" strokeOpacity={0.75} strokeWidth={4.5} strokeLinecap="round" />
-      <rect x={30} y={43} width={40} height={19} rx={9.5} fill="#1c2050" />
-      <g className="spy-sneak-eyes" stroke="#d8f3ff" strokeWidth={4} strokeLinecap="round" fill="none">
-        {awake
-          ? <><circle cx={40} cy={52.5} r={4.5} fill="#d8f3ff" stroke="none" /><path d="M55 54 Q60 48 65 54" /></>
-          : <path d="M36 51 Q40.5 56 45 51 M55 51 Q59.5 56 64 51" />}
+      <rect x={28} y={40} width={44} height={25} rx={12.5} fill="#1c2050" />
+      <g className="spy-sneak-eyes">
+        <Eye x={40} lid={awake ? 0 : 7} />
+        {awake ? <path d="M54 54 Q60 47 66 54" fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" /> : <Eye x={60} lid={9} />}
       </g>
+      <circle cx={31} cy={70} r={4} fill="#ff9fc0" opacity={0.85} />
+      <circle cx={69} cy={70} r={4} fill="#ff9fc0" opacity={0.85} />
+      {beat === 0 && (awake
+        ? <ellipse cx={50} cy={74} rx={5} ry={5.5} fill={INK} />
+        : <path d="M44 73 Q50 78 56 73" fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />)}
       {dir === 2 && nozzle}
       {beat !== 0 && <Digit x={dir === 2 ? 74 : 50} y={dir === 2 ? 30 : 74} n={beat} r={15} />}
+    </g>
+  );
+}
+
+/** A big round eye, half covered by a heavy lid. */
+function Eye({ x, lid }: { x: number; lid: number }) {
+  return (
+    <g>
+      <circle cx={x} cy={52.5} r={8.5} fill="#fff" />
+      <circle cx={x} cy={55} r={4.2} fill={INK} />
+      {lid > 0 && <path d={`M${x - 9.5} ${44 + lid} V42 H${x + 9.5} V${44 + lid} Z`} fill="#6f80d6" />}
     </g>
   );
 }
@@ -141,7 +156,7 @@ export function Light({ id, cell, cells, w, dir, beat, state }: {
           <stop offset="1" stopColor={color} stopOpacity={0.28} />
         </linearGradient>
       </defs>
-      {cells.map((lit) => <rect key={lit} className="spy-sneak-lit" {...place(lit, w)} width={U} height={U} rx={9} fill={color} fillOpacity={0.5} />)}
+      {cells.map((lit) => <rect key={lit} className="spy-sneak-lit" {...place(lit, w)} width={U} height={U} rx={9} fill={color} fillOpacity={0.58} />)}
       <g transform={`translate(${x + 50} ${y + 50}) rotate(${ANGLE[dir]})`}>
         <path d={`M40 -17 L${end - 4} -45 Q${end + 1} 0 ${end - 4} 45 L40 17 Z`} fill={`url(#${id})`} />
       </g>
@@ -173,11 +188,15 @@ export function KeyShape() {
   );
 }
 
-export function Door({ cell, w, open, locked, shake }: { cell: number; w: number; open: boolean; locked: boolean; shake: boolean }) {
+export function Door({ id, cell, w, open, locked, shake }: { id: string; cell: number; w: number; open: boolean; locked: boolean; shake: boolean }) {
   const swing: CSSProperties = { transform: open ? "scaleX(0.16)" : "none" };
   return (
     <g transform={at(cell, w)}>
-      <circle className="spy-sneak-glow" cx={50} cy={56} r={92} fill="#ffb648" opacity={open ? 0.4 : 0} />
+      <radialGradient id={id}>
+        <stop offset="0.3" stopColor="#ffcf6b" stopOpacity={0.85} />
+        <stop offset="1" stopColor="#ffb648" stopOpacity={0} />
+      </radialGradient>
+      <circle className="spy-sneak-glow" cx={50} cy={56} r={120} fill={`url(#${id})`} opacity={open ? 1 : 0} />
       <path d="M14 95 V42 Q14 6 50 6 Q86 6 86 42 V95 Z" fill="#8a5a3a" {...LINE} />
       <path d="M24 93 V44 Q24 16 50 16 Q76 16 76 44 V93 Z" fill={open ? "#ffe9a8" : "#241a4a"} stroke={INK} strokeWidth={3.5} />
       <g className={shake ? "spy-sneak-shake" : ""}>
@@ -214,7 +233,6 @@ const centre = (cell: number, w: number) => { const { x, y } = place(cell, w); r
 /** The planned way: a glowing dotted trail; with a beat, every step carries its 1 or 2. */
 export function Trail({ path, w, beats }: { path: readonly number[]; w: number; beats: boolean }) {
   const points = path.map((cell) => { const { cx, cy } = centre(cell, w); return `${cx},${cy}`; }).join(" ");
-  const last = centre(path[path.length - 1], w);
   return (
     <g className="spy-sneak-trail" fill="none" strokeLinecap="round" strokeLinejoin="round">
       {path.length > 1 && <>
@@ -222,11 +240,15 @@ export function Trail({ path, w, beats }: { path: readonly number[]; w: number; 
         <polyline points={points} stroke={INK} strokeWidth={15} strokeDasharray="0.1 25" />
         <polyline points={points} stroke="#c9f8ff" strokeWidth={9} strokeDasharray="0.1 25" />
       </>}
-      <circle className="spy-sneak-tip" {...last} r={41} stroke="#22d3ee" strokeWidth={6} />
       {beats && path.slice(1).map((cell, i) => {
         const { cx, cy } = centre(cell, w);
         return <g key={cell} className="spy-sneak-pop"><Digit x={cx} y={cy} n={i % 2 === 0 ? 1 : 2} r={23} /></g>;
       })}
     </g>
   );
+}
+
+/** The ring that says "draw on from here". */
+export function Tip({ cell, w }: { cell: number; w: number }) {
+  return <circle className="spy-sneak-tip" {...centre(cell, w)} r={41} fill="none" stroke="#22d3ee" strokeWidth={6} />;
 }

@@ -13,7 +13,6 @@ export const SPYSNEAK = {
   beat: "See the beat",
   draw: "Draw from Pogo to the door",
   ready: "Ready? Press GO!",
-  drawBeat: "Same number = light!",
   tryIt: "Try it!",
   eep: "Eep!",
   locked: "Locked!",

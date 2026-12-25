@@ -1,5 +1,5 @@
-/* spy-sneak — a museum at night. Squares are sized so floor + bar fit about
-   330 px of height on a 360 × 640 phone; on a phone held sideways the bar
+/* spy-sneak — a museum at night. Squares are sized so floor + bar fit
+   between Pogo and the bottom edge of a 360 × 640 phone; on a phone held sideways the bar
    moves beside the floor. */
 .tour .spy-sneak-ex {
   width: 100%;
@@ -12,7 +12,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .tour .spy-sneak-board {
-  --cell: min((100vw - 42px) / var(--w), (100dvh - 380px) / var(--h), 96px);
+  --cell: min((100vw - 42px) / var(--w), (100dvh - 330px) / var(--h), 100px);
   flex: none;
   padding: 4px;
   border-radius: 18px;
@@ -115,7 +115,7 @@
 .tour .spy-sneak-beat .is-two { background: #ff9ccb; }
 .tour .spy-sneak-beat .is-now { transform: scale(1.28); }
 .tour .spy-sneak-beat svg { width: 19px; height: 19px; fill: var(--t-go); }
-.tour .spy-sneak-pips { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 4px; }
+.tour .spy-sneak-pips { display: grid; justify-content: center; gap: 3px 4px; }
 .tour .spy-sneak-pips span { width: 19px; height: 22px; display: grid; place-items: center; transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), opacity 0.2s ease; }
 .tour .spy-sneak-pips span:nth-child(even) { translate: 0 2px; }
 .tour .spy-sneak-pips svg { width: 22px; height: 22px; fill: var(--t-gold); stroke: #16123a; stroke-width: 1.6; }
@@ -139,7 +139,8 @@
   .tour .spy-sneak-ex { flex-direction: row; justify-content: center; gap: 20px; }
   .tour .spy-sneak-board { --cell: min((100vw - 300px) / var(--w), (100dvh - 196px) / var(--h), 80px); }
   .tour .spy-sneak-board.is-teach { --cell: 25px; }
-  .tour .spy-sneak-board.is-demo { --cell: max(38px, (100dvh - 270px) / var(--h)); }
+  .tour .spy-sneak-board.is-demo { --cell: 26px; }
+  .tour .spy-sneak-try { display: none; }
   .tour .spy-sneak-bar { width: 190px; flex-wrap: wrap; justify-content: space-between; row-gap: 14px; }
   .tour .spy-sneak-mid { flex: 1 0 100%; order: -1; flex-wrap: wrap; min-height: 50px; }
   .tour .spy-sneak-go { flex: 1 1 auto; }

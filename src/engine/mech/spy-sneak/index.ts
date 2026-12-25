@@ -86,7 +86,7 @@ function dull(map: SneakMap, best: number[], level: number): string | null {
   return null;
 }
 
-const PROMPTS = ["Draw a dark path to the door!", "Get the key, then find the door!", "Reach the door. Count your steps!", "Lamps blink 1, 2! Sneak to the door!"];
+const PROMPTS = ["Draw a dark path to the door!", "Get the key, then find the door!", "Reach the door. Count your steps!", "Same number means light! Sneak to the door."];
 const HINTS = [
   "Go around the light, one dark square at a time.",
   "First plan a way to the key, then to the door.",

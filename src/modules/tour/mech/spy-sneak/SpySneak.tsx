@@ -38,7 +38,7 @@ function Footprint() {
 
 function Pips({ budget, used }: { budget: number; used: number }) {
   return (
-    <div className="spy-sneak-pips" role="img" aria-label={SPYSNEAK.pips(budget - used, budget)}>
+    <div className="spy-sneak-pips" style={{ gridTemplateColumns: `repeat(${budget > 7 ? Math.ceil(budget / 2) : budget}, auto)` }} role="img" aria-label={SPYSNEAK.pips(budget - used, budget)}>
       {Array.from({ length: budget }, (_, i) => <span key={i} className={i < used ? "is-used" : ""}><Footprint /></span>)}
     </div>
   );
@@ -60,7 +60,6 @@ export function SpySneakExercise({ payload, disabled, onSubmit }: MechExercisePr
   const beats = payload.level === 4;
   const busy = disabled || sneak.walking || sneak.end !== null;
   const go = () => { if (!busy) sneak.go((path) => onSubmit(sneakAnswer(payload, path))); };
-  const help = beats ? SPYSNEAK.drawBeat : SPYSNEAK.draw;
   return (
     <div className="spy-sneak-ex">
       <SneakBoard
@@ -73,9 +72,8 @@ export function SpySneakExercise({ payload, disabled, onSubmit }: MechExercisePr
         </button>
         <div className="spy-sneak-mid">
           {beats && <BeatButton beat={preview.beat} disabled={busy} onPlay={preview.play} />}
-          {payload.budget === null
-            ? <p className="spy-sneak-help">{sneak.ready && !beats ? SPYSNEAK.ready : help}</p>
-            : <Pips budget={payload.budget} used={sneak.path.length - 1} />}
+          {payload.budget !== null && <Pips budget={payload.budget} used={sneak.path.length - 1} />}
+          {payload.budget === null && !beats && <p className="spy-sneak-help">{sneak.ready ? SPYSNEAK.ready : SPYSNEAK.draw}</p>}
         </div>
         <button type="button" className="tbtn tbtn-go spy-sneak-go" data-testid="spy-sneak-go" disabled={busy || !sneak.ready} onClick={go}>{SPYSNEAK.go}</button>
       </div>

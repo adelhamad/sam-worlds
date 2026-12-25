@@ -7,4 +7,6 @@ export async function solve(q, p, { tid, sleep }) {
   }
   await sleep(120);
   await tid("spy-sneak-go");
+  // Pogo tiptoes the whole way and the door opens before the answer is sent.
+  await sleep((p.solution.length - 1) * 330 + 2000);
 }

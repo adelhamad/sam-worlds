@@ -4,7 +4,7 @@ import { useId, useRef, type CSSProperties, type PointerEvent } from "react";
 import { beamOf, beatOf, type Beat, type SneakMap, type WalkEnd } from "../../../../engine/mech/spy-sneak/grid";
 import { SPYSNEAK } from "../../../../strings/mech/spy-sneak";
 import { Pogo, type PogoMood } from "../../../../ui/tour/Pogo";
-import { Door, Exhibit, KeyArt, KeyShape, Light, Rug, Robot, Tile, Trail } from "./art";
+import { Door, Exhibit, KeyArt, KeyShape, Light, Rug, Robot, Tile, Tip, Trail } from "./art";
 
 export interface SneakBoardProps {
   map: SneakMap;
@@ -143,13 +143,14 @@ export function SneakBoard({ map, path, step = 0, walking = false, end = null, b
           {map.lamps.map((lamp, i) => (
             <Light key={lamp.at} id={`${uid}l${i}`} cell={lamp.at} cells={beamOf(map, lamp)} w={w} dir={lamp.dir} beat={lamp.beat} state={lightState(lamp.beat, now)} />
           ))}
-          <Door cell={map.door} w={w} open={end === "door"} locked={map.key !== null} shake={end === "locked"} />
-          {map.blocks.map((cell, i) => <Exhibit key={cell} cell={cell} w={w} nth={i} />)}
           <Trail path={path} w={w} beats={beats} />
+          <Door id={`${uid}door`} cell={map.door} w={w} open={end === "door"} locked={map.key !== null} shake={end === "locked"} />
+          {map.blocks.map((cell, i) => <Exhibit key={cell} cell={cell} w={w} nth={i} />)}
           {map.key !== null && !taken && <KeyArt cell={map.key} w={w} />}
           {map.lamps.map((lamp) => (
             <Robot key={lamp.at} cell={lamp.at} w={w} dir={lamp.dir} beat={lamp.beat} awake={spotted !== null && beamOf(map, lamp).includes(spotted)} />
           ))}
+          {onPoint && !walking && !end && <Tip cell={path[path.length - 1]} w={w} />}
         </svg>
         <Walker map={map} path={path} step={step} walking={walking} end={end} />
         {onPoint && <Squares map={map} path={path} disabled={disabled} onPoint={onPoint} />}
