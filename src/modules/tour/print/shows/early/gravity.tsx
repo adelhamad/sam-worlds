@@ -96,7 +96,7 @@ const FILM: FilmPlan<Art> = {
       tourSfx.bonk();
       await loop(async () => {
         await wait(1500);
-        for (const id of Object.keys(BODY)) v.hop(id);
+        Object.keys(BODY).forEach((id) => v.hop(id));
       });
     },
     rule: async (take) => {
@@ -145,7 +145,10 @@ const FILM: FilmPlan<Art> = {
     },
   },
   after: {
-    arm: ({ v }) => { for (const id of Object.keys(BODY)) v.hop(id); void v.setNozzle(null); },
+    arm: ({ v }) => {
+      Object.keys(BODY).forEach((id) => v.hop(id));
+      void v.setNozzle(null);
+    },
     find: async (take) => {
       const { v, wait, show } = take;
       show({ held: null });

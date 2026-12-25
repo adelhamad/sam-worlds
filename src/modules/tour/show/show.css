@@ -78,8 +78,8 @@
 .tour .sh-hear {
   flex: none;
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   border: none;
   border-bottom: 3px solid var(--t-go-deep);
   border-radius: 13px;

@@ -3,7 +3,7 @@
 .tour .pl-dial.is-live { cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .tour .pl-dial svg { display: block; width: 100%; filter: drop-shadow(0 8px 10px rgba(2, 6, 18, 0.45)); }
 .tour .pl-dial-knob { transform-origin: 100px 100px; transition: transform 0.14s ease-out; }
-.tour .pl-dial text { font-size: 42px; font-weight: 900; text-anchor: middle; fill: #03222b; }
+.tour .pl-dial text { font-size: 36px; font-weight: 900; text-anchor: middle; fill: #03222b; }
 .tour .pl-dial.is-good svg { filter: drop-shadow(0 0 16px rgba(123, 220, 74, 0.8)); }
 .tour .pl-dial-spot { position: absolute; left: 50%; bottom: 0; translate: -50% 0; }
 
@@ -16,7 +16,7 @@
 @keyframes pl-lens-call { 50% { transform: translate(-9px, 9px); } }
 .tour .pl-honey-drop { width: 14px; height: 20px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #ff9f43; animation: pl-drop-long 0.8s ease-in infinite; }
 @keyframes pl-drop-long { from { transform: translateY(0) scaleY(0.5); opacity: 1; } to { transform: translateY(80px) scaleY(1.4); opacity: 0; } }
-.tour .pl-doc-heat { position: absolute; left: 1%; bottom: 4%; height: 74%; }
+.tour .pl-doc-heat { position: absolute; left: 1%; bottom: 14%; height: 76%; }
 .tour .pl-cure { position: absolute; inset: 0; }
 .tour .pl-cure span { position: absolute; }
 .tour .pl-cure span:nth-child(1) { left: 0; top: 4%; }
@@ -29,7 +29,7 @@
 /* film "stick" */
 .tour .pl-top-tag { position: absolute; top: 3%; left: 0; right: 0; display: grid; place-items: center; }
 .tour .pl-squish { position: absolute; border-radius: 50%; }
-.tour .pl-squish.is-inset { right: 0; bottom: 0; width: min(62cqmin, 60%); }
+.tour .pl-squish.is-inset { right: 0; top: 1%; width: min(52cqmin, 56%); }
 .tour .pl-squish.is-big { left: 0; top: 50%; translate: 0 -50%; width: min(78cqw, 96cqh); }
 .tour .pl-squish svg { display: block; width: 100%; filter: drop-shadow(0 10px 14px rgba(2, 6, 18, 0.5)); animation: pl-pop 0.5s cubic-bezier(0.2, 1.5, 0.45, 1) backwards; }
 .tour .pl-squish-head { transition: transform 0.35s cubic-bezier(0.3, 1.3, 0.5, 1); }

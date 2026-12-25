@@ -54,7 +54,7 @@ export function HeatDial({ heat, label, onHeat, good = 210 }: HeatDialProps) {
         <circle cx="100" cy="107" r="62" fill={onHeat ? "#0e8fa6" : INK.metalDeep} />
         <g className="pl-dial-knob" style={{ transform: `rotate(${angleOf(heat)}deg)` }}>
           <circle cx="100" cy="100" r="62" fill={onHeat ? "#22d3ee" : INK.metal} />
-          <path d="M100 44v19" stroke="#03222b" strokeWidth="12" strokeLinecap="round" />
+          <path d="M100 45v9" stroke="#03222b" strokeWidth="12" strokeLinecap="round" />
         </g>
         <text x="100" y="116">{heat}°</text>
       </svg>
