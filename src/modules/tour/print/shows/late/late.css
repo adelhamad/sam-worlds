@@ -1,8 +1,6 @@
 /* Films of Print Lab, units 5–9. Sizes come from the stage box (cqw / cqh /
    cqmin); resting styles are the final picture. */
 .tour .pl-lt { position: absolute; inset: 0; }
-/* a puzzle widget has a .pl-tag of its own, pinned to its corner */
-.tour .pl-film .pl-tag { position: static; padding: 4px 13px 5px; font-size: clamp(16px, 5cqmin, 27px); }
 .tour .pl-lt-sheet { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .tour .pl-lt-shield { position: absolute; inset: 0; pointer-events: auto; }
 .tour .pl-lt-all { position: absolute; inset: 0; border: none; padding: 0; background: transparent; cursor: pointer; touch-action: none; outline-offset: -6px; border-radius: 20px; -webkit-tap-highlight-color: transparent; }
@@ -179,11 +177,14 @@
 .tour .pl-lt-rung.is-five text { fill: var(--t-yes); }
 @container (min-aspect-ratio: 11/10) {
   /* lying phone: the program stands left of the picture */
-  .tour .pl-film.is-coded .pl-film-view { left: 52%; }
-  .tour .pl-film.is-coded .pl-lt-program { left: -108%; right: 104%; top: 12%; translate: none; width: auto; max-width: none; justify-self: start; }
+  .tour .pl-film.is-coded .pl-film-view { left: 40%; }
+  .tour .pl-film.is-coded .pl-lt-program { left: -66%; right: auto; top: 12%; translate: none; width: max-content; max-width: none; justify-self: start; }
+  .tour .pl-film.is-coded .pl-lt-code { font-size: 13.5px; }
+  .tour .pl-film.is-coded .pl-tag { font-size: 14px; }
   .tour .pl-film.is-split .pl-film-3d { inset: 40% 0 0 48%; }
   .tour .pl-lt-split-a { right: 52%; }
   .tour .pl-lt-split-b { left: 48%; top: 0; }
-  .tour .pl-lt-paper { height: 74cqh; }
+  .tour .pl-lt-paper { height: auto; width: 92%; }
+  .tour .pl-lt-split .pl-tag { font-size: 13px; }
   .tour .pl-lt-split .pl-tag { font-size: 15px; }
 }

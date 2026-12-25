@@ -25,8 +25,8 @@ function rows(w: number, d: number, step: number): Spot3[] {
   for (let y = -d / 2, i = 0; y <= d / 2 + 0.01; y += step, i++) out.push([i % 2 ? w / 2 : -w / 2, y, 0], [i % 2 ? -w / 2 : w / 2, y, 0]);
   return out;
 }
-const FIRST = rows(23, 17, 1.35);
-const PAD: Solid[] = [{ kind: "box", at: [0, 0, 0], size: [24.4, 18.6, 1.1] }];
+const FIRST = rows(18.5, 17, 1.35);
+const PAD: Solid[] = [{ kind: "box", at: [0, 0, 0], size: [20, 18.6, 1.1] }];
 const PAD_HIGH = 1.1;
 /** The same model, standing on the first layer. */
 function raised(solid: Solid): Solid {
@@ -175,7 +175,7 @@ export function StickStage(props: ShowStageProps) {
             <>
               <SquishView gap={art.gap} big />
               <div className="pl-side"><Slide upright value={art.gap} min={0} max={2} label={T.height} onChange={lift} onDrop={(gap) => { if (gap === 1) onDid(); }} paint="var(--t-go-deep)" /></div>
-              {art.gap === 0 && <span className="pl-top-tag"><Mark kind="no" /></span>}
+              {art.gap === 0 && <span className="pl-scrape"><Mark kind="no" /></span>}
             </>
           )}
           {beatId === "just" && did && <SquishView gap={1} won />}

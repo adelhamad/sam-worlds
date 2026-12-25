@@ -159,7 +159,7 @@ function Pencil({ box, drawn }: { box: StageBox; drawn: number }) {
         <path className="pl-lt-axis" d={`M${low.x} ${low.y}V${high.y}`} />
         <path className="pl-lt-ink" d={linePath(spots)} />
       </Sheet>
-      <Pin at={high} hold="foot"><Tag>{T.axis}</Tag></Pin>
+      <Pin at={{ ...high, y: Math.max(34, high.y) }} hold="foot"><Tag>{T.axis}</Tag></Pin>
       {drawn > 0 && drawn < 1 && <span className="pl-lt-pencil" style={{ left: tip.x, top: tip.y }}><Icon name="pencil" size="100%" /></span>}
       {drawn >= 1 && <Pin at={at(17, 24)}><Tag tone="gold">{T.half}</Tag></Pin>}
     </>

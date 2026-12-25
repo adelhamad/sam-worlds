@@ -31,15 +31,15 @@ const ROW_IN: Cast = Object.fromEntries(ROW.map(({ name, x, tall, color }) => [n
 
 const SLIM = piece("bishop", TALL + 4, 24, { neck: "thin" });
 const THIN = pieceSolids({ piece: "bishop", tall: TALL + 4, wide: 24, neck: "thin", base: "flat" }, { flaw: "thin-neck" });
-const CRACK = 21;
+const CRACK = 20.3;
 const STUMP = between(THIN, 0, CRACK);
 const HEAD = between(THIN, CRACK, TALL + 4);
 const HEAD_TALL = TALL + 4 - CRACK;
-/** The thin stem is too slim for the stand-in slabs: a rod joins the beads. */
+/** The thin stem is too slim for the stand-in slabs: a round core joins the beads. */
 const ROD = Math.max(...HEAD.flatMap((s) => (s.kind === "spin" ? s.profile.map(([r]) => r) : [])));
 const HEAD_LIES: Solid[] = [
   ...lying(HEAD, HEAD_TALL),
-  { kind: "slab", thick: 2.4, outline: [[-HEAD_TALL / 2, ROD - 1.2], [HEAD_TALL / 2 - 2, ROD - 1.2], [HEAD_TALL / 2 - 2, ROD + 1.2], [-HEAD_TALL / 2, ROD + 1.2]] },
+...[[0.8, 1.6], [1.6, 0.8]].map(([y, r]): Solid => ({ kind: "slab", thick: y * 2, outline: [[0.2 - HEAD_TALL / 2, ROD - r], [6.5 - HEAD_TALL / 2, ROD - r], [6.5 - HEAD_TALL / 2, ROD + r], [0.2 - HEAD_TALL / 2, ROD + r]] })),
 ];
 
 const TRIO = (["pawn", "bishop", "queen"] as const).map((name, i) => ({ name, x: -19 + i * 19, solids: piece(name, 42, 16), color: [PLASTIC.violet, PLASTIC.mint, PLASTIC.gold][i] }));

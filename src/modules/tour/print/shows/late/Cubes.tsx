@@ -117,7 +117,10 @@ const FILM: FilmPlan<Art> = {
       void v.lookAt("hero", 700);
       await loop(async (n) => {
         const cells = THINGS[n % 3];
-        if (n > 0) tourSfx.whoosh();
+        if (n > 0) {
+          show({ thing: -1 });
+          tourSfx.whoosh();
+        }
         cells.forEach((cell, i) => void v.moveModel(`f${i}`, spot(cell), n === 0 ? 0 : 520 + i * 26));
         await wait(n === 0 ? 300 : 980);
         show({ thing: n % 3 });

@@ -229,10 +229,11 @@ function Drawn({ film, box }: { film: Film<Art>; box: StageBox }) {
     case "slice": return did ? <span className="pl-lt-low"><Tag tone="yes">{T.sliced}</Tag></span> : <DragFile film={film} box={box} />;
     default: return TRIES.slice(0, art.tries).map(({ id }, i) => {
       const [x] = tryAt(i);
+      const low = box.at([x, 0, i === 1 ? -12 : -4], "front");
       return (
         <span key={id}>
           <Pin at={box.at([x, 0, 45], "front")} hold="foot"><Mark kind={i === 2 ? "yes" : "no"} /></Pin>
-          <Pin at={box.at([x, 0, i === 1 ? -12 : -4], "front")} hold="head"><Tag tone={i === 2 ? "yes" : "amber"}>{T.tries[i]}</Tag></Pin>
+          <Pin at={{ ...low, y: Math.min(low.y, box.h - 34) }} hold="head"><Tag tone={i === 2 ? "yes" : "amber"}>{T.tries[i]}</Tag></Pin>
         </span>
       );
     });

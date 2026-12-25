@@ -102,8 +102,9 @@ const FILM: FilmPlan<Art> = {
       for (let i = 0; i < 3; i++) v.hop(`p${i}`);
     },
     snap: async ({ v, wait }) => {
+      // Free: it does not droop, it is hard now.
       await wait(350);
-      v.hop("it");
+      v.shake("it");
       v.celebrate();
     },
   },
@@ -193,7 +194,7 @@ export function PostsStage(props: ShowStageProps) {
       {(box) => (
         <>
           {beatId === "post" && <Grower film={film} box={box} />}
-          {beatId === "hold" && <span className="pl-top-tag"><Tag tone="gold">{W.name}</Tag></span>}
+          {beatId === "hold" && <Pin at={box.at([PLACES[1][0], -9, 0])}><Tag tone="gold">{W.name}</Tag></Pin>}
           {beatId === "snap" && <Swiper film={film} box={box} />}
           {beatId === "few" && <Bin count={art.binned} />}
         </>

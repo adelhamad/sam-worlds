@@ -4,7 +4,7 @@
 .tour .pl-help .pl-arrow { width: clamp(24px, 7.4cqmin, 46px); }
 .tour .pl-block-tap { position: absolute; translate: -50% -50%; min-width: 48px; min-height: 48px; border: none; border-radius: 12px; background: none; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .tour .pl-block-tap:active { background: rgba(255, 255, 255, 0.25); }
-.tour .pl-noodle-pogo { position: absolute; left: 0; bottom: 0; width: 150px; transform: scale(clamp(0.6, 1, 1)); transform-origin: 0 100%; }
+.tour .pl-noodle-pogo { position: absolute; left: 0; bottom: 0; }
 .tour .pl-noodle-pogo svg:last-child { position: absolute; left: 0; top: -4%; width: 100%; animation: pl-plop 0.7s cubic-bezier(0.3, 1.4, 0.5, 1) 0.3s backwards; }
 @keyframes pl-plop { from { transform: translateY(-260px) rotate(-40deg); } }
 

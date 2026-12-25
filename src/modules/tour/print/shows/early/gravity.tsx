@@ -189,14 +189,14 @@ export function GravityStage(props: ShowStageProps) {
   const { beatId, art, did, view } = film;
   return (
     <StageCanvas film={film} options={VIEW} label={T.label}>
-      {({ at }) => {
+      {({ w, h, at }) => {
         const front = ([x, , z]: [number, number, number]) => at([x, -CELL / 2, z + CELL / 2], "front");
         return (
           <>
             {beatId === "arm" && <HoldPrint view={view} to={HIGH} ms={6500} label={FILMS1.hold} onGrow={(part) => { if (view) growNoodles(view, part); }} onDone={film.onDid} />}
             {beatId === "spaghetti" && (
-              <div className="pl-noodle-pogo">
-                <Pogo mood="oops" size={150} />
+              <div className="pl-noodle-pogo" style={{ width: Math.min(w, h) * 0.4 }}>
+                <Pogo mood="oops" size={Math.min(w, h) * 0.4} />
                 <svg viewBox="0 0 150 90" aria-hidden="true">
                   {["M22 40c20-34 84-36 104-2 8 14-6 26-10 12s18-18 24 6", "M30 34c10-26 60-34 84-10 12 12 4 32 14 46", "M40 26c-22 6-34 24-28 44 2 8 12 6 10-2"].map((d) => (
                     <g key={d} fill="none" strokeLinecap="round"><path d={d} stroke="#3f76cf" strokeWidth="13" /><path d={d} stroke="#6ea8ff" strokeWidth="9" /><path d={d} stroke="#bcd7ff" strokeWidth="2.5" transform="translate(-1 -2)" /></g>

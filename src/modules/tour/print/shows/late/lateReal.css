@@ -67,6 +67,7 @@
 @container (min-aspect-ratio: 11/10) {
   .tour .pl-lt-doors { grid-template: 1fr / repeat(4, 1fr); inset: 12% 0; }
   .tour .pl-lt-door-leaf b { font-size: 19px; }
+  .tour .pl-lt-door-in { height: 20cqw; }
   .tour .pl-film.is-list .pl-film-view { inset: 0 0 0 54%; }
   .tour .pl-film.is-list .pl-film-dock { inset: 4% 48% 0 0; height: auto; }
   .tour .pl-lt-hour { left: auto; right: 0; bottom: auto; top: 0; flex-direction: column; }

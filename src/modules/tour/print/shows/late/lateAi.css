@@ -90,18 +90,22 @@
   .tour .pl-lt-hello .pl-lt-chat { align-self: center; }
   .tour .pl-lt-robot { width: min(42cqw, 78cqh); }
   .tour .pl-lt-chat.is-top:not(.is-one) { left: auto; right: 0; width: 44%; }
-  .tour .pl-lt-chat.is-one { width: 46%; }
+  .tour .pl-lt-chat.is-one { width: 33%; }
+  .tour .pl-lt-chat.is-one .pl-lt-bubble { font-size: 15px; }
   .tour .pl-lt-compose { left: auto; width: 46%; bottom: 8%; }
   .tour .pl-lt-sees { --gox: 23cqw; --goy: 0px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto minmax(0, 1fr); }
   .tour .pl-lt-sees-side { flex-direction: column; }
   .tour .pl-lt-sees-side.is-you { flex-direction: column-reverse; }
   .tour .pl-lt-sees-wall { height: auto; width: 92px; background: repeating-linear-gradient(0deg, #46599a 0 26px, #3a4a86 26px 29px); }
-  .tour .pl-lt-sees-got { min-width: 0; justify-items: center; min-height: 70px; }
+  .tour .pl-lt-sees-got .pl-lt-bubble { font-size: 15px; }
+  .tour .pl-lt-sees-got { min-width: 0; max-width: 34cqw; justify-items: center; min-height: 70px; }
   .tour .pl-lt-program.is-small { left: 0; translate: none; }
   .tour .pl-lt-team { grid-template: minmax(0, 1fr) / minmax(0, 52fr) minmax(0, 48fr); align-items: center; }
   .tour .pl-lt-safe { height: 100%; }
-  .tour .pl-lt-safe-box { width: 40cqw; }
-  .tour .pl-lt-secret { translate: calc(-50% + var(--i) * 15.5cqw) 0; font-size: 13px; padding: 5px 6px; }
+  .tour .pl-lt-safe-box { width: 38cqw; }
+  .tour .pl-lt-safe-box i { transform: translateY(-30px) rotate(-7deg); }
+  .tour .pl-lt-team-row .pl-tag { font-size: 14px; }
+  .tour .pl-lt-secret { translate: calc(-50% + var(--i) * 14.5cqw) 0; box-sizing: border-box; width: 14.3cqw; min-width: 58px; white-space: normal; text-align: center; line-height: 1.05; font-size: 11.5px; padding: 5px 2px; }
   .tour .pl-lt-secret.is-in { translate: calc(-50% + var(--i) * 6cqw) 40cqh; }
   .tour .pl-lt-cook { bottom: 28cqh; }
   .tour .pl-lt-five { grid-template: 1fr 1fr / repeat(6, 1fr); }

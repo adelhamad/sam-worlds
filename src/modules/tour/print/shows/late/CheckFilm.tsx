@@ -55,9 +55,6 @@ const FILM: FilmPlan<Art> = {
       show({ mood: "proud", said: 1 });
       tourSfx.crown();
       v.celebrate();
-      await wait(1800);
-      v.hop("board");
-      v.hop("tick");
     },
     but: ({ v, cast, show }) => {
       cast({ ...SIGN, ...BROKEN });

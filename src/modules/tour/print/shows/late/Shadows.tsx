@@ -89,10 +89,11 @@ const FILM: FilmPlan<Art> = {
       v.hop("mug");
       v.celebrate();
     },
-    all: async ({ v, show, wait }) => {
+    all: async ({ v, show }) => {
       show({ walls: [] });
       await v.lookAt("front", 420);
-      await wait(100);
+      // The finger may still have been turning it: bring it back once more.
+      await v.lookAt("front", 260);
       tourSfx.star(3);
       v.hop("mug");
       v.celebrate();
@@ -165,7 +166,10 @@ function Lamps({ film, aim }: { film: Film<Art>; aim: Aim }) {
           </button>
         );
       })}
-      {art.on.map((lamp) => <Pin key={lamp} at={aim(NAME_AT[lamp])}><Tag tone="gold">{T.walls[lamp]}</Tag></Pin>)}
+      {art.on.map((lamp) => {
+        const at = aim(NAME_AT[lamp]);
+        return <Pin key={lamp} at={{ ...at, x: Math.max(48, at.x) }}><Tag tone="gold">{T.walls[lamp]}</Tag></Pin>;
+      })}
     </>
   );
 }
@@ -179,7 +183,7 @@ function Cards({ pose, did }: { pose: Pose; did: boolean }) {
   return (
     <span className="pl-lt-cards">
       {card("is-goal", T.match, mugShadow(0, 6 * Math.PI / 180))}
-      {card(did ? "is-same" : "", T.mine, mugShadow(pose.turn, pose.lift))}
+      {card(did ? "is-same" : "", T.mine, did ? mugShadow(0, 6 * Math.PI / 180) : mugShadow(pose.turn, pose.lift))}
     </span>
   );
 }
@@ -190,7 +194,7 @@ function Drawn({ film, pose, aim }: { film: Film<Art>; pose: Pose; aim: Aim }) {
     return (
       <>
         <Cards pose={pose} did={did} />
-        {!did && <Pin at={aim([0, 0, 9])} hold="head"><Swipe /></Pin>}
+        {did ? <span className="pl-lt-shield" /> : <Pin at={aim([0, 0, 9])} hold="head"><Swipe /></Pin>}
       </>
     );
   }
