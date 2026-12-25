@@ -2,7 +2,7 @@
 // Courses with drawn art get it (EmblemArt.tsx); any other course falls back to
 // its drawn icon (`icon:<name>`) on a chunky rounded badge in the course hue, so
 // a course added without art still looks at home. Readable from 32 px to 120 px.
-import type { CSSProperties, ReactElement } from "react";
+import type { ComponentType, CSSProperties } from "react";
 import type { Course } from "../../content/courseTypes";
 import { Glyph } from "../icons/Icon";
 import "@fontsource-variable/noto-sans-arabic";
@@ -18,7 +18,7 @@ export interface CourseEmblemProps {
   className?: string;
 }
 
-const ART: Record<string, () => ReactElement> = {
+const ART: Record<string, ComponentType> = {
   tour: GlobeArt,
   chess: ChessArt,
   checkers: CheckersArt,

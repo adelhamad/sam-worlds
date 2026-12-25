@@ -48,7 +48,7 @@ export default function IconLab() {
   const only = params.get("only")?.split(",");
   const names = only ? ICON_NAMES.filter((name) => only.includes(name)) : ICON_NAMES;
   const sizes = only ? CLOSE_SIZES : SIZES;
-  const columns = big ? 96 : only ? 370 : 240;
+  const cardWidth = only ? 370 : 240;
   const missing = missingIconArt();
   const stray = strayIconArt();
   return (
@@ -66,7 +66,7 @@ export default function IconLab() {
           <span key={course.id + size} style={{ padding: 4, borderRadius: 14, background: course.hue }}><CourseEmblem course={course} size={size} /></span>
         )))}
       </div>
-      <div style={{ ...grid, gridTemplateColumns: `repeat(auto-fill, minmax(${columns}px, 1fr))` }}>
+      <div style={{ ...grid, gridTemplateColumns: `repeat(auto-fill, minmax(${big ? 96 : cardWidth}px, 1fr))` }}>
         {names.map((name) => <Card key={name} name={name} big={big} sizes={sizes} />)}
       </div>
     </div>
