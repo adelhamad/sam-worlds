@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const chrome = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 if (out) fs.mkdirSync(out, { recursive: true });
 
-const browser = await puppeteer.launch({ executablePath: chrome, headless: "new" });
+const browser = await puppeteer.launch({ args: ["--mute-audio"], executablePath: chrome, headless: "new" });
 let bad = 0;
 
 async function run(size, level, seed) {

@@ -1,6 +1,7 @@
 // Read-aloud via the Web Speech API (on-device, no network). Best-effort: it
 // silently does nothing where speech synthesis isn't available.
 import { pickVoice, rankVoices } from "./voiceRank";
+import { DEV_QUIET } from "./devQuiet";
 
 export function speechSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
@@ -21,6 +22,7 @@ export function speak(text: string): void {
     const synth = window.speechSynthesis;
     synth.cancel();
     const u = new SpeechSynthesisUtterance(clean(text));
+    if (DEV_QUIET) u.volume = 0;
     u.rate = 0.95;
     u.pitch = 1.1;
     u.lang = "en-US";
@@ -111,6 +113,7 @@ export function speakIn(lang: SpokenLang, text: string, slow = false, voice = vo
     const synth = window.speechSynthesis;
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text);
+    if (DEV_QUIET) u.volume = 0;
     u.voice = voice;
     u.lang = voice.lang;
     u.rate = speechRate(slow);
@@ -143,6 +146,7 @@ export function speakInUntilDone(lang: SpokenLang, text: string, slow = false): 
       const synth = window.speechSynthesis;
       synth.cancel();
       const u = new SpeechSynthesisUtterance(text);
+      if (DEV_QUIET) u.volume = 0;
       u.voice = voice;
       u.lang = voice.lang;
       u.rate = speechRate(slow);

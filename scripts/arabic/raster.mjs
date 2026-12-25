@@ -34,7 +34,7 @@ body { margin: 0; background: #fff; }
 /** Opens a page with the font loaded; returns { browser, page }. */
 export async function openFontPage(root) {
   const font = fs.readFileSync(path.join(root, FONT_FILE)).toString("base64");
-  const browser = await puppeteer.launch({ executablePath: chromePath(), headless: "new" });
+  const browser = await puppeteer.launch({ args: ["--mute-audio"], executablePath: chromePath(), headless: "new" });
   const page = await browser.newPage();
   await page.setContent(pageHtml(font));
   const ok = await page.evaluate(async (family) => {
