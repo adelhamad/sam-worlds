@@ -10,7 +10,7 @@ import { tourSfx } from "../../engine/feedback/tourSfx";
 import { useGame } from "../../state/store";
 import { TOUR } from "../../strings/tour";
 import { LockedScreen } from "../../ui/LockedScreen";
-import { PogoSay } from "../../ui/tour/Pogo";
+import { PogoSay, PogoWardrobe } from "../../ui/tour/Pogo";
 import "../../ui/tour/tour-base.css";
 import "./path.css";
 import { ChestNode } from "./path/ChestNode";
@@ -188,5 +188,5 @@ export function TourPath() {
   const { pathname } = useLocation();
   const course = courseOfPath(pathname);
   // Keyed, so hopping to the other course starts its path fresh (scroll focus, open sheets).
-  return <CoursePath key={course.id} course={course} />;
+  return <PogoWardrobe course={course.id}><CoursePath key={course.id} course={course} /></PogoWardrobe>;
 }
