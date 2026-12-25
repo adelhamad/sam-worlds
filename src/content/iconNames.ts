@@ -39,6 +39,8 @@ export const ICON_NAMES = [
   "dots-1", "dots-2", "dots-3", "dots-4", "dots-5", "dots-6", "dots-7", "dots-8", "dots-9", "dots-10",
   // shapes and arrows
   "circle", "square", "triangle", "diamond", "arrow-up", "arrow-right", "arrow-down", "arrow-left",
+  // Print Lab (3D printing)
+  "printer", "spool", "nozzle", "layers", "pillar", "stethoscope", "cube", "film",
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];
