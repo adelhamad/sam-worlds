@@ -46,9 +46,11 @@
 }
 .tour .lx-build .lx-tile.is-placed { animation: none; }
 .tour .lx-slot {
-  flex: none;
+  /* takes what is left of the row, down to a sliver, so it never starts a new row by itself */
+  flex: 1 1 0;
+  min-width: 14px;
+  max-width: 56px;
   box-sizing: border-box;
-  width: 56px;
   height: 54px;
   border-radius: 14px;
   border: 3px dashed #6f8fd6;
@@ -80,9 +82,23 @@
   45% { transform: scale(0.97, 0.9); }
   100% { transform: none; }
 }
-.tour .lx-build.is-letter .lx-slot { width: 40px; }
+.tour .lx-build.is-letter .lx-slot { max-width: 40px; }
 
+/* a short phone: everything a step smaller so the case stays in view */
+@media (max-height: 700px) {
+  .tour .lx-build .lx-tile:not(.is-used) { --press: 4px; padding-top: 3px; padding-bottom: 8px; }
+  .tour .lx-build .lx-tile.is-used { padding-top: 3px; padding-bottom: 8px; }
+  .tour .tx.lx-build { gap: 9px; }
+  .tour .lx-build .lx-hero { min-height: 72px; padding-block: 8px; }
+  .tour .lx-build .lx-hero.is-hear { padding: 10px 0 0; gap: 10px; }
+  .tour .lx-build .lx-speaker.is-big { width: 96px; height: 96px; }
+}
 @media (max-height: 520px) {
-  .tour .lx-build .lx-tile:not(.is-used) { --press: 4px; }
-  .tour .lx-slot { height: 44px; width: 48px; }
+  .tour .lx-build .lx-speaker.is-big { width: 72px; height: 72px; }
+  .tour .lx-build .lx-tray { gap: 6px; }
+  .tour .lx-build .lx-tile, .tour .lx-build .lx-tile.is-letter { min-height: 48px; min-width: 48px; padding-inline: 9px; }
+  .tour .lx-build .lx-tile.is-letter .lx-script { font-size: 1.45em; line-height: 1.35; }
+  .tour .lx-build .lx-built { min-height: 58px; padding-block: 4px; }
+  .tour .lx-build.is-letter .lx-built-word { font-size: 1.8em !important; line-height: 1.35 !important; }
+  .tour .lx-slot { height: 44px; max-width: 48px; }
 }

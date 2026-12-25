@@ -1,7 +1,8 @@
 // The little stage behind Pogo on the opening slides: Teta's kitchen (or a
 // French one), a café, the street, a playground. Drawn on 400×150, floor at
-// y≈128; the frame shows the bottom and crops the top, so nothing important
-// sits above y≈35. Pogo stands on the left and his bubble covers the middle.
+// y≈128; the frame keeps the bottom right corner and crops the top or the left, so
+// what matters sits right of x≈130 and below y≈35. Pogo stands on the left and
+// his bubble covers the middle.
 import type { ReactNode } from "react";
 import type { LangCode } from "../../../engine/lang/types";
 import type { Place } from "./meetPlace";
@@ -204,7 +205,7 @@ export function MeetScene({ place, lang, children }: { place: Place; lang: LangC
   const Scene = SCENES[place];
   return (
     <div className="lx-stage" data-place={place}>
-      <svg className="lx-stage-art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+      <svg className="lx-stage-art" viewBox="0 0 400 150" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
         <Scene lang={lang} />
       </svg>
       {children}

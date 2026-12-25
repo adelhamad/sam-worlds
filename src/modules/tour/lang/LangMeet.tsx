@@ -96,7 +96,7 @@ export function LangMeet({ params, onStart }: LangMeetProps) {
     <div className="tl-meet lx lx-meet" data-testid="lang-meet" data-slide={index}>
       <button type="button" className="lx-meet-skip" onClick={() => { prime(); onStart(); }} data-testid="lang-meet-skip">{S.skip}</button>
       <MeetScene place={placeOf(params)} lang={params.lang}>
-        <PogoSay mood={live?.mood ?? (index === 0 ? "wave" : undefined)} size={compact ? 84 : 116} text={live?.text ?? slide.title} />
+        <PogoSay mood={live?.mood ?? (index === 0 ? "wave" : undefined)} size={compact ? 88 : 132} text={live?.text ?? slide.title} />
       </MeetScene>
       <div key={index} className="lx-meet-card">
         <SpokenFace card={slide.card} lang={params.lang} />
