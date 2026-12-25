@@ -148,15 +148,12 @@ export interface PathPayload extends PrintBase {
   solution: number[];
 }
 
-/** One slice of a block model: "1"/"0", index = y*w + x (y = 0 is the front, drawn at the BOTTOM). */
-export type SliceCells = string;
-
 /** Put the slices in order, bottom first. answer = PRINT_DONE. */
 export interface StackPayload extends PrintBase {
   tour: "print-stack";
   vox: Vox;
-  /** Shuffled slices; ids are unique, two slices may look the same. May hold one extra that is not used. */
-  cards: Array<{ id: string; cells: SliceCells }>;
+  /** Shuffled slices, each "1"/"0" with index = y*w + x (y = 0 is the front: draw it at the BOTTOM); ids are unique, two slices may look the same. May hold one extra that is not used. */
+  cards: Array<{ id: string; cells: string }>;
 }
 
 /** Move the cutting plane until the slice looks like the target. answer = PRINT_DONE. */
