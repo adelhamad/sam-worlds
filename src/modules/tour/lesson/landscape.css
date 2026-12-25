@@ -48,13 +48,16 @@
    code blocks) moves beside the board, so the board can use the full height ---------- */
 @media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
   .tour .tl-exercise > :is(.cx, .ckr-ex) {
-    --cb-max: calc(100dvh - 92px);
-    --ckr-max: calc(100dvh - 92px);
+    /* all of the height below the 56 px bar: six squares of 48 px on a 360 px screen */
+    --tl-board: calc(100dvh - 62px - env(safe-area-inset-bottom));
+    --cb-max: var(--tl-board);
+    --ckr-max: var(--tl-board);
     max-width: 100%;
   }
+  .tour.tour-lesson > .tl-exercise:has(> :is(.cx, .ckr-ex)) { padding-block: 2px max(2px, env(safe-area-inset-bottom)); }
   .tour .tl-exercise > :is(.cx-spot, .cx-mission, .ckr-spot, .ckr-mission) {
     display: grid;
-    grid-template-columns: minmax(104px, 1fr) min(100dvh - 92px, 70%);
+    grid-template-columns: minmax(104px, 1fr) min(var(--tl-board), 70%);
     align-items: center;
     gap: 12px;
   }
@@ -71,7 +74,7 @@
     --cg-max: min(100%, calc(100dvh - 124px));
     max-width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-columns: minmax(0, 1fr) minmax(232px, 1.15fr);
     grid-auto-rows: auto;
     align-items: center;
     justify-items: center;
@@ -83,6 +86,8 @@
   .tour .tl-exercise > .cw-trace > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; }
   .tour .tl-exercise .tbtn.cw-go { min-height: 48px; padding-block: 6px; font-size: 18px; }
   .tour .tl-exercise > .cw-run.has-loops { row-gap: 5px; }
+
+  .tour .tl-exercise .tx-pick-card { min-height: min(150px, 50dvh - 48px); }
 
   .tour .tl-exercise > .tk {
     --tk-clock: min(100%, calc(100dvh - 116px));
@@ -139,7 +144,7 @@
     padding: 0 max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 28px;
   }
   .tour .tl-sheet-almost .tl-teach { padding: 10px; }
-  .tour .tl-sheet-almost .tl-teach :is(.cb, .ckr-board) { max-width: calc(100dvh - 164px); }
+  .tour .tl-sheet-almost .tl-teach :is(.cb, .ckr-board, .cgd) { max-width: calc(100dvh - 164px); }
   .tour .tl-sheet-almost .tl-sheet-actions {
     grid-area: act;
     padding: 0 0 max(12px, env(safe-area-inset-bottom)) var(--tl-gutter);
@@ -190,4 +195,18 @@
   .tour.tour-lesson > :is(.mech-meet, .cm, .ckr-meet, .cd, .tk-meet) > :nth-child(2) { grid-column: 2; grid-row: 1 / span 4; }
   .tour.tour-lesson > :is(.mech-meet, .cm, .ckr-meet, .cd, .tk-meet) > .tbtn { min-height: 54px; }
   .tour.tour-lesson > :is(.mech-meet, .cm, .ckr-meet, .cd, .tk-meet) > ul { font-size: 17px; }
+}
+
+/* ---------- the gift: words on the left, the box on the right ---------- */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .tour .tl-break.tl-gift {
+    display: grid;
+    grid-template: 1fr 1fr / 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+    gap: 4px 12px;
+  }
+  .tour .tl-gift > .tl-gift-title { grid-area: 1 / 1; align-self: end; }
+  .tour .tl-gift > .tl-gift-note { grid-area: 2 / 1; align-self: start; }
+  .tour .tl-gift > .tl-gift-stage { grid-area: 1 / 2 / 3 / 3; }
 }
