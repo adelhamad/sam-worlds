@@ -28,4 +28,4 @@ export const MECH_SOLVERS = {
 };
 
 /** Kinds without a CHECK button. */
-export const MECH_SELF_SUBMITTING = ["fossil-brush", "fossil-build", "spy-laser", "spy-sneak"];
+export const MECH_SELF_SUBMITTING = ["fossil-build", "spy-laser", "spy-sneak"];
