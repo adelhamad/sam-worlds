@@ -1,0 +1,91 @@
+/* The place behind a course path (Scenery.tsx). Prefix: tsc-.
+   --u = px per art unit, set by whatever a drawing stands on.
+   Only transform and opacity ever move. */
+.tour-path { isolation: isolate; }
+.tour-path .tsc {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.tour-path .tsc svg { display: block; overflow: visible; }
+.tour-path .tsc-sky,
+.tour-path .tsc-aloft,
+.tour-path .tsc-veil { position: absolute; inset: 0; }
+/* Quiet the middle, where the trail and its words are. */
+.tour-path .tsc-veil {
+  background:
+    linear-gradient(rgba(10, 16, 44, 0.42), rgba(10, 16, 44, 0) 240px),
+    linear-gradient(90deg, rgba(10, 16, 44, 0.12), rgba(10, 16, 44, 0.34) 50%, rgba(10, 16, 44, 0.12));
+}
+.tour-path .tsc-layer {
+  position: absolute;
+  left: 0;
+  bottom: -28px;
+  display: flex;
+  will-change: transform;
+}
+.tour-path .tsc-tile { position: relative; flex: none; height: 100%; }
+.tour-path .tsc-tile > .tsc-art { width: calc(100% + 1px); height: 100%; }
+.tour-path .tsc-fixed { position: absolute; width: calc(var(--w) * var(--u) * 1px); height: calc(var(--h) * var(--u) * 1px); }
+
+/* ---------- landmarks beside the trail ---------- */
+.tour-path .tsc-marks { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.tour-path .tsc-mark { position: absolute; opacity: 0.88; transform: translate(-50%, -50%); }
+.tour-path .tsc-mark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* Units still locked: in shadow and asleep (so the filter is painted once). */
+.tour-path .tsc-mark.is-ahead { opacity: 1; filter: brightness(0.5) saturate(0.75); }
+.tour-path .tsc-mark.is-ahead .tsc-mover { animation: none; }
+
+/* ---------- movers ---------- */
+.tour-path .tsc-mover {
+  position: absolute;
+  left: calc(var(--x) * var(--u) * 1px);
+  top: calc(var(--y) * var(--u) * 1px);
+  width: calc(var(--w) * var(--u) * 1px);
+  height: calc(var(--h) * var(--u) * 1px);
+}
+.tour-path .tsc-mover svg { width: 100%; height: 100%; }
+.tour-path .tsc-drift {
+  position: absolute;
+  left: 0;
+  width: calc(var(--w) * var(--u) * 1px);
+  height: calc(var(--h) * var(--u) * 1px);
+  transform: translateX(var(--rest));
+  animation: tsc-cross 60s linear infinite;
+}
+.tour-path .tsc-drift.is-back { animation-name: tsc-cross-back; }
+.tour-path .tsc-drift > span { display: block; animation-duration: 5s; }
+.tour-path .tsc-drift svg { width: 100%; height: 100%; }
+
+.tour-path .tsc-spin { animation: tsc-spin 40s linear infinite; }
+.tour-path .tsc-unspin { animation: tsc-spin 40s linear infinite reverse; }
+.tour-path .tsc-sway { animation: tsc-sway 6s ease-in-out infinite; }
+.tour-path .tsc-flag { animation: tsc-flag 2.6s ease-in-out infinite; transform-origin: 0 50%; }
+.tour-path .tsc-blink { animation: tsc-blink 7s steps(1) infinite; }
+.tour-path .tsc-bob { animation: tsc-bob 5s ease-in-out infinite; }
+.tour-path .tsc-sweep { animation: tsc-sweep 14s ease-in-out infinite; }
+.tour-path .tsc-puff { animation: tsc-puff 9s ease-out infinite; }
+/* Off screen = at rest (useLive.ts). */
+.tour-path .tsc-mover:not([data-on]) { animation-play-state: paused; }
+
+@keyframes tsc-cross { from { transform: translateX(-30vw); } to { transform: translateX(115vw); } }
+@keyframes tsc-cross-back { from { transform: translateX(115vw); } to { transform: translateX(-30vw); } }
+@keyframes tsc-spin { to { transform: rotate(360deg); } }
+@keyframes tsc-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes tsc-flag { 0%, 100% { transform: skewY(-5deg) scaleX(1); } 50% { transform: skewY(6deg) scaleX(0.88); } }
+@keyframes tsc-blink { 0%, 100% { opacity: 1; } 55% { opacity: 0.1; } 80% { opacity: 1; } }
+@keyframes tsc-bob { 0%, 100% { transform: translateY(-4px); } 50% { transform: translateY(5px); } }
+@keyframes tsc-sweep { 0%, 100% { transform: rotate(-24deg); } 50% { transform: rotate(20deg); } }
+@keyframes tsc-puff {
+  0% { opacity: 0; transform: translateY(12px) scale(0.5); }
+  25% { opacity: 0.7; }
+  100% { opacity: 0; transform: translateY(-60px) scale(1.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-path .tsc span { animation: none !important; }
+  .tour-path .tsc-marks span { animation: none !important; }
+}

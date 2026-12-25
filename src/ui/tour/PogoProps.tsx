@@ -176,3 +176,22 @@ export function Puff() {
     </g>
   );
 }
+
+/** The dig mood: a heap of sand in front of his feet and clods flying off it. */
+export function Dirt() {
+  const clods: [number, number, number, string][] = [
+    [30, 176, 6.5, "pg-clod"], [46, 156, 4.5, "pg-clod pg-clod-late"], [210, 178, 6, "pg-clod pg-clod-r"], [196, 158, 4.5, "pg-clod pg-clod-r pg-clod-late"],
+  ];
+  return (
+    <g className="pg-dirt">
+      <path d="M44 232 Q58 212 82 215 Q98 203 120 207 Q144 203 158 214 Q184 212 196 232 Q120 240 44 232 Z" fill="#d9a25a" stroke="#8a5a22" strokeWidth={2.4} strokeLinejoin="round" />
+      <path d="M72 222 Q92 211 116 213" fill="none" stroke="#f6d79c" strokeWidth={4} strokeLinecap="round" />
+      <g fill="#a8712f"><circle cx={92} cy={226} r={2.6} /><circle cx={140} cy={221} r={3} /><circle cx={164} cy={227} r={2.4} /></g>
+      {clods.map(([x, y, r, className]) => (
+        <g key={x} transform={`translate(${x} ${y})`}>
+          <path className={className} d={`M${-r} 0 Q${-r * 0.7} ${-r} 0 ${-r * 0.9} Q${r} ${-r * 0.7} ${r} ${r * 0.2} Q${r * 0.5} ${r} ${-r * 0.3} ${r * 0.9} Z`} fill="#d9a25a" stroke="#8a5a22" strokeWidth={1.8} />
+        </g>
+      ))}
+    </g>
+  );
+}

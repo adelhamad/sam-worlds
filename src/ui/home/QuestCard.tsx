@@ -1,6 +1,6 @@
 // "Today" — the daily rhythm in one card: the Daily Gift (when it is ready),
 // three quests to collect, and the quest chest. An invitation, never a duty.
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { tourSfx } from "../../engine/feedback/tourSfx";
 import { unlockAudio } from "../../engine/feedback/audio";
 import { questDone, questProgress, type DailyQuest } from "../../engine/quests/daily";
@@ -10,6 +10,7 @@ import { HOME } from "../../strings/home";
 import { DailyGiftBanner } from "../DailyGift";
 import { Confetti } from "../tour/Pogo";
 import { Icon } from "../icons/Icon";
+import { useLive } from "./live";
 import { QuestChest } from "./QuestChest";
 
 const T = HOME.quests;
@@ -19,10 +20,12 @@ interface QuestRowProps {
   value: number;
   state: "open" | "ready" | "claimed";
   popped: boolean;
+  /** Place in the list (rows arrive one after the other). */
+  index: number;
   onCollect: (quest: DailyQuest, from: HTMLElement) => void;
 }
 
-function QuestRow({ quest, value, state, popped, onCollect }: QuestRowProps) {
+function QuestRow({ quest, value, state, popped, index, onCollect }: QuestRowProps) {
   const body = (
     <>
       <span className="quest-icon" aria-hidden="true"><Icon name={T.icon[quest.kind]} size="1em" /></span>
@@ -45,17 +48,18 @@ function QuestRow({ quest, value, state, popped, onCollect }: QuestRowProps) {
       )}
     </>
   );
+  const order = { "--q": index } as CSSProperties;
   const cls = `quest is-${state} ${popped ? "is-popped" : ""}`;
   if (state === "ready") {
     return (
-      <li>
+      <li style={order}>
         <button type="button" className={cls} data-testid={`quest-${quest.kind}`} onClick={(e) => onCollect(quest, e.currentTarget)}>
           {body}
         </button>
       </li>
     );
   }
-  return <li><div className={cls}>{body}</div></li>;
+  return <li style={order}><div className={cls}>{body}</div></li>;
 }
 
 export interface QuestCardProps {
@@ -69,6 +73,7 @@ export function QuestCard({ view, onDust, onCelebrate }: QuestCardProps) {
   const claimQuest = useGame((s) => s.claimQuest);
   const claimQuestChest = useGame((s) => s.claimQuestChest);
   const daysDone = useGame((s) => s.questDaysDone);
+  const live = useLive<HTMLElement>();
   const [popped, setPopped] = useState<string | null>(null);
   const [burst, setBurst] = useState(0);
 
@@ -98,19 +103,20 @@ export function QuestCard({ view, onDust, onCelebrate }: QuestCardProps) {
   };
 
   return (
-    <section className="home-card home-today home-rise" style={{ "--i": 2 } as React.CSSProperties}>
+    <section ref={live} data-anim="" className="home-card home-today home-rise" style={{ "--i": 2 } as React.CSSProperties}>
       <header className="home-card-head">
         <h2 className="home-h2"><Icon name="star" size="1.1em" /> {T.title}</h2>
       </header>
       <div className="home-gift"><DailyGiftBanner /></div>
       <ul className="quest-list">
-        {view.quests.map((quest) => (
+        {view.quests.map((quest, index) => (
           <QuestRow
             key={quest.id}
             quest={quest}
             value={questProgress(quest, view.counters)}
             state={rowState(quest)}
             popped={popped === quest.id}
+            index={index}
             onCollect={collect}
           />
         ))}

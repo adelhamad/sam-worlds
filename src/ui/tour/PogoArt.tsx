@@ -3,21 +3,25 @@
 // pogo.css can animate parts independently with plain transforms. Face parts
 // live in PogoFace.tsx, clothes and mood props in PogoProps.tsx, the moods
 // themselves (as data) in pogoPoses.ts.
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Brows, EyeSet, MouthShape, Pivot } from "./PogoFace";
-import { Bulb, Ears, Effort, Flames, OrbitStars, PartyStars, Puff, Scarf, Sweat, Tear, Zzz, type PogoPaint } from "./PogoProps";
-import { ANTENNAS, BODY_D, GRIN_MOUTH_D, LIMB_LINE, OPEN_MOUTH_D, POSES, type HandKind, type PogoMood } from "./pogoPoses";
+import { Bulb, Dirt, Ears, Effort, Flames, OrbitStars, PartyStars, Puff, Scarf, Sweat, Tear, Zzz, type PogoPaint } from "./PogoProps";
+import { ANTENNAS, BODY_D, GRIN_MOUTH_D, HAT_ANTENNAS, LIMB_LINE, OPEN_MOUTH_D, POSES, type HandKind, type PogoMood, type Pose } from "./pogoPoses";
+import { Cape } from "./outfits/bodywear";
+import { usePogoOutfit } from "./outfits/outfitContext";
+import { holdsItem, outfitArt, type Outfit } from "./outfits/wardrobe";
 
 const TOE = "#4a30bd";
 
 /** A stubby arm hanging from a shoulder at (x, 151): slim at the top, a round
     mitten with a thumb at the end (the thumb points at the body). `hand` adds a
     pointing finger (along the arm) or a raised thumb (outward, so it points up
-    when the arm is held out sideways). */
-function Arm({ x, side, fill, hand }: { x: number; side: "l" | "r"; fill: string; hand?: HandKind }) {
+    when the arm is held out sideways). An outfit adds a sleeve and a held thing. */
+function Arm({ x, side, fill, hand, sleeve, held }: { x: number; side: "l" | "r"; fill: string; hand?: HandKind; sleeve?: ReactNode; held?: ReactNode }) {
   const thumb = side === "l" ? x + 10.5 : x - 10.5;
   return (
     <Pivot x={x} y={151} className={`pg-arm pg-arm-${side}`}>
+      {held}
       <circle cx={thumb} cy={173} r={5.4} fill={fill} />
       {hand === "point" && <rect className="pg-finger" x={x - 4} y={182} width={8} height={23} rx={4} fill={fill} stroke={TOE} strokeWidth={1.4} strokeOpacity={0.45} />}
       {hand === "thumb" && <rect className="pg-thumb" x={x + 3} y={169.5} width={18} height={10} rx={5} fill={fill} stroke={TOE} strokeWidth={1.4} strokeOpacity={0.45} />}
@@ -27,6 +31,7 @@ function Arm({ x, side, fill, hand }: { x: number; side: "l" | "r"; fill: string
         fill={fill} stroke={TOE} strokeWidth={1.6} strokeOpacity={0.5}
       />
       {hand === "palm" && <ellipse className="pg-palm" cx={x} cy={180} rx={6.5} ry={5.5} fill="#c9b8ff" opacity={0.9} />}
+      {sleeve}
     </Pivot>
   );
 }
@@ -93,16 +98,44 @@ function Defs({ id }: { id: (name: string) => string }) {
   );
 }
 
+/** The stalk and its glowing bulb. Under a hat it starts higher, at the hole in the top. */
+function Antenna({ pose, outfit, paint }: { pose: Pose; outfit: Outfit; paint: PogoPaint }) {
+  const short = Boolean(outfit.antenna?.short);
+  const shape = (short ? HAT_ANTENNAS : ANTENNAS)[pose.antenna];
+  return (
+    <Pivot x={120} y={short ? 41 : 60} className="pg-antenna">
+      <path className="pg-stalk" d={shape.d} fill="none" stroke={LIMB_LINE} strokeWidth={6.5} strokeLinecap="round" strokeLinejoin="round" />
+      <Bulb x={shape.x} y={shape.y} sparkles={Boolean(pose.sparkles)} paint={paint} />
+    </Pivot>
+  );
+}
+
+/** What hangs on his back: behind the feet too, so it needs its own copy of the
+    two groups that lean the head and body (same classes, same motion). */
+function OnBack({ children }: { children: ReactNode }) {
+  return (
+    <Pivot x={120} y={192} className="pg-lean">
+      <Pivot x={120} y={192} className="pg-tilt">{children}</Pivot>
+    </Pivot>
+  );
+}
+
+function backOf(outfit: Outfit, pose: Pose): ReactNode {
+  if (outfit.Back) return <OnBack><outfit.Back /></OnBack>;
+  return pose.cape ? <OnBack><Cape color="#f0474f" dark="#8f1a2c" trim="#ffc94d" /></OnBack> : null;
+}
+
 export function PogoArt({ mood }: { mood: PogoMood }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const id = (name: string) => `pg${uid}${name}`;
   const url = (name: string) => `url(#${id(name)})`;
   const pose = POSES[mood];
-  const antenna = ANTENNAS[pose.antenna];
+  const outfit = outfitArt(usePogoOutfit());
   const paint: PogoPaint = {
     body: url("body"), limb: url("limb"), bulb: url("bulb"), glow: url("glow"),
     scarf: url("scarf"), flame: url("flame"), bodyClip: url("bodyclip"),
   };
+  const antenna = <Antenna pose={pose} outfit={outfit} paint={paint} />;
 
   return (
     <svg className="pogo-svg" viewBox="0 0 240 240" focusable="false">
@@ -115,15 +148,13 @@ export function PogoArt({ mood }: { mood: PogoMood }) {
       <g className="pg-all">
         {pose.flames && <Flames paint={paint} />}
         <Pivot x={120} y={227} className="pg-squash">
+          {backOf(outfit, pose)}
           <Feet fill={paint.limb} />
 
           {/* pg-lean: the head follows the child's finger and perks up (CSS variables) */}
           <Pivot x={120} y={192} className="pg-lean">
           <Pivot x={120} y={192} className="pg-tilt">
-            <Pivot x={120} y={60} className="pg-antenna">
-              <path className="pg-stalk" d={antenna.d} fill="none" stroke={LIMB_LINE} strokeWidth={6.5} strokeLinecap="round" strokeLinejoin="round" />
-              <Bulb x={antenna.x} y={antenna.y} sparkles={Boolean(pose.sparkles)} paint={paint} />
-            </Pivot>
+            {!outfit.antenna?.front && antenna}
             <Ears paint={paint} />
 
             <path className="pg-body" d={BODY_D} fill={paint.body} />
@@ -137,7 +168,8 @@ export function PogoArt({ mood }: { mood: PogoMood }) {
               <circle cx={147} cy={70} r={3.4} />
             </g>
             <ellipse cx={84} cy={80} rx={17} ry={8.5} fill="#fff" opacity={0.26} transform="rotate(-38 84 80)" />
-            <Scarf paint={paint} />
+            {outfit.Body ? <outfit.Body paint={paint} /> : <Scarf paint={paint} />}
+            {outfit.Head && <outfit.Head />}
 
             <g className="pg-face">
               <g className="pg-cheeks" fill="#ff86b3">
@@ -151,16 +183,22 @@ export function PogoArt({ mood }: { mood: PogoMood }) {
                 <MouthShape kind={pose.mouth} clip={url("mouthclip")} grinClip={url("grinclip")} />
               </Pivot>
             </g>
+            {outfit.Eyes && <outfit.Eyes mood={mood} />}
+            {outfit.antenna?.front && antenna}
 
             {pose.sweat && <Sweat />}
             {pose.puff && <Puff />}
             {pose.effort && <Effort />}
-            <Arm x={55} side="l" fill={paint.limb} />
-            <Arm x={185} side="r" fill={paint.limb} hand={pose.hand} />
+            <Arm
+              x={55} side="l" fill={paint.limb} sleeve={outfit.Sleeve && <outfit.Sleeve x={55} />}
+              held={outfit.Held && holdsItem(mood) && <outfit.Held x={55} />}
+            />
+            <Arm x={185} side="r" fill={paint.limb} hand={pose.hand} sleeve={outfit.Sleeve && <outfit.Sleeve x={185} />} />
             {pose.orbit && <OrbitStars />}
           </Pivot>
           </Pivot>
         </Pivot>
+        {pose.dirt && <Dirt />}
         {pose.zzz && <Zzz />}
       </g>
       {pose.party && <PartyStars />}

@@ -1,0 +1,161 @@
+/* spy-recall — a detective's desk at night: dark wood in a warm cone of lamp
+   light, paper notes with a thing on each, a steel camera shutter. Sizes hang on
+   --sr-row (height of a row) and --sr-art (a thing), set per screen shape. */
+.tour .spy-recall-play {
+  --sr-row: clamp(62px, 11dvh, 116px); --sr-tile: clamp(52px, 8dvh, 80px);
+  width: 100%; max-width: 580px; margin-inline: auto;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.tour .spy-recall-play:has(.spy-recall-place:nth-child(9)) { --sr-row: clamp(50px, 8.7dvh, 108px); }
+
+/* ---------- the desk ---------- */
+.tour .spy-recall-desk {
+  --sr-art: min(calc(var(--sr-row) * 0.8), 15.5vw);
+  position: relative; width: 100%; margin-top: 14px; padding: 16px 10px 12px;
+  border: 3px solid #16123a; border-radius: 22px; isolation: isolate;
+  box-shadow: 0 6px 0 #16123a, 0 14px 26px rgba(3, 6, 20, 0.5);
+}
+.tour .spy-recall-wood {
+  position: absolute; inset: 0; z-index: -1; border-radius: 18px;
+  background:
+    radial-gradient(ellipse 62% 105% at 50% 0%, rgba(255, 226, 140, 0.72), rgba(255, 190, 96, 0.3) 52%, transparent 100%),
+    repeating-linear-gradient(2deg, transparent 0 15px, rgba(22, 12, 30, 0.2) 15px 17px),
+    linear-gradient(#7a4a32, #4b2a2c);
+  box-shadow: inset 0 3px 0 rgba(255, 233, 180, 0.35), inset 0 -8px 0 rgba(22, 12, 34, 0.42), inset 0 0 34px rgba(16, 10, 40, 0.55);
+}
+.tour .spy-recall-lamp { position: absolute; z-index: 3; top: -19px; left: 50%; width: 76px; margin-left: -38px; filter: drop-shadow(0 5px 7px rgba(255, 214, 120, 0.55)); pointer-events: none; }
+.tour .spy-recall-grid { display: grid; grid-template-columns: repeat(var(--sr-cols), minmax(0, 1fr)); grid-auto-rows: var(--sr-row); gap: 7px; }
+
+/* the lamp's cone falls over the notes, the corners stay in the night */
+.tour .spy-recall-grid::after {
+  content: ""; position: absolute; inset: 0; border-radius: 18px; pointer-events: none;
+  background:
+    radial-gradient(ellipse 40% 70% at 50% 0%, rgba(255, 232, 150, 0.34), transparent),
+    radial-gradient(ellipse 74% 118% at 50% 6%, transparent 58%, rgba(18, 12, 52, 0.3) 100%);
+}
+
+/* ---------- a place: a paper note, with or without a thing ---------- */
+.tour .spy-recall-place {
+  position: relative; min-width: 0; padding: 0; border: 0; font: inherit; color: inherit; background: none;
+  display: grid; place-items: center; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.tour button.spy-recall-place { cursor: pointer; }
+.tour .spy-recall-place.is-mine { touch-action: none; }
+.tour .spy-recall-place::before {
+  content: ""; position: absolute; inset: 1px; z-index: -1; border-radius: 11px; rotate: var(--tilt);
+  background: linear-gradient(160deg, #fff8e2, #f1dcae); border: 2px solid #16123a;
+  box-shadow: 0 4px 5px rgba(16, 8, 30, 0.42), inset 0 -4px 0 rgba(178, 132, 70, 0.3);
+  transition: scale 0.18s cubic-bezier(0.2, 1.4, 0.4, 1), background-color 0.15s;
+}
+/* a round, faint pencil ring says "nothing here" */
+.tour .spy-recall-place:not(:has(.spy-recall-thing))::after {
+  content: ""; width: calc(var(--sr-art) * 0.5); height: calc(var(--sr-art) * 0.5); border: 2px dashed rgba(122, 84, 50, 0.42); border-radius: 50%;
+}
+.tour .spy-recall-thing { display: block; filter: drop-shadow(0 4px 2px rgba(60, 34, 20, 0.38)); transform-origin: 50% 85%; }
+.tour .spy-recall-place:focus-visible, .tour .spy-recall-tile:focus-visible { outline: 3px solid #fff; outline-offset: 1px; border-radius: 12px; }
+.tour .spy-recall-place:active:not(:disabled)::before { scale: 0.95; }
+.tour .has-armed .spy-recall-place.is-open::after { border-color: #0e8fa6; animation: spy-recall-call 0.9s ease-in-out infinite alternate; }
+.tour .spy-recall-place.is-mine::before, .tour .spy-recall-place.is-armed::before, .tour .spy-recall-place[data-over]::before {
+  border-color: #0e8fa6; box-shadow: 0 0 0 3px var(--t-go), 0 5px 7px rgba(16, 8, 30, 0.45), inset 0 -4px 0 rgba(178, 132, 70, 0.3);
+}
+.tour .spy-recall-place[data-over]::before { scale: 1.08; }
+.tour .spy-recall-place[data-lifted] .spy-recall-thing, .tour .spy-recall-tile[data-lifted] .spy-recall-thing { opacity: 0.18; }
+@keyframes spy-recall-call { from { transform: scale(0.86); } to { transform: scale(1.16); } }
+
+/* tapped as "this one changed": camera focus corners */
+.tour .spy-recall-place.is-marked::before { border-color: #0e8fa6; background: linear-gradient(160deg, #e9fdff, #b4eef6); }
+.tour .spy-recall-focus {
+  position: absolute; inset: -3px; pointer-events: none; color: var(--t-go);
+  --c: linear-gradient(currentColor 0 0);
+  background:
+    var(--c) 0 0 / 18px 5px, var(--c) 0 0 / 5px 18px, var(--c) 100% 0 / 18px 5px, var(--c) 100% 0 / 5px 18px,
+    var(--c) 0 100% / 18px 5px, var(--c) 0 100% / 5px 18px, var(--c) 100% 100% / 18px 5px, var(--c) 100% 100% / 5px 18px;
+  background-repeat: no-repeat; border-radius: 6px; filter: drop-shadow(0 0 1px #16123a) drop-shadow(0 1px 0 #16123a);
+  animation: spy-recall-focus 0.3s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+@keyframes spy-recall-focus { from { transform: scale(1.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- the shutter ---------- */
+.tour .spy-recall-shutter { position: absolute; inset: 0; z-index: 2; border-radius: 18px; overflow: hidden; pointer-events: none; }
+.tour .spy-recall-shutter svg { display: block; width: 100%; height: 100%; }
+.tour .spy-recall-shutter path {
+  fill: #443e7c; stroke: #16123a; stroke-width: 2.4; stroke-linejoin: round;
+  transform: translateX(150px); transition: transform 0.36s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.tour .spy-recall-shutter path.is-odd { fill: #57509a; }
+.tour .spy-recall-shutter.is-shut path { transform: translateX(0); }
+
+/* ---------- under (or beside) the desk ---------- */
+.tour .spy-recall-side { display: flex; flex-direction: column; gap: 8px; min-height: calc(var(--sr-tile) + 78px); justify-content: center; margin-top: 6px; }
+.tour .is-busy .spy-recall-side { pointer-events: none; }
+.tour .spy-recall-say { margin: 0; text-align: center; font-size: clamp(17px, 4.6vw, 21px); font-weight: 800; line-height: 1.15; text-wrap: balance; animation: t-fade-up 0.25s ease both; }
+.tour .spy-recall-say.is-name { color: var(--t-gold); font-weight: 900; }
+.tour .spy-recall-say.is-name::first-letter { text-transform: uppercase; }
+.tour .spy-recall-ready { align-self: center; min-width: min(100%, 260px); font-size: 21px; }
+.tour .spy-recall-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tour .spy-recall-bar .spy-recall-say { flex: 1; text-align: left; text-wrap: wrap; }
+.tour .spy-recall-again { flex: none; min-height: 48px; padding: 4px 14px; font-size: 16px; gap: 7px; }
+.tour .spy-recall-tray {
+  display: flex; justify-content: center; gap: 8px; padding: 7px 8px 9px; border-radius: 18px; border: 3px solid #16123a;
+  background: linear-gradient(#35285c, #281d49); box-shadow: inset 0 5px 8px rgba(8, 4, 24, 0.55), 0 3px 0 rgba(8, 4, 24, 0.6);
+  transition: opacity 0.2s ease, transform 0.3s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+.tour .spy-recall-tray.is-away { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.tour .spy-recall-tile {
+  --sr-art: clamp(38px, 11vw, 62px);
+  flex: 0 1 84px; min-width: 48px; height: var(--sr-tile, 60px); padding: 0; display: grid; place-items: center; cursor: pointer;
+  border: 2px solid #16123a; border-bottom-width: 5px; border-radius: 13px; background: linear-gradient(160deg, #fff8e2, #f1dcae);
+  touch-action: none; -webkit-tap-highlight-color: transparent; transition: transform 0.16s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.tour .spy-recall-tile .spy-recall-thing { animation: t-pop 0.26s ease; }
+.tour .spy-recall-tile:active:not(:disabled) { transform: translateY(3px); }
+.tour .spy-recall-tile.is-armed { transform: translateY(-5px); box-shadow: 0 0 0 4px var(--t-go), 0 8px 10px rgba(0, 0, 0, 0.4); }
+.tour .spy-recall-tile.is-out { background: rgba(255, 255, 255, 0.06); border: 2px dashed rgba(200, 190, 255, 0.4); }
+
+/* the copy that follows the finger (lives on <body>) */
+.spy-recall-ghost { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+.spy-recall-ghost > div { position: absolute; filter: drop-shadow(0 12px 8px rgba(10, 5, 30, 0.45)); }
+
+/* ---------- teach card ---------- */
+.tour .spy-recall-teach { width: 100%; display: flex; align-items: center; gap: 4px; }
+.tour .spy-recall-mini { flex: 1 1 0; min-width: 0; margin: 0; text-align: center; font-size: 16px; font-weight: 900; }
+.tour .spy-recall-mini figcaption { margin-bottom: 4px; }
+.tour .spy-recall-desk.is-mini { --sr-row: clamp(34px, 9vw, 48px); --sr-art: clamp(26px, 7.6vw, 40px); margin: 0; padding: 7px 6px 10px; border-radius: 15px; box-shadow: 0 3px 0 #16123a; }
+.tour .is-mini .spy-recall-wood { border-radius: 11px; }
+.tour .is-mini .spy-recall-grid { gap: 4px; }
+.tour .is-mini .spy-recall-place::before { border-radius: 7px; border-width: 1.5px; }
+.tour .spy-recall-then { flex: none; width: 18px; fill: var(--t-gold); stroke: #16123a; stroke-width: 2; stroke-linejoin: round; }
+.tour .spy-recall-place.is-pulse { z-index: 1; animation: spy-recall-pulse 1.1s ease-in-out infinite; }
+.tour .spy-recall-place.is-pulse::before { background: linear-gradient(160deg, #fff3b8, #ffd166); box-shadow: 0 0 0 3px #ffd166, 0 0 12px rgba(255, 209, 102, 0.9); }
+@keyframes spy-recall-pulse { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.14); } }
+
+/* ---------- demo ---------- */
+.tour .spy-recall-demo { --sr-row: clamp(62px, 11dvh, 104px); width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.tour .spy-recall-demo .spy-recall-tile { flex: 0 0 74px; }
+.tour .spy-recall-demo .spy-recall-place.is-asking { animation: spy-recall-pulse 1.1s ease-in-out infinite; }
+
+/* ---------- a short phone: everything a little tighter ---------- */
+@media (max-height: 700px) {
+  .tour .spy-recall-play { --sr-tile: 48px; gap: 7px; }
+  .tour .spy-recall-play:has(.spy-recall-place:nth-child(9)) { --sr-row: 50px; }
+  .tour .spy-recall-play .spy-recall-desk { padding: 12px 8px 9px; margin-top: 12px; }
+  .tour .spy-recall-play .spy-recall-grid { gap: 5px; }
+  .tour .spy-recall-play .spy-recall-side { gap: 6px; min-height: 118px; margin-top: 4px; }
+  .tour .spy-recall-play .spy-recall-tray { padding: 4px 6px 6px; }
+  .tour .spy-recall-play .spy-recall-say { font-size: 16px; }
+  .tour .spy-recall-play .spy-recall-again { padding-inline: 11px; font-size: 15px; }
+}
+
+/* ---------- a phone on its side: desk left, everything else right; about 135 px high,
+   so twelve places lie in two rows of six ---------- */
+@media (max-height: 480px) and (min-width: 600px) {
+  .tour .spy-recall-play, .tour .spy-recall-play:has(.spy-recall-place:nth-child(9)) { --sr-row: 49px; max-width: 680px; flex-direction: row; align-items: center; gap: 12px; }
+  .tour .spy-recall-play .spy-recall-desk { flex: 0 0 56%; padding: 9px 7px 6px; margin-top: 8px; box-shadow: 0 3px 0 #16123a; }
+  .tour .spy-recall-play .spy-recall-grid { gap: 4px; }
+  .tour .spy-recall-play .spy-recall-grid:has(.spy-recall-place:nth-child(9)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tour .spy-recall-play .spy-recall-side { flex: 1 1 0; min-width: 0; min-height: 0; margin: 0; gap: 6px; }
+  .tour .spy-recall-lamp { width: 50px; margin-left: -25px; top: -13px; }
+  .tour .spy-recall-play .spy-recall-tray { gap: 3px; padding-inline: 4px; }
+  .tour .spy-recall-tile { --sr-art: 38px; }
+  .tour .spy-recall-demo { --sr-row: 60px; flex-direction: row; max-width: 600px; }
+}

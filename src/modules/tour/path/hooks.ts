@@ -23,6 +23,19 @@ export function usePathAmp(): number {
   return amp;
 }
 
+/** Lessons done when each course's path was last on screen (cosmetic only, never saved). */
+const lastDone = new Map<string, number>();
+
+/** How many lessons were done at the last visit, if some were finished since; null otherwise. */
+export function useFinishedSince(courseId: string, done: number): number | null {
+  const [from] = useState(() => {
+    const before = lastDone.get(courseId);
+    return before !== undefined && before < done && !prefersReducedMotion() ? before : null;
+  });
+  useEffect(() => { lastDone.set(courseId, done); }, [courseId, done]);
+  return from;
+}
+
 export interface Toast {
   id: number;
   text: string;
