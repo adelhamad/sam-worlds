@@ -1,0 +1,197 @@
+/* fossil-brush: a stone under sand, a paper field guide, brass name tags.
+   Budget at 360×640: about 330 px for the whole puzzle. */
+.tour .fossil-brush-puzzle, .tour .fossil-brush-demo {
+  --fb-ink: #16123a;
+  --fb-paper: #fff4dc;
+  --fb-tile: #f6e2b6;
+  --fb-tile-deep: #bd8f4e;
+  --fb-spring: cubic-bezier(0.25, 1.5, 0.5, 1);
+  width: 100%;
+}
+.tour .fossil-brush-puzzle { flex: none; display: flex; flex-direction: column; align-items: center; gap: 7px; }
+
+/* ---------- the stone ---------- */
+.tour .fossil-brush-slab {
+  position: relative; flex: none; width: 100%; height: clamp(170px, 31dvh, 400px);
+  transition: height 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+}
+.tour [data-phase="name"] .fossil-brush-slab { height: clamp(150px, calc(46dvh - 142px), 380px); }
+.tour .fossil-brush-demo .fossil-brush-slab { height: clamp(150px, 28dvh, 320px); max-width: 520px; margin: 0 auto; }
+.tour .fossil-brush-stone {
+  position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column;
+  border: 3px solid var(--fb-ink); border-radius: 26px 20px 28px 18px / 20px 28px 18px 26px;
+  background: radial-gradient(ellipse at 50% 38%, #86685a 0%, #6b5044 60%, #523b32 100%);
+  box-shadow: inset 0 4px 0 rgba(255, 226, 196, 0.28), inset 0 -8px 0 rgba(34, 18, 14, 0.42), 0 5px 0 #0a0d24;
+}
+.tour .fossil-brush-marks { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour .fossil-brush-bones { position: relative; flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: space-evenly; padding: 6px 4px; }
+.tour .fossil-brush-fossil {
+  flex: 0 1 auto; min-width: 0; height: 100%; aspect-ratio: 1.6; display: grid; place-items: center;
+  transform: rotate(var(--tilt)) scale(calc(var(--flip) * var(--zoom)), var(--zoom));
+  filter: drop-shadow(0 3px 0 rgba(30, 14, 10, 0.55));
+}
+.tour .fossil-brush-fossil svg { display: block; width: 100%; height: auto; max-height: 100%; }
+.tour .fossil-brush-sand, .tour .fossil-brush-sand canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tour .fossil-brush-sand { box-shadow: inset 0 4px 0 rgba(255, 246, 220, 0.5); }
+
+/* the rubbing surface lies exactly on the stone's inside (3px border) */
+.tour .fossil-brush-rub {
+  position: absolute; inset: 3px; z-index: 2; cursor: none;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+}
+.tour .fossil-brush-grains { position: absolute; left: -26px; top: -26px; width: calc(100% + 52px); height: calc(100% + 32px); pointer-events: none; }
+.tour .fossil-brush-brush { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; transition: opacity 0.3s ease; }
+.tour .fossil-brush-brush svg {
+  position: absolute; left: -32px; top: -94px; transform-origin: 32px 94px; rotate: 24deg;
+  filter: drop-shadow(0 6px 3px rgba(40, 18, 4, 0.35)); animation: fossil-brush-invite 1.5s ease-in-out infinite;
+}
+.tour .fossil-brush-brush[data-busy] svg { animation: none; }
+.tour .fossil-brush-brush[data-away] { opacity: 0; }
+@keyframes fossil-brush-invite {
+  0%, 100% { transform: translateX(-9px) rotate(-7deg); }
+  50% { transform: translateX(9px) rotate(9deg); }
+}
+
+/* the clean stone catches the light once */
+.tour .fossil-brush-shine {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 250, 230, 0.55) 50%, transparent 62%);
+  animation: fossil-brush-shine 0.8s 0.1s ease-out;
+}
+@keyframes fossil-brush-shine {
+  0% { opacity: 1; transform: translateX(-70%); }
+  100% { opacity: 1; transform: translateX(70%); }
+}
+.tour [data-clean] .fossil-brush-fossil svg { animation: fossil-brush-tada 0.55s var(--fb-spring) both; animation-delay: calc(var(--i) * 0.12s); }
+@keyframes fossil-brush-tada { 0% { transform: scale(0.94); } 55% { transform: scale(1.06); } 100% { transform: scale(1); } }
+
+/* ---------- field guide: paper cards ---------- */
+.tour .fossil-brush-guide { flex: none; width: 100%; max-width: 600px; margin: 0; padding: 0; list-style: none; display: flex; gap: 5px; }
+.tour .fossil-brush-card {
+  position: relative; flex: 1 1 0; min-width: 0; min-height: 66px; padding: 3px 2px 4px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  background: var(--fb-paper); color: var(--fb-ink); border: 2px solid var(--fb-ink); border-radius: 11px; box-shadow: inset 0 -3px 0 #e4c993;
+}
+.tour .fossil-brush-card svg.dino-art { display: block; width: auto; height: clamp(36px, 6.4dvh, 92px); max-width: 100%; }
+.tour .fossil-brush-card-name { font-size: 11.5px; letter-spacing: -0.03em; font-weight: 900; line-height: 1; text-align: center; hyphens: manual; }
+.tour .fossil-brush-food { position: absolute; left: 1px; top: 1px; display: grid; }
+
+/* ---------- brass tag ---------- */
+.tour .fossil-brush-tag {
+  position: relative; z-index: 1; flex: none; align-self: center; margin: 0 8px 9px; padding: 3px; display: flex; gap: 3px; max-width: calc(100% - 16px);
+  background: linear-gradient(#ffe08a, #d9a441); border: 2.5px solid var(--fb-ink); border-radius: 13px; box-shadow: 0 3px 0 rgba(20, 8, 6, 0.6);
+  animation: fossil-brush-tag 0.42s 0.12s var(--fb-spring) both;
+}
+@keyframes fossil-brush-tag { from { opacity: 0; transform: translateY(26px) scale(0.86); } to { opacity: 1; transform: none; } }
+.tour .fossil-brush-slot {
+  font: inherit; font-weight: 900; font-size: 17px; line-height: 1; color: #2a1a0c; cursor: pointer; touch-action: manipulation;
+  flex: 0 1 auto; min-width: 64px; height: 48px; padding: 0; display: grid; place-items: stretch;
+  background: rgba(74, 42, 8, 0.42); border: 2px dashed rgba(42, 20, 4, 0.6); border-radius: 9px;
+}
+.tour .fossil-brush-slot[data-active] { border: 3px solid var(--t-go); background: rgba(6, 60, 82, 0.55); }
+.tour .fossil-brush-slot[data-over] { border: 3px solid #fff; background: rgba(34, 211, 238, 0.5); }
+.tour .fossil-brush-slot:has(.fossil-brush-laid) { border: 0; background: none; }
+.tour .fossil-brush-slot[data-kind="diet"] { margin-left: 4px; min-width: 74px; }
+.tour .fossil-brush-eats { place-self: center; color: #fff6df; font-size: 15px; }
+.tour .fossil-brush-tag[data-two] { align-self: stretch; padding: 0; gap: 8px; background: none; border: 0; box-shadow: none; }
+.tour .fossil-brush-tag[data-two] .fossil-brush-slot { flex: 1 1 0; min-width: 0; background-color: #8a6326; box-shadow: 0 3px 0 rgba(20, 8, 6, 0.6); }
+.tour .fossil-brush-tag[data-two] .fossil-brush-laid, .tour .fossil-brush-tray[data-count="4"] .fossil-brush-tile { padding-inline: 1px; font-size: clamp(15px, 4.1vw, 17px); letter-spacing: -0.02em; }
+.tour .fossil-brush-tag[data-two] .fossil-brush-slot[data-active] { background-color: #134a5c; }
+
+.tour .fossil-brush-tile, .tour .fossil-brush-laid {
+  display: flex; align-items: center; justify-content: center; gap: 3px; padding: 0 6px 3px; white-space: nowrap;
+  background: linear-gradient(#fff3d3, var(--fb-tile)); color: #2a1a0c; border: 2.5px solid var(--fb-ink); border-radius: 11px; box-shadow: inset 0 -4px 0 var(--fb-tile-deep);
+}
+.tour .fossil-brush-laid { border-radius: 8px; animation: fossil-brush-land 0.3s var(--fb-spring); }
+@keyframes fossil-brush-land { from { transform: translateY(16px) scale(1.18); } to { transform: none; } }
+
+/* ---------- loose tiles ---------- */
+.tour .fossil-brush-tray { flex: none; width: 100%; max-width: 600px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+.tour .fossil-brush-tray[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tour .fossil-brush-tray[data-count="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tour .fossil-brush-tray[data-count="5"] > * { grid-column: span 2; }
+.tour .fossil-brush-tray[data-count="5"] > :nth-child(4) { grid-column: 2 / span 2; }
+.tour .fossil-brush-tile {
+  font: inherit; font-weight: 900; font-size: 17px; line-height: 1; height: 48px; min-width: 0; cursor: grab;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  transition: transform 0.16s ease, opacity 0.15s ease; animation: t-fade-up 0.32s ease backwards;
+}
+.tour .fossil-brush-tile:active:not(:disabled) { transform: translateY(3px); }
+.tour .fossil-brush-tile[data-kind="diet"] { --fb-tile: #d9f0c0; --fb-tile-deep: #7fae5a; }
+.tour .fossil-brush-slot[data-kind="diet"] .fossil-brush-laid { --fb-tile: #d9f0c0; --fb-tile-deep: #7fae5a; }
+.tour .fossil-brush-tile[data-kind="diet"], .tour .fossil-brush-slot[data-kind="diet"] .fossil-brush-laid { padding-inline: 1px; gap: 1px; font-size: clamp(15px, 4.2vw, 17px); letter-spacing: -0.02em; }
+.tour .fossil-brush-tile[data-drag] { z-index: 5; transition: none; cursor: grabbing; filter: drop-shadow(0 8px 4px rgba(2, 6, 20, 0.45)); }
+.tour .fossil-brush-tile[data-used] { opacity: 0.2; }
+.tour .fossil-brush-big { width: min(100%, 300px); min-height: 52px; padding-block: 6px; }
+
+/* ---------- teach card, demo plate ---------- */
+.tour .fossil-brush-teach { --fb-ink: #16123a; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tour .fossil-brush-lesson { display: grid; grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr); align-items: center; justify-items: center; gap: 6px; width: 100%; max-width: 400px; color: var(--t-almost); }
+.tour .fossil-brush-ringed { position: relative; width: 100%; aspect-ratio: 1.6; display: grid; border: 2.5px solid var(--fb-ink); border-radius: 14px; background: #cdeefb; overflow: hidden; }
+.tour .fossil-brush-ringed[data-look="bones"] { background: radial-gradient(#86685a, #5b4338); }
+.tour .fossil-brush-ringed > svg { grid-area: 1 / 1; width: 100%; height: 100%; }
+.tour .fossil-brush-ring ellipse { fill: none; stroke: #ff5fa2; stroke-width: 8; stroke-linecap: round; stroke-dasharray: 100 100; animation: fossil-brush-draw 0.8s 0.35s ease-out backwards; }
+.tour .fossil-brush-ring .is-under { stroke: #16123a; stroke-width: 15; }
+@keyframes fossil-brush-draw { from { stroke-dasharray: 0 100; opacity: 0; } 5% { opacity: 1; } to { stroke-dasharray: 100 100; } }
+.tour .fossil-brush-plate {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 10px; padding: 4px 16px; text-align: center;
+  font-size: 19px; font-weight: 900; line-height: 1.15; color: #2a1a0c; background: linear-gradient(#ffe08a, #e0ad4b); border: 2.5px solid #16123a; border-radius: 12px;
+}
+.tour .fossil-brush-plate > span > svg { vertical-align: -4px; margin-right: 4px; }
+.tour .fossil-brush-plate.is-on-stone { position: relative; z-index: 1; align-self: center; flex: none; margin-bottom: 10px; animation: fossil-brush-tag 0.4s var(--fb-spring) both; }
+.tour .fossil-brush-teach[data-count="2"] .fossil-brush-lesson { grid-template-columns: minmax(0, 1fr) 22px minmax(0, 1fr) minmax(0, 1.15fr); }
+.tour .fossil-brush-teach[data-count="2"] .fossil-brush-plate { grid-column: auto; font-size: 14px; padding: 4px 7px; }
+
+/* ---------- sizes ---------- */
+@media (min-width: 380px) and (min-height: 700px) {
+  .tour .fossil-brush-puzzle { gap: 10px; }
+  .tour .fossil-brush-tile, .tour .fossil-brush-slot { height: 54px; }
+}
+@media (min-width: 700px) and (min-height: 900px) {
+  .tour .fossil-brush-puzzle { gap: 18px; }
+  .tour .fossil-brush-tile, .tour .fossil-brush-slot { height: 68px; font-size: 25px; }
+  .tour .fossil-brush-slab { height: 35dvh; }
+  .tour .fossil-brush-slot { min-width: 124px; }
+  .tour .fossil-brush-slot[data-kind="diet"] { min-width: 132px; }
+  .tour .fossil-brush-tag { margin-bottom: 16px; border-radius: 17px; }
+  .tour .fossil-brush-laid, .tour .fossil-brush-tile { border-radius: 14px; }
+  .tour .fossil-brush-tile svg, .tour .fossil-brush-laid svg, .tour .fossil-brush-food svg { width: 32px; height: 32px; }
+  .tour .fossil-brush-brush svg { scale: 1.45; }
+  .tour .fossil-brush-big { min-height: 64px; font-size: 23px; }
+  .tour .fossil-brush-guide { gap: 10px; }
+  .tour .fossil-brush-card { padding: 8px 4px 9px; border-radius: 16px; }
+  .tour .fossil-brush-card-name { font-size: 17px; letter-spacing: 0; }
+  .tour .fossil-brush-tile[data-kind="diet"], .tour .fossil-brush-slot[data-kind="diet"] .fossil-brush-laid { gap: 6px; font-size: 24px; }
+  .tour .fossil-brush-tag[data-two] .fossil-brush-laid, .tour .fossil-brush-tray[data-count="4"] .fossil-brush-tile { font-size: 25px; }
+  .tour .fossil-brush-tray { gap: 10px; }
+  .tour .fossil-brush-eats { font-size: 20px; }
+}
+/* a phone on its side (about 140 px high in a lesson): stone, guide, tiles side by side */
+@media (orientation: landscape) and (max-height: 520px) {
+  .tour .fossil-brush-puzzle { display: grid; grid-template-columns: minmax(0, 1.68fr) minmax(0, 1fr) minmax(0, 1.86fr); gap: 7px; align-items: center; }
+  .tour .fossil-brush-puzzle .fossil-brush-slab, .tour [data-phase="name"] .fossil-brush-slab { height: clamp(136px, calc(100dvh - 254px), 220px); }
+  .tour .fossil-brush-bones { padding: 3px 2px 0; }
+  .tour .fossil-brush-guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .tour .fossil-brush-card { padding: 1px 1px 3px; }
+  .tour .fossil-brush-puzzle:not([data-level="1"]) .fossil-brush-card { min-height: 64px; }
+  .tour .fossil-brush-card svg.dino-art { height: 34px; }
+  .tour .fossil-brush-card-name { font-size: 10.5px; }
+  .tour [data-level="1"] .fossil-brush-guide { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .tour [data-level="1"] .fossil-brush-card { min-height: 0; height: 43px; flex-direction: row; justify-content: flex-start; gap: 3px; }
+  .tour [data-level="1"] .fossil-brush-card svg.dino-art { flex: none; width: 54px; }
+  .tour .fossil-brush-food svg { width: 17px; height: 17px; }
+  .tour .fossil-brush-big { justify-self: center; padding-inline: 12px; }
+  .tour .fossil-brush-tray { gap: 4px; }
+  .tour .fossil-brush-tile, .tour .fossil-brush-laid, .tour .fossil-brush-tile[data-kind="diet"], .tour .fossil-brush-slot[data-kind="diet"] .fossil-brush-laid,
+  .tour .fossil-brush-tray[data-count="4"] .fossil-brush-tile, .tour .fossil-brush-tag[data-two] .fossil-brush-laid { font-size: 14px; letter-spacing: -0.03em; padding-inline: 0; }
+  .tour .fossil-brush-tag[data-two] .fossil-brush-laid { white-space: normal; }
+  .tour .fossil-brush-tile svg, .tour .fossil-brush-laid svg { width: 14px; height: 14px; }
+  .tour .fossil-brush-tag { margin: 0 2px 5px; padding: 2px; gap: 2px; max-width: calc(100% - 4px); }
+  .tour .fossil-brush-tag[data-two] { gap: 5px; }
+  .tour .fossil-brush-slot { min-width: 48px; }
+  .tour .fossil-brush-slot[data-kind="diet"] { min-width: 58px; margin-left: 2px; }
+  .tour .fossil-brush-demo .fossil-brush-slab { height: clamp(100px, 27dvh, 160px); max-width: 340px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour .fossil-brush-slab { transition: none; }
+  .tour .fossil-brush-shine { display: none; }
+}
