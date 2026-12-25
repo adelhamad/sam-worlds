@@ -71,7 +71,7 @@ export function FossilMeasureExercise({ payload, disabled, onDraft }: MechExerci
         {items.map((item, i) => {
           const w = item.len * unit;
           const y = item.kind === "dino" ? rulerY - 14 - room / 2 : centre(item.row);
-          const from = item.kind === "dino" ? rulerY - 60 : y;
+          const from = item.kind === "dino" ? rulerY - 14 - findHeight(item, w, room) / 2 : y;
           return (
             <g key={i}>
               <Guides x={item.at * unit} w={w} y={from} to={item.row === "top" ? rulerY - 4 : rulerY + rulerH + 6} colour={item.tone && GUIDES[item.tone]} />

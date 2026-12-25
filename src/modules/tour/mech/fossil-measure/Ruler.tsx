@@ -21,7 +21,7 @@ export interface RulerProps {
 function body(w: number, h: number, broken: boolean): string {
   const right = `H${w - 12} Q${w} 0 ${w} 12 V${h - 12} Q${w} ${h} ${w - 12} ${h}`;
   return broken
-    ? `M8 0 ${right} H4 L14 ${h * 0.78} L0 ${h * 0.56} L12 ${h * 0.34} L2 ${h * 0.18}Z`
+    ? `M0 0 ${right} H-4 L5 ${h * 0.78} L-9 ${h * 0.56} L4 ${h * 0.34} L-7 ${h * 0.18}Z`
     : `M12 0 ${right} H12 Q0 ${h} 0 ${h - 12} V12 Q0 0 12 0Z`;
 }
 
@@ -29,7 +29,7 @@ export const Ruler = memo(function Ruler({ unit, h, from, to, step, mark, both =
   const lines = Array.from({ length: to - from + 1 }, (_, i) => i);
   const w = (to - from) * unit + RULER_PAD * 2;
   const long = h * (both ? 0.24 : 0.34);
-  const size = step * unit < 44 ? 26 : 36;
+  const size = step * unit < 56 && step > 1 ? 31 : 36;
   const middle = both ? h * 0.5 : h * 0.64;
   const shape = body(w, h, from > 0);
   return (

@@ -53,7 +53,7 @@ export function Solved({ payload, shown, shift = 0, dragging = false, mat = {} }
         const y = stacked ? 12 + room / 2 + i * (room + 14) : single;
         return (
           <g key={i}>
-            <Guides x={item.at * unit} w={w} y={y + (item.kind === "dino" ? h / 2 - 10 : 0)} to={RULER_Y} />
+            <Guides x={item.at * unit} w={w} y={y} to={RULER_Y} />
             <g transform={`translate(${item.at * unit} ${y})`}><Find item={item} w={w} h={h} /></g>
           </g>
         );
@@ -61,7 +61,7 @@ export function Solved({ payload, shown, shift = 0, dragging = false, mat = {} }
       <g className={`fossil-measure-ruler ${dragging ? "is-held" : ""}`} style={{ transform: `translate(${(ruler.at + shift) * unit}px, ${RULER_Y}px)` } as CSSProperties}>
         <Ruler unit={unit} h={RULER_H} from={ruler.from} to={ruler.to} step={ruler.step} mark={payload.unit} />
       </g>
-      {payload.ruler.stuck && <SandPiles h={H} />}
+      {payload.mode === "stuck" && <SandPiles h={H} />}
       {jumps.slice(0, shown).map((jump) => <Hop key={jump.from} jump={jump} unit={unit} />)}
     </Mat>
   );
