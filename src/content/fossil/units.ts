@@ -89,7 +89,7 @@ const UNITS: MechUnitSeed[] = [
         kit: fossilKit("eats", "clues"),
         intro: { slides: [
           { art: { kind: "icon", name: "leaf" }, title: "Plant eaters", lines: ["Triceratops and Diplodocus ate plants.", "Stegosaurus and Iguanodon did too."] },
-          { art: { kind: "icon", name: "meat" }, title: "Meat eaters", lines: ["T. rex and Allosaurus ate meat.", "Their teeth were like knives."] },
+          { art: { kind: "icon", name: "meat" }, title: "Meat eaters", lines: ["T. rex and Allosaurus ate meat.", "Their teeth were big and sharp."] },
         ] } },
       { name: "Longest and Tallest", tasks: [{ id: "fossil-measure", level: 3 }, { id: "fossil-map", level: 3 }],
         kit: fossilKit("sizes"),

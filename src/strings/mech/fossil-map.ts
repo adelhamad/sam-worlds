@@ -2,7 +2,8 @@
 export const FOSSILMAP = {
   prompt: {
     coordinate: (square: string) => `Dig at ${square}!`,
-    walk: (from: string, legs: string[]) => `From the ${from}: ${legs.join(", ")}.`,
+    /** Non-breaking spaces keep each number with its direction. */
+    walk: (from: string, legs: string[]) => `From the ${from}: ${legs.map((leg) => leg.replace(" ", "\u00a0")).join(", ")}.`,
   },
   hint: {
     coordinate: "Go across to the letter. Then go up to the number.",

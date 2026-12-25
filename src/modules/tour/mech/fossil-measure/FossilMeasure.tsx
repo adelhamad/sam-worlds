@@ -18,14 +18,15 @@ import "./fossil-measure.css";
 export { FossilMeasureDemo } from "./FossilMeasureDemo";
 export { FossilMeasureTeach } from "./FossilMeasureTeach";
 
-/** A phone on its side: the pad sits beside the mat (same query as the CSS). */
+/** A phone on its side: the mat is lower, more so when the keys need two rows (same queries as the CSS). */
 const LYING = "(max-height: 520px) and (min-width: 600px)";
-function useLying(): boolean {
+const LYING_WIDE = "(max-height: 520px) and (min-width: 836px)";
+function useMedia(query: string): boolean {
   return useSyncExternalStore((onChange) => {
-    const media = window.matchMedia(LYING);
+    const media = window.matchMedia(query);
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
-  }, () => window.matchMedia(LYING).matches, () => false);
+  }, () => window.matchMedia(query).matches, () => false);
 }
 
 const GUIDES = { red: "#ffb3a8", blue: "#b9d2ff" };
@@ -49,13 +50,13 @@ export function FossilMeasureExercise({ payload, disabled, onDraft }: MechExerci
   useDraft(onDraft, typed === "" ? null : typed);
   const { items, ruler, span, mode } = payload;
   const { at, dragging, touched, step, handlers } = useRuler({ start: ruler.at, stops: stopsOf(payload), span, disabled: disabled || ruler.stuck });
-  const lying = useLying();
-  const short = lying && !ruler.stuck; // the arrows take their row from the mat
+  const short = useMedia(LYING);
+  const wide = useMedia(LYING_WIDE);
 
   const unit = MAT_W / span;
   const both = items.some((item) => item.row === "bottom");
-  const tall = lying ? 292 : 320;
-  const h = short ? 190 : tall;
+  const low = wide ? 250 : 190;
+  const h = short ? low : 320;
   const rulerH = short ? 72 : 92;
   const foot = short ? 12 : 16;
   const rulerY = both ? (h - rulerH) / 2 : h - rulerH - foot;
