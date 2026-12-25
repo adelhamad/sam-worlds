@@ -22,3 +22,4 @@
 .tour .pl-bin svg { display: block; width: 100%; }
 .tour .pl-tumble-down { color: var(--t-almost); animation: pl-drip 0.9s ease-in infinite; }
 @keyframes pl-drip { from { margin-top: -10px; opacity: 0; } 40% { opacity: 1; } to { margin-top: 22px; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tour .pl-crumb { display: none; } .tour .pl-pull-hint, .tour .pl-swipe-hint { opacity: 1; } }

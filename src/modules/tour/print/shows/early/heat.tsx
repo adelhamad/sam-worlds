@@ -186,10 +186,10 @@ export function HeatStage(props: ShowStageProps) {
       {(box) => (
         <>
           {beatId === "honey" && (
-            <div key={String(now.honey)} className="pl-honey">
-              {[true, false].map((warm) => (
-                <figure key={String(warm)}>{now.honey ? <HoneySpoon warm={warm} /> : <PlasticRun warm={warm} />}<Tag tone={warm ? "hot" : "cold"}>{warm ? T.warm : T.cold}</Tag></figure>
-              ))}
+            <div key={String(now.honey)} className={`pl-honey ${film.still ? "is-both" : ""}`}>
+              {(film.still ? [true, false] : [now.honey]).map((honey) => [true, false].map((warm) => (
+                <figure key={`${honey}${warm}`}>{honey ? <HoneySpoon warm={warm} /> : <PlasticRun warm={warm} />}<Tag tone={warm ? "hot" : "cold"}>{warm ? T.warm : T.cold}</Tag></figure>
+              )))}
             </div>
           )}
           {beatId === "cold" && (

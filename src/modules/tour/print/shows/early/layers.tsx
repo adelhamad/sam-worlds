@@ -87,9 +87,11 @@ const FILM: FilmPlan<Art> = {
         for (let i = 0; i < LOAF; i++) for (const id of ["crust", "crumb"]) void v.moveModel(`${id}${i}`, [0, (i - (LOAF - 1) / 2) * gap, 0], 0);
       };
       await tween(800, (t) => spread(5.6 + 3.6 * t));
+      // Without motion the loaf stays: the rook is the next picture anyway.
+      if (still) return;
       await wait(900);
       cast(rook());
-      if (!still) v.shake("s0");
+      v.shake("s0");
       await wait(700);
       tourSfx.flip();
       await tween(900, (t) => PARTS.forEach((_, i) => void v.moveModel(`s${i}`, [0, 0, i * (STEP + 1.5 * t)], 0)));

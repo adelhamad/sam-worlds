@@ -36,13 +36,14 @@ export function StageCanvas<A>({ film, options, label, children, dock, hasDock =
   useLayoutEffect(() => {
     const spot = root.current;
     if (!spot) return undefined;
-    const look = () => setSize({ w: spot.clientWidth, h: spot.clientHeight });
+    // Hidden for a moment = no size: keep the old one, or a half-done ask would start over.
+    const look = () => { if (spot.clientWidth > 0 && spot.clientHeight > 0) setSize({ w: spot.clientWidth, h: spot.clientHeight }); };
     look();
     const watch = new ResizeObserver(look);
     watch.observe(spot);
     return () => watch.disconnect();
   }, []);
-  const box = useMemo<StageBox | null>(() => (size && size.w > 0 && size.h > 0 ? { ...size, at: projector(options, size.w, size.h) } : null), [size, options]);
+  const box = useMemo<StageBox | null>(() => (size ? { ...size, at: projector(options, size.w, size.h) } : null), [size, options]);
   return (
     <div className={`pl-film ${hasDock ? "has-dock" : ""} ${className}`} data-beat={film.beatId}>
       <div ref={root} className="pl-film-view">
