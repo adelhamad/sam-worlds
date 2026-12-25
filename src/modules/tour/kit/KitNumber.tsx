@@ -41,7 +41,7 @@ export function KitNumber({ payload, disabled, onDraft }: WidgetProps<KitNumberP
           aria-label={TOUR.kit.yourNumber}
           data-testid="kit-number-display"
         >
-          {typed === "" ? "?" : typed}
+          {typed === "" ? "?" : [...typed].map((digit, i) => <span key={`${i}${digit}`} className="kx-digit">{digit}</span>)}
         </output>
         <button
           type="button"

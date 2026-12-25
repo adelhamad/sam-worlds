@@ -8,6 +8,7 @@ import type { ExerciseProps } from "../exercises/contract";
 import { ReadExercise } from "./ReadExercise";
 import { SetExercise } from "./SetExercise";
 import "./tick.css";
+import "./tickFx.css";
 
 export { TickTeach } from "./TickTeach";
 

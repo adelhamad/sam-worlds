@@ -5,6 +5,7 @@
 import "../../../ui/tour/tour-base.css";
 import "../exercises/exercises.css";
 import "./kit.css";
+import "./kitFx.css";
 import { kitPayload } from "../../../engine/kit/types";
 import type { ExerciseProps } from "../exercises/contract";
 import { KitBuild } from "./KitBuild";

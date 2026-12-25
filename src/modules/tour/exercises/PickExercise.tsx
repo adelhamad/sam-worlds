@@ -5,6 +5,7 @@ import { countryName } from "../../../engine/tour/countries";
 import type { PickPayload } from "../../../engine/tour/types";
 import { useGame } from "../../../state/store";
 import { Flag } from "../../../ui/tour/Flag";
+import { useDeal } from "../kit/motion";
 import { Outline } from "./Outline";
 import { tourSound, useDraft, type WidgetProps } from "./shared";
 
@@ -12,6 +13,7 @@ export function PickExercise({ payload, disabled, onDraft }: WidgetProps<PickPay
   const soundOn = useGame((s) => s.soundOn);
   const [picked, setPicked] = useState<string | null>(null);
   useDraft(onDraft, picked);
+  const deal = useDeal();
 
   const name = countryName(payload.code);
   const spoken = payload.ask === "name" && soundOn && speechSupported();
@@ -28,15 +30,16 @@ export function PickExercise({ payload, disabled, onDraft }: WidgetProps<PickPay
   };
 
   return (
-    <div className="tx tx-pick">
+    <div className={`tx tx-pick ${deal}`}>
       {payload.ask === "flag" && <div className="tx-hero"><Flag code={payload.code} size={92} /></div>}
       {payload.ask === "outline" && <div className="tx-hero"><Outline code={payload.code} size={124} /></div>}
       <div className="tx-pick-grid">
-        {payload.options.map((code) => (
+        {payload.options.map((code, i) => (
           <button
             key={code}
             type="button"
             className={`ttile tx-pick-card ${picked === code ? "is-selected" : ""}`}
+            style={{ "--i": i } as React.CSSProperties}
             aria-pressed={picked === code}
             disabled={disabled}
             data-testid={`pick-${code}`}

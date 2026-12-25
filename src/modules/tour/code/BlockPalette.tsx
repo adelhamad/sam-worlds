@@ -6,13 +6,15 @@ import { CODE } from "../../../strings/code";
 import { ArrowGlyph, RepeatIcon } from "./CodeGlyphs";
 import { DIRS } from "./codeRun";
 import "./codeBlocks.css";
+import "./codeBlocksFx.css";
 
 const S = CODE.exercise;
 
 export interface BlockPaletteProps {
   loops: number[];
-  onArrow: (dir: Dir) => void;
-  onLoop: (times: number) => void;
+  /** `from`: the tapped button (its block can fly from there). */
+  onArrow: (dir: Dir, from: HTMLElement) => void;
+  onLoop: (times: number, from: HTMLElement) => void;
   /** Arrows go into the open loop: they wear its colour ring. */
   into?: boolean;
   disabled?: boolean;
@@ -25,7 +27,7 @@ export function BlockPalette({ loops, onArrow, onLoop, into = false, disabled = 
         {DIRS.map((dir) => (
           <button
             key={dir} type="button" className={`cp-block cp-key d-${dir}`} data-testid={`code-add-${dir}`}
-            aria-label={S.add(S.dir[dir])} disabled={disabled} onClick={() => onArrow(dir)}
+            aria-label={S.add(S.dir[dir])} disabled={disabled} onClick={(event) => onArrow(dir, event.currentTarget)}
           >
             <ArrowGlyph dir={dir} />
           </button>
@@ -36,7 +38,7 @@ export function BlockPalette({ loops, onArrow, onLoop, into = false, disabled = 
           {loops.map((times) => (
             <button
               key={times} type="button" className="cp-loop-key" data-testid={`code-loop-${times}`}
-              aria-label={S.addLoop(times)} disabled={disabled} onClick={() => onLoop(times)}
+              aria-label={S.addLoop(times)} disabled={disabled} onClick={(event) => onLoop(times, event.currentTarget)}
             >
               <RepeatIcon />
               <span>×{times}</span>

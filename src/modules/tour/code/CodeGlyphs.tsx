@@ -25,6 +25,35 @@ export function StarIcon({ className = "" }: { className?: string }) {
   );
 }
 
+/** A rock's face: fast asleep until somebody bumps into it. */
+export function RockFace({ awake }: { awake: boolean }) {
+  return (
+    <svg className={`cgl cgd-face ${awake ? "is-awake" : ""}`} viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      {awake ? (
+        <>
+          <circle className="cgl-eye" cx="15.5" cy="22" r="7.5" />
+          <circle className="cgl-eye" cx="32.5" cy="22" r="7.5" />
+          <circle className="cgl-pupil" cx="15.5" cy="22.5" r="2.8" />
+          <circle className="cgl-pupil" cx="32.5" cy="22.5" r="2.8" />
+          <ellipse className="cgl-pupil" cx="24" cy="36" rx="3.6" ry="4.4" />
+        </>
+      ) : (
+        <path className="cgl-lids" d="M10 23q5 5 10 0M28 23q5 5 10 0M21 33q3 2.4 6 0" />
+      )}
+    </svg>
+  );
+}
+
+/** A comic impact star. */
+export function BumpIcon() {
+  return (
+    <svg className="cgl cgd-bonk" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+      <path className="cgl-bump-out" d="M24 1 29 13 41 6 37 19 47 24 37 29 41 42 29 35 24 47 19 35 7 42 11 29 1 24 11 19 7 6 19 13Z" />
+      <path className="cgl-bump-in" d="M24 12 27 19 34 16 31 23 36 26 30 28 32 35 25 31 21 36 19 30 12 31 17 25 12 20 19 20Z" />
+    </svg>
+  );
+}
+
 /** The goal flag on its pole. */
 export function FlagIcon({ className = "" }: { className?: string }) {
   return (

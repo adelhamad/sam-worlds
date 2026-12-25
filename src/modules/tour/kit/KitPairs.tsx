@@ -10,6 +10,9 @@ import { TOUR } from "../../../strings/tour";
 import { tourSound, useTimers, type WidgetProps } from "../exercises/shared";
 import { KitCard } from "./KitCard";
 import { groupFit } from "./fit";
+import { useDeal } from "./motion";
+import { Sparks } from "./Sparks";
+import { useSparks } from "./useSparks";
 
 type Side = "left" | "right";
 interface Sel {
@@ -33,6 +36,9 @@ export function KitPairs({ payload, disabled, onSubmit }: WidgetProps<KitPairsPa
   const [miss, setMiss] = useState<{ left: string; right: string } | null>(null);
   const [finished, setFinished] = useState(false);
   const later = useTimers();
+  const deal = useDeal();
+  const board = useRef<HTMLDivElement>(null);
+  const { sparks, strike } = useSparks(board);
   const submit = useRef(onSubmit);
   useEffect(() => {
     submit.current = onSubmit;
@@ -51,6 +57,7 @@ export function KitPairs({ payload, disabled, onSubmit }: WidgetProps<KitPairsPa
       return;
     }
     tourSound.match();
+    strike(`left-${left}`, `right-${right}`);
     const next = { ...matched, [left]: "right" as const };
     setMatched(next);
     later(() => setMatched((now) => ({ ...now, [left]: "done" })), POP_MS);
@@ -82,7 +89,7 @@ export function KitPairs({ payload, disabled, onSubmit }: WidgetProps<KitPairsPa
     const fit = groupFit(items.map((item) => item.label));
     return (
     <div className={`kx-pairs-col is-${side} ${extra}`}>
-      {items.map((item) => {
+      {items.map((item, i) => {
         const state = stateOf(side, item.id);
         return (
           <KitCard
@@ -91,6 +98,8 @@ export function KitPairs({ payload, disabled, onSubmit }: WidgetProps<KitPairsPa
             shape={extra === "is-pictures" ? "tile" : "chip"}
             fit={fit}
             className={`kx-pair ${state}`}
+            style={{ "--i": side === "left" ? i : i + 1.5 } as React.CSSProperties}
+            data-link={`${side}-${item.id}`}
             aria-pressed={state === "is-selected"}
             disabled={disabled || state === "is-right" || state === "is-done"}
             data-testid={`kit-${side}-${item.id}`}
@@ -109,21 +118,23 @@ export function KitPairs({ payload, disabled, onSubmit }: WidgetProps<KitPairsPa
     const pictures = payload[pictureSide];
     const style = { "--per-row": phoneRow(pictures.length), "--per-row-wide": Math.min(pictures.length, 5) } as React.CSSProperties;
     return (
-      <div className="tx kx kx-pairs-wrap">
+      <div className={`tx kx kx-pairs-wrap ${deal}`}>
         <p className="kx-help">{TOUR.kit.pairsHelp}</p>
-        <div className="kx-pairs is-stacked" style={style}>
+        <div ref={board} className="kx-pairs is-stacked" style={style}>
           {column(pictureSide, pictures, "is-pictures")}
           {column(wordSide, payload[wordSide], "is-words")}
+          <Sparks sparks={sparks} />
         </div>
       </div>
     );
   }
   return (
-    <div className="tx kx kx-pairs-wrap">
+    <div className={`tx kx kx-pairs-wrap ${deal}`}>
       <p className="kx-help">{TOUR.kit.pairsHelp}</p>
-      <div className={`kx-pairs ${rows >= 6 ? "is-dense" : ""}`} style={{ "--rows": rows } as React.CSSProperties}>
+      <div ref={board} className={`kx-pairs ${rows >= 6 ? "is-dense" : ""}`} style={{ "--rows": rows } as React.CSSProperties}>
         {column("left", payload.left)}
         {column("right", payload.right)}
+        <Sparks sparks={sparks} />
       </div>
     </div>
   );

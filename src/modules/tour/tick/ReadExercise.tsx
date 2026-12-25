@@ -2,10 +2,12 @@
 // "later-read": a chip under the clock says the jump ("30 minutes later") and
 // the child types the LATER time. Draft = timeKey of the typed time, or null
 // until both hour and minutes are complete.
-import { addMinutes, jumpWords } from "../../../engine/tick/clock";
+import { addMinutes, jumpWords, toMinutes } from "../../../engine/tick/clock";
 import type { ReadPayload } from "../../../engine/tick/types";
 import { TICK } from "../../../strings/tick";
 import { ClockFace } from "../../../ui/clock/ClockFace";
+import { daytimeOf } from "../../../ui/clock/clockGeo";
+import { ClockSky } from "../../../ui/clock/ClockSky";
 import type { WidgetProps } from "../exercises/shared";
 import { LaterGlyph } from "./TickGlyphs";
 import { TimePad } from "./TimePad";
@@ -24,8 +26,11 @@ export function ReadExercise({ payload, disabled, onDraft }: WidgetProps<ReadPay
   return (
     <div className={`tk tk-read ${later ? "is-later" : ""}`} data-testid="tick-read">
       <p className="tk-help">{helpOf(payload)}</p>
-      <div className="tk-read-clock">
-        <ClockFace time={payload.shown} />
+      <div className="tk-stage">
+        <ClockSky minute={daytimeOf(toMinutes(payload.shown))} />
+        <div className="tk-read-clock">
+          <ClockFace time={payload.shown} />
+        </div>
       </div>
       {later && (
         <div className="tk-jump" data-testid="tick-jump">

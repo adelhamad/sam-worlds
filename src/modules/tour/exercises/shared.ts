@@ -14,6 +14,8 @@ export const tourSound = {
   place: (): void => tourSfx.place(),
   /** A pair matched. */
   match: (): void => tourSfx.match(),
+  /** A card clicks into its rail (played when it touches down). */
+  click: (): void => tourSfx.tick(),
   /** A gentle "not that one" (pairs mismatch) — never harsh. */
   nudge: (): void => tourSfx.nudge(),
 };

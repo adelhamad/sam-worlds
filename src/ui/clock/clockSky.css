@@ -1,0 +1,75 @@
+/* The day turning behind a clock. Layers fade with opacity; sun and moon ride
+   an arc in container units, so only transforms and opacity ever change. */
+.csky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  border-radius: 26px;
+  box-shadow: 0 0 0 3px #16123a, inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+.csky > * { position: absolute; }
+.csky-night, .csky-day, .csky-dusk, .csky-shade { inset: 0; transition: opacity 0.35s linear; }
+.csky-night { background: linear-gradient(180deg, #14104a 0, #2a2378 70%, #44349a 100%); }
+.csky-day { background: linear-gradient(180deg, #3f9df0 0, #86cdfb 62%, #d3f1ff 100%); }
+.csky-dusk { background: linear-gradient(180deg, rgba(98, 62, 170, 0.75) 0, rgba(240, 110, 130, 0.85) 55%, #ffc27a 100%); }
+.csky-shade { background: #0d0a3a; }
+.csky-night i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff6cf;
+  animation: csky-twinkle 2.4s calc(var(--i) * -0.55s) ease-in-out infinite;
+}
+.csky-night i:nth-of-type(3n) { width: 3px; height: 3px; }
+.csky-body {
+  left: 0;
+  top: 0;
+  width: 64px;
+  height: 64px;
+  margin: -32px;
+  transform: translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh));
+  transition: transform 0.35s cubic-bezier(0.3, 1.1, 0.5, 1);
+}
+.csky-body svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.csky-rays { animation: csky-spin 16s linear infinite; }
+.csky-rays path { fill: #ffb734; stroke: #16123a; stroke-width: 2; stroke-linejoin: round; }
+.csky-disc { fill: #ffd84d; stroke: #16123a; stroke-width: 2.6; }
+.csky-shine { fill: none; stroke: #fff8d6; stroke-width: 3.4; stroke-linecap: round; }
+.csky-halo { fill: rgba(255, 246, 207, 0.16); }
+.csky-crescent { fill: #fff3c4; stroke: #16123a; stroke-width: 2.6; stroke-linejoin: round; }
+.csky-crater { fill: #e6d594; }
+.csky-cloud {
+  width: 62px;
+  height: 17px;
+  border-radius: 99px;
+  background: #fff;
+  box-shadow: 0 4px 0 rgba(90, 140, 200, 0.28);
+  transition: opacity 0.35s linear;
+  animation: csky-drift 13s ease-in-out infinite alternate;
+}
+.csky-cloud::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  bottom: 6px;
+  width: 26px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 17px 5px 0 -4px #fff;
+}
+.csky-cloud.is-a { left: 1%; top: 42%; }
+.csky-cloud.is-b { right: 0; top: 60%; scale: 0.8; animation-duration: 17s; animation-delay: -6s; }
+.csky-hills { left: 0; right: 0; bottom: -2px; width: 100%; height: 26%; }
+.csky-hills path { stroke: #16123a; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.csky-hills .is-far { fill: #57a86a; }
+.csky-hills .is-near { fill: #78cc74; }
+@keyframes csky-twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.15); } }
+@keyframes csky-spin { to { transform: rotate(360deg); } }
+@keyframes csky-drift { from { transform: translateX(-6px); } to { transform: translateX(16px); } }
+@media (prefers-reduced-motion: reduce) {
+  .csky * { animation: none !important; transition: none !important; }
+}

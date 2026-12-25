@@ -14,6 +14,8 @@ interface Canvas {
   previous: (string | null)[];
   splashes: (Splash | null)[];
   strokes: number;
+  /** The colour of the latest stroke (its pot tips). */
+  last: string | null;
 }
 
 export function PaintExercise({ payload, disabled, onDraft }: WidgetProps<PaintPayload>) {
@@ -24,6 +26,7 @@ export function PaintExercise({ payload, disabled, onDraft }: WidgetProps<PaintP
     previous: Array<string | null>(bands).fill(null),
     splashes: Array<Splash | null>(bands).fill(null),
     strokes: 0,
+    last: null,
   }));
   const [hint, setHint] = useState(false);
   const later = useTimers();
@@ -48,9 +51,12 @@ export function PaintExercise({ payload, disabled, onDraft }: WidgetProps<PaintP
         previous: swap(now.previous, now.colors[index]),
         splashes: swap(now.splashes, { x, y, n: strokes }),
         strokes,
+        last: pot,
       };
     });
   };
+
+  const pouring = `is-pouring-${canvas.strokes % 2}`;
 
   return (
     <div className="tx tx-paint">
@@ -83,7 +89,7 @@ export function PaintExercise({ payload, disabled, onDraft }: WidgetProps<PaintP
             <button
               key={id}
               type="button"
-              className={`tx-pot ${pot === id ? "is-selected" : ""}`}
+              className={`tx-pot ${pot === id ? "is-selected" : ""} ${canvas.last === id ? pouring : ""}`}
               style={{ "--paint": color.hex } as React.CSSProperties}
               aria-label={TOUR.exercise.paintPot(color.name)}
               aria-pressed={pot === id}

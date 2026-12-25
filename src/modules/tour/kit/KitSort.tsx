@@ -8,7 +8,9 @@ import type { KitSortPayload } from "../../../engine/kit/types";
 import { TOUR } from "../../../strings/tour";
 import { tourSound, useDraft, useTimers, type WidgetProps } from "../exercises/shared";
 import { KitCard } from "./KitCard";
-import { useFlip, useKitDrag } from "./motion";
+import { BucketEyes } from "./BucketFace";
+import { useDeal, useFlip, useKitDrag } from "./motion";
+import { useGulp } from "./useGulp";
 
 const TRAY = "tray";
 
@@ -21,6 +23,8 @@ export function KitSort({ payload, disabled, onDraft }: WidgetProps<KitSortPaylo
   const later = useTimers();
   const root = useRef<HTMLDivElement>(null);
   const capture = useFlip(root);
+  const deal = useDeal();
+  const { gulp, gulpClass } = useGulp();
   const allPlaced = cards.every((card) => placed[card.id]);
   const bucketIds = buckets.map((bucket) => bucket.id);
   useDraft(onDraft, allPlaced ? sortAnswer(bucketIds, placed) : null);
@@ -28,7 +32,8 @@ export function KitSort({ payload, disabled, onDraft }: WidgetProps<KitSortPaylo
   const put = (id: string, target: string) => {
     if (disabled) return;
     if (target !== TRAY && !bucketIds.includes(target)) return;
-    capture();
+    capture(`c-${id}`);
+    if (target !== TRAY) gulp(target);
     tourSound[target === TRAY ? "pop" : "place"]();
     setPlaced((now) => {
       const next = { ...now };
@@ -66,12 +71,12 @@ export function KitSort({ payload, disabled, onDraft }: WidgetProps<KitSortPaylo
   const narrow = buckets.length >= 3;
   const waiting = cards.filter((card) => !placed[card.id]);
   return (
-    <div className={`tx kx kx-sort ${held ? "is-holding" : ""}`} ref={root}>
+    <div className={`tx kx kx-sort ${held ? "is-holding" : ""} ${deal}`} ref={root}>
       <div className={`kx-buckets ${narrow ? "is-narrow" : ""}`} style={{ "--cols": buckets.length } as React.CSSProperties}>
         {buckets.map((bucket) => (
           <div
             key={bucket.id}
-            className="kx-bucket"
+            className={`kx-bucket kx-maw ${gulpClass(bucket.id)}`}
             role="button"
             tabIndex={disabled ? -1 : 0}
             data-drop={bucket.id}
@@ -81,6 +86,7 @@ export function KitSort({ payload, disabled, onDraft }: WidgetProps<KitSortPaylo
               if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) tapBucket(bucket.id);
             }}
           >
+            <BucketEyes />
             <KitCard item={bucket} shape="chip" still className="kx-bucket-head" />
             <div className="kx-bucket-drop">
               {cards.filter((card) => placed[card.id] === bucket.id).map((card) => (
@@ -107,12 +113,13 @@ export function KitSort({ payload, disabled, onDraft }: WidgetProps<KitSortPaylo
       {/* The tray closes up as it empties, so the line may go too: room for a full group. */}
       {!allPlaced && <p className="kx-help">{TOUR.kit.sortHelp}</p>}
       <div className={`kx-sort-tray ${hint ? "is-hint" : ""} ${waiting.length === 0 ? "is-empty" : ""}`} data-drop={TRAY}>
-        {waiting.map((card) => (
+        {waiting.map((card, i) => (
           <KitCard
             key={card.id}
             item={card}
             shape="chip"
             lines={2}
+            style={{ "--i": i } as React.CSSProperties}
             className={`kx-sort-card ${held === card.id ? "is-selected" : ""}`}
             data-flip={`c-${card.id}`}
             data-testid={`kit-card-${card.id}`}

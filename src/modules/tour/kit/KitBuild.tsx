@@ -8,7 +8,7 @@ import type { KitBuildPayload } from "../../../engine/kit/types";
 import { TOUR } from "../../../strings/tour";
 import { tourSound, useDraft, type WidgetProps } from "../exercises/shared";
 import { KitCard } from "./KitCard";
-import { useFlip } from "./motion";
+import { useDeal, useFlip } from "./motion";
 
 export function KitBuild({ payload, disabled, onDraft }: WidgetProps<KitBuildPayload>) {
   const { tiles } = payload;
@@ -16,25 +16,26 @@ export function KitBuild({ payload, disabled, onDraft }: WidgetProps<KitBuildPay
   const [placed, setPlaced] = useState<number[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const capture = useFlip(root);
+  const deal = useDeal();
   useDraft(onDraft, placed.length > 0 ? sentenceAnswer(placed.map((i) => tiles[i])) : null);
   const longest = tiles.reduce((max, word) => Math.max(max, [...word].length), 0);
   const dense = tiles.length >= 9 || longest > 9;
 
   const place = (i: number) => {
     if (disabled || placed.includes(i)) return;
-    capture();
+    capture(`w-${i}`);
     tourSound.place();
     setPlaced([...placed, i]);
   };
   const unplace = (i: number) => {
     if (disabled) return;
-    capture();
+    capture(`w-${i}`);
     tourSound.pop();
     setPlaced(placed.filter((tile) => tile !== i));
   };
 
   return (
-    <div className={`tx kx kx-build ${dense ? "is-dense" : ""}`} ref={root}>
+    <div className={`tx kx kx-build ${dense ? "is-dense" : ""} ${deal}`} ref={root}>
       {payload.hero && <KitCard item={payload.hero} shape="hero" small className="kx-hero" />}
       <div className={`kx-line ${placed.length === 0 ? "is-empty" : ""}`} data-testid="kit-line">
         {placed.map((i) => (
@@ -62,6 +63,7 @@ export function KitBuild({ payload, disabled, onDraft }: WidgetProps<KitBuildPay
               className={`ttile kx-word ${used ? "is-used" : ""}`}
               data-flip={used ? undefined : `w-${i}`}
               data-testid={`kit-tile-${i}`}
+              style={{ "--i": i } as React.CSSProperties}
               disabled={disabled || used}
               aria-hidden={used}
               onClick={() => place(i)}
