@@ -58,12 +58,15 @@
 }
 /* a phone on its side: the pad beside the mat */
 @media (max-height: 520px) and (min-width: 600px) {
-  .tour .fossil-measure-play { max-width: 640px; gap: 6px 14px; grid-template: "mat entry" 48px "mat pad" auto "move pad" 48px / minmax(0, 1fr) 270px; }
-  .tour .fossil-measure-play.is-stuck { grid-template: "mat entry" 48px "mat pad" auto / minmax(0, 1fr) 270px; }
+  .tour .fossil-measure-play { max-width: 640px; gap: 4px 14px; grid-template: "mat entry" 48px "mat pad" 48px "move pad" 48px / minmax(0, 1fr) 270px; }
+  /* the lesson leaves about 155 px here: use its padding too */
+  .tour .tl-exercise > .fossil-measure-play { margin-block: -8px; }
+  .tour .fossil-measure-play.is-stuck { grid-template: "mat entry" 48px "mat pad" 100px / minmax(0, 1fr) 270px; }
   .tour .fossil-measure-play.is-stuck .fossil-measure-move { display: none; }
   .tour .fossil-measure-move, .tour .fossil-measure-entry { margin-top: 0; }
   .tour .fossil-measure-arrow { flex: 1 1 0; min-height: 48px; }
   .tour .fossil-measure-display { height: 48px; line-height: 42px; max-width: none; }
+  .tour .fossil-measure-pad { gap: 4px 6px; }
   .tour .fossil-measure-erase, .tour .fossil-measure-key { min-height: 48px; }
   .tour .fossil-measure-teach { max-width: 300px; }
   .tour .fossil-measure-teach.is-demo { max-width: 240px; gap: 4px; }

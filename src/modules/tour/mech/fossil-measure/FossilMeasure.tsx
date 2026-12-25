@@ -49,14 +49,16 @@ export function FossilMeasureExercise({ payload, disabled, onDraft }: MechExerci
   useDraft(onDraft, typed === "" ? null : typed);
   const { items, ruler, span, mode } = payload;
   const { at, dragging, touched, step, handlers } = useRuler({ start: ruler.at, stops: stopsOf(payload), span, disabled: disabled || ruler.stuck });
-  const short = useLying() && !ruler.stuck;
+  const lying = useLying();
+  const short = lying && !ruler.stuck; // the arrows take their row from the mat
 
   const unit = MAT_W / span;
   const both = items.some((item) => item.row === "bottom");
-  const h = short ? 214 : 320;
-  const rulerH = short ? 78 : 92;
-  const rulerY = both ? (h - rulerH) / 2 : h - rulerH - 16;
-  const room = Math.min(both ? rulerY - 28 : rulerY - 24, 190);
+  const tall = lying ? 292 : 320;
+  const h = short ? 190 : tall;
+  const rulerH = short ? 72 : 92;
+  const rulerY = both ? (h - rulerH) / 2 : h - rulerH - (short ? 12 : 16);
+  const room = Math.min(rulerY - (short ? 18 : 26), 190);
   const centre = (row: "top" | "bottom") => (row === "top" ? (rulerY - 4) / 2 : (h + rulerY + rulerH + 6) / 2);
   const idle = ruler.stuck || touched ? "" : "fossil-measure-idle";
   const tug = () => {
