@@ -21,11 +21,11 @@
 
 /* name and living picture: which dinosaur is this? */
 .tour .fossil-build-tag {
-  position: absolute; left: 2.2cqw; top: 2.2cqw; width: 30cqw; padding: 0.6cqw 0.8cqw 1cqw; display: flex; flex-direction: column; align-items: center;
+  position: absolute; left: 1.8cqw; top: 1.8cqw; min-width: 27cqw; padding: 0.6cqw 1.6cqw 1cqw; display: flex; flex-direction: column; align-items: center;
   background: #fff6e0; color: var(--fb-ink); border: 2.5px solid var(--fb-ink); border-radius: 3.4cqw; box-shadow: 0 3px 0 rgba(10, 14, 50, 0.4);
 }
-.tour .fossil-build-tag svg { width: 19cqw; display: block; }
-.tour .fossil-build-tag b { font-size: max(11px, 3.4cqw); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
+.tour .fossil-build-tag svg { width: 15.5cqw; display: block; }
+.tour .fossil-build-tag b { font-size: max(9px, 3.4cqw); font-weight: 900; line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; }
 
 /* empty spots */
 .tour .fossil-build-spot { opacity: 0.92; transition: opacity 0.15s ease; }
@@ -95,7 +95,8 @@
 .tour .fossil-build-teach { width: min(100%, 270px); text-align: center; }
 .tour .fossil-build-fade { position: relative; }
 .tour .fossil-build-fade svg + svg { position: absolute; inset: 0; animation: fossil-build-cross 6s ease-in-out infinite; }
-.tour .fossil-build-fade svg:first-child { animation: fossil-build-cross 6s ease-in-out infinite reverse; animation-delay: 0s; }
+.tour .fossil-build-fade svg:first-child { animation: fossil-build-bones 6s ease-in-out infinite; }
+@keyframes fossil-build-bones { 0%, 34%, 100% { opacity: 1; } 46%, 86% { opacity: 0; } }
 @keyframes fossil-build-cross { 0%, 32% { opacity: 0; } 46%, 86% { opacity: 1; } 100% { opacity: 0; } }
 .tour .fossil-build-teach p { margin: 2px 0 0; font-size: 20px; font-weight: 900; line-height: 1.1; }
 .tour .fossil-build-teach span { display: block; font-size: 15px; font-weight: 800; opacity: 0.8; }
@@ -105,12 +106,17 @@
 /* landscape phone: tray beside the stand */
 @media (max-height: 520px) and (orientation: landscape) {
   .tour .fossil-build { flex-direction: row; align-items: center; gap: 10px; }
-  .tour .fossil-build-stage { flex: 1 1 60%; width: auto; }
-  .tour .fossil-build-tray, .tour .fossil-build[data-count] .fossil-build-tray { flex: 0 0 210px; grid-template-columns: repeat(3, 1fr); }
+  .tour .fossil-build { justify-content: center; }
+  .tour .fossil-build-stage { flex: 0 1 min(100% - 240px, (100dvh - 182px) * 1.6); width: auto; }
+  .tour .fossil-build-tray, .tour .fossil-build[data-count] .fossil-build-tray { flex: 0 0 230px; grid-template-columns: repeat(3, 1fr); }
   .tour .fossil-build[data-count="4"] .fossil-build-tray { grid-template-columns: repeat(2, 1fr); }
+  .tour .fossil-build[data-count="9"] .fossil-build-tray, .tour .fossil-build[data-count="10"] .fossil-build-tray { grid-template-columns: repeat(4, 1fr); padding: 4px; }
   .tour .fossil-build[data-count] .fossil-build-bone { height: 50px; }
   .tour .fossil-build[data-count="4"] .fossil-build-bone, .tour .fossil-build[data-count="5"] .fossil-build-bone, .tour .fossil-build[data-count="6"] .fossil-build-bone { height: 66px; }
-  .tour .fossil-build-demo { width: min(100%, 520px); }
+  .tour .fossil-build-demo { width: min(100%, 420px); }
+  .tour .fossil-build-demo .fossil-build-stage { flex: 0 1 180px; }
+  .tour .fossil-build-demo .fossil-build-tray { flex-basis: 180px !important; padding: 3px; gap: 3px; }
+  .tour .fossil-build-demo .fossil-build-bone { height: 48px !important; }
 }
 @media (min-width: 700px) and (min-height: 700px) {
   .tour .fossil-build { gap: 14px; }

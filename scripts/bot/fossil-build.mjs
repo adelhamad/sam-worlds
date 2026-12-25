@@ -7,4 +7,6 @@ export async function solve(q, p, { tid, sleep }) {
     await tid(`fossil-build-spot-${spot}`);
     await sleep(120);
   }
+  // The last bone settles, the skeleton stands up, then the puzzle submits itself.
+  await sleep(1900);
 }

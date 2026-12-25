@@ -12,7 +12,7 @@ import type { Build, BuildSetup } from "./useBuild";
 import "./fossil-build.css";
 
 /** Edge and inside widths of an empty spot: a tight outline of the bone, or a plain soft patch. */
-const SPOT_LOOK = { outline: [5.5, 1.5], plain: [15, 11.5] } as const;
+const SPOT_LOOK = { outline: [5.5, 1.5], plain: [11.5, 8.5] } as const;
 
 function EmptySpot({ species, spot, plain, hot }: { species: SpeciesId; spot: BoneId; plain: boolean; hot: boolean }) {
   const prims = primsOf(species, spot);
@@ -76,8 +76,10 @@ function Skeleton({ setup, build, plain }: Pick<BoardProps, "setup" | "build" | 
       </g>
     );
   };
-  const own = partsOf(species);
-  return <>{PAINT_ORDER.filter((bone) => own.includes(bone)).map(paint)}</>;
+  const own = PAINT_ORDER.filter((bone) => partsOf(species).includes(bone));
+  // The empty place of a neck would hide between skull and shoulder: show it on top.
+  const onTop = (bone: BoneId) => bone === "neck" && spots.includes(bone) && !placed[bone];
+  return <>{[...own.filter((bone) => !onTop(bone)), ...own.filter(onTop)].map(paint)}</>;
 }
 
 function SpotButton({ setup, build, spot, nth, disabled }: { setup: BuildSetup; build: Build; spot: BoneId; nth: number; disabled: boolean }) {

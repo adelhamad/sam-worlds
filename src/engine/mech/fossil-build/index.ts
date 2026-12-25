@@ -31,6 +31,9 @@ export const serialiseBuild = (spots: BoneId[], at: (spot: BoneId) => LooseBone 
 const MEAT: SpeciesId[] = ["trex", "velociraptor", "spinosaurus"];
 /** Walk on all fours: front legs like pillars instead of arms with hands. */
 const PILLARS: SpeciesId[] = ["triceratops", "stegosaurus", "brachiosaurus", "ankylosaurus"];
+/** Necks hidden between skull and shoulder: they always stay on the stand. */
+const NO_NECK: SpeciesId[] = ["triceratops", "ankylosaurus"];
+const looseParts = (species: SpeciesId): BoneId[] => partsOf(species).filter((bone) => bone !== "neck" || !NO_NECK.includes(species));
 const ODD_TAILS: SpeciesId[] = ["stegosaurus", "ankylosaurus"];
 
 /** Is `other`'s bone plainly different from the one `species` has? Only then may it lie in the tray. */
@@ -47,16 +50,16 @@ function clearlyForeign(species: SpeciesId, { species: other, bone }: LooseBone)
 }
 
 function chooseSpots({ level, difficulty, easier, rng }: BuildEnv, species: SpeciesId): BoneId[] {
-  const all = partsOf(species);
+  const all = looseParts(species);
   let chosen: BoneId[];
   if (level === 1) {
     // Big bones only: tiny arms wait for level 2.
     const smallArms = MEAT.includes(species);
-    const others = (["ribs", "leg", "tail", "neck", "arm"] as BoneId[]).filter((bone) => bone !== "arm" || !smallArms);
+    const others = (["ribs", "leg", "tail", "neck", "arm"] as BoneId[]).filter((bone) => all.includes(bone) && (bone !== "arm" || !smallArms));
     chosen = easier && rng() < 0.5 ? ["skull", "ribs", "leg", "tail"] : ["skull", ...shuffle(rng, others).slice(0, 3)];
   } else {
     const [few, many] = SIZES[level];
-    const count = !easier && rng() < 0.25 + difficulty * 0.5 ? many : few;
+    const count = Math.min(all.length, !easier && rng() < 0.25 + difficulty * 0.5 ? many : few);
     // The skull always comes off when a second one may lie in the tray.
     const rest = shuffle(rng, all.filter((bone) => bone !== "skull"));
     chosen = level > 2 ? ["skull", ...rest.slice(0, count - 1)] : shuffle(rng, all).slice(0, count);
@@ -122,7 +125,7 @@ export const fossilBuild: Mechanic<FossilBuildPayload> = {
     if (extras.length < fewExtras || extras.length > manyExtras) problems.push(`${extras.length} extra bones`);
     if (tray.length !== spots.length + extras.length) problems.push("tray does not hold spots + extras");
     if (new Set(tray.map(nameOf)).size !== tray.length) problems.push("the same bone twice");
-    if (spots.some((spot) => !partsOf(species).includes(spot))) problems.push("a spot this dinosaur does not have");
+    if (spots.some((spot) => !looseParts(species).includes(spot))) problems.push("a spot this dinosaur does not offer");
     extras.filter((loose) => !clearlyForeign(species, loose)).forEach((loose) => problems.push(`${nameOf(loose)} looks too much like ${species}`));
     // Solve it: a spot takes the bone of its kind from this dinosaur; exactly one must fit.
     const fits = spots.map((spot) => tray.filter((loose) => loose.bone === spot && loose.species === species));
