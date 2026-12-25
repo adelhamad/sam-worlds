@@ -8,7 +8,7 @@ import { HOME } from "../../strings/home";
 import { pogoVoice } from "../../engine/feedback/pogoVoice";
 import { TOUR } from "../../strings/tour";
 import { CourseEmblem } from "../tour/CourseEmblem";
-import { Pogo, PogoTap } from "../tour/Pogo";
+import { Pogo, PogoTap, PogoWardrobe } from "../tour/Pogo";
 import { usePogoPoke } from "../tour/usePogoPoke";
 import { Glyph, Icon } from "../icons/Icon";
 import { useMedia } from "./hooks";
@@ -85,9 +85,11 @@ export function PogoCard({ action, line, celebrate }: PogoCardProps) {
     <section ref={live} data-anim="" className="home-card home-hero pogo-say-right home-rise" style={{ "--i": 1 } as React.CSSProperties}>
       <span className="home-hero-glow" aria-hidden="true" />
       <HeroSky />
-      <PogoTap className="home-hero-pogo" poke={poke} label={TOUR.tapPogo}>
-        <Pogo mood={poke.mood ?? mood ?? "talk"} size={wide ? 172 : 124} replayKey={celebrate || undefined} />
-      </PogoTap>
+      <PogoWardrobe course={action.course?.id}>
+        <PogoTap className="home-hero-pogo" poke={poke} label={TOUR.tapPogo}>
+          <Pogo mood={poke.mood ?? mood ?? "talk"} size={wide ? 172 : 124} replayKey={celebrate || undefined} />
+        </PogoTap>
+      </PogoWardrobe>
       <div key={line.text} className="pogo-bubble home-hero-bubble">
         <span className="pogo-bubble-text">{line.text}</span>
       </div>
