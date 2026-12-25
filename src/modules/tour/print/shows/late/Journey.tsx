@@ -14,6 +14,7 @@ import { flatSound } from "../../art2d/flatSound";
 import { PLASTIC, type ViewOptions } from "../../three/api";
 import { Arrow, Mark, Pin, Tag } from "../kit/art";
 import { StageCanvas, type StageBox } from "../kit/StageCanvas";
+import type { Cast } from "../kit/take";
 import { useFilm, type Film, type FilmPlan } from "../kit/useFilm";
 import { Sheet } from "./bits";
 import { coarse, patches } from "./skin";
@@ -24,7 +25,7 @@ const PRINTER: ViewOptions = { frame: 60, set: "printer", orbit: false };
 const TALL = 42;
 const SPEC: PieceSpec = { piece: "knight", tall: TALL, wide: 27, neck: "thick", base: "flat" };
 const KNIGHT = pieceSolids(SPEC);
-const SKIN = coarse(KNIGHT, 3.6);
+const SKIN = coarse(KNIGHT, TALL);
 const SMALL: PieceSpec = { ...SPEC, tall: 29, wide: 16 };
 const TRIES = [
   { id: "one", solids: pieceSolids(SMALL, { flaw: "thin-neck" }), color: PLASTIC.coral },
@@ -80,12 +81,12 @@ const FILM: FilmPlan<Art> = {
       void v.lookAt("hero", 0);
     },
     again: async ({ v, cast, wait, show, loop, still }) => {
-      cast({});
+      // The good one comes first in the cast: the sparks fly from there.
+      cast(Object.fromEntries(TRIES.map(({ id, solids, color }, i): [string, Cast[string]] => [id, [solids, { color, at: [tryAt(i)[0], 0, 70] }]]).reverse()));
       void v.lookAt("front", 400);
       await wait(400);
-      for (const [i, { id, solids, color }] of TRIES.entries()) {
+      for (const [i, { id }] of TRIES.entries()) {
         const [x, y, z] = tryAt(i);
-        v.setModel(id, solids, { color, at: [x, y, 70] });
         await v.moveModel(id, [x, y, z], 430);
         tourSfx.place();
         if (i < 2) v.shake(id);
@@ -153,7 +154,7 @@ function Doors({ film }: { film: Film<Art> }) {
             }}
           >
             <span className="pl-lt-door-in"><ChessPiece type="N" fit /></span>
-            <span className="pl-lt-door-leaf"><Icon name={icon} size="46%" /><b>{T.ways[id]}</b><i /></span>
+            <span className="pl-lt-door-leaf"><Icon name={icon} size={84} /><b>{T.ways[id]}</b><i /></span>
           </button>
         );
       })}

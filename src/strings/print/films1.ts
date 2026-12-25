@@ -67,4 +67,25 @@ export const FILMS1 = {
     snap: "Swipe across the posts",
     name: "supports",
   },
+  doctor: {
+    label: "Prints that came out funny, and two towers with thin hairs between them",
+    lens: "Move the lens",
+    dial: "Heat of the nozzle",
+    steps: ["Look", "Think", "Change one", "Try again"],
+  },
+  stick: {
+    label: "The first layer on the plate",
+    first: "first layer",
+    cold: "plate 20°",
+    slide: "Heat of the plate",
+    height: "Height of the nozzle",
+  },
+  heat: {
+    label: "Plastic that is hot, cold, or printed too fast",
+    warm: "warm",
+    cold: "cold",
+    pull: "Pull the tower up",
+    dial: "Heat of the nozzle",
+    turbo: "Turbo",
+  },
 } as const;

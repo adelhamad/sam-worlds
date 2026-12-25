@@ -17,7 +17,7 @@ import { Sheet, Span, Stepper, Swipe } from "./bits";
 import { FitLens } from "./FitLens";
 
 const T = FILMS2.fit;
-const OPTIONS: ViewOptions = { frame: 25, focus: 17, orbit: false };
+const OPTIONS: ViewOptions = { frame: 26, focus: 21, orbit: false };
 const TOP = 13;
 const UP = 21;
 /** A square block with a round hole: a ring, and four bars that fill the corners. */
@@ -115,6 +115,7 @@ const FILM: FilmPlan<Art> = {
 
 /** The peg goes where the finger goes — until it meets the block. */
 function PushPeg({ film, box }: { film: Film<Art>; box: StageBox }) {
+  const { art } = film;
   const from = useRef<{ y: number; peg: number } | null>(null);
   const { k } = box.at([0, 0, UP]);
   const put = (peg: number) => {
@@ -136,7 +137,7 @@ function PushPeg({ film, box }: { film: Film<Art>; box: StageBox }) {
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); from.current = { y: e.clientY, peg: film.now().peg }; }} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
         onKeyDown={(e) => { if (e.key === "ArrowDown" || e.key === "Enter") put(film.now().peg - 4); }}
       />
-      <Pin at={box.at([0, 0, UP + 21])} hold="foot"><span className="pl-lt-press-down"><Swipe way="down" /></span></Pin>
+      <Pin at={box.at([0, 0, art.peg + 16])} dx={58}><span className="pl-lt-press-down"><Swipe way="down" /></span></Pin>
     </>
   );
 }

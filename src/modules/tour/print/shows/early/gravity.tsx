@@ -10,7 +10,7 @@ import { PLASTIC, type PrintViewHandle, type ViewOptions } from "../../three/api
 import { Arrow, Mark, Pin } from "../kit/art";
 import { HoldPrint } from "../kit/HoldPrint";
 import { StageCanvas } from "../kit/StageCanvas";
-import type { Take } from "../kit/take";
+import type { Cast, Take } from "../kit/take";
 import { useFilm, type Film, type FilmPlan } from "../kit/useFilm";
 import { noodle, partOf } from "./noodles";
 import "./gravity.css";
@@ -24,13 +24,15 @@ const box = (x: number, z: number, w: number, d: number, h: number, y = 0): Soli
 const ROBOT: Solid[] = [
   box(-4.5, 0, 6.5, 9, 9), box(4.5, 0, 6.5, 9, 9), box(0, 8.9, 18, 11, 13), box(-11.4, 0, 4.6, 6, 20.5), box(0, 21.8, 7, 6, 2.5),
   box(0, 24.2, 15, 11, 10), box(0, 34, 2, 2, 2.5), { kind: "ball", at: [0, 0, 37.4], r: 1.8 },
-  { kind: "ball", at: [-3.4, -5.6, 29.8], r: 1.7 }, { kind: "ball", at: [3.4, -5.6, 29.8], r: 1.7 }, box(0, 25.8, 7, 1, 1.3, -5.7),
 ];
+const EYES: Solid[] = [-3.4, 3.4].map((x) => ({ kind: "ball", at: [x, -5.2, 30], r: 2.2 }));
+const FACE: Solid[] = [...[-3, 3.8].map((x): Solid => ({ kind: "ball", at: [x, -6.8, 30], r: 1.1 })), box(0, 25.8, 7, 1, 1.4, -5.7)];
 const HIGH = 39;
 const ARM_Z = 16;
 const ARM: Solid[] = [box(17, ARM_Z, 17, 6, 5)];
 const DREAM = { ghost: true, color: PLASTIC.sky } as const;
 const LOOK = { color: PLASTIC.sky } as const;
+const BODY: Cast = { robot: [ROBOT, LOOK], eyes: [EYES, { color: PLASTIC.white, layer: 0 }], face: [FACE, { color: PLASTIC.night, layer: 0 }] };
 const NOODLES = [11, 13.5, 16, 18.5, 21, 23.5].map((x, i) => noodle(i + 3, [x, (i % 3) - 1, ARM_Z + 1 + (i % 2)], 8));
 const LOOSE = Array.from({ length: 5 }, (_, i) => noodle(i + 40, [13 + i * 2.5, i - 2, 3 + i], 11));
 
@@ -81,20 +83,20 @@ const FILM: FilmPlan<Art> = {
   art: { shown: 0, held: null },
   scenes: {
     arm: async ({ v, cast }) => {
-      cast({ robot: [ROBOT, LOOK], arm: [ARM, DREAM] });
+      cast({ ...BODY, arm: [ARM, DREAM] });
       v.setCut(0);
       void v.lookAt("hero", 0);
       await v.setNozzle([0, 0, 0.5], 0);
     },
     spaghetti: async ({ v, cast, loop, wait }) => {
-      cast({ robot: [ROBOT, LOOK] });
+      cast(BODY);
       growNoodles(v, 1);
       void v.lookAt("hero", 400);
       LOOSE.forEach((line, i) => void v.drawLine(`m${i}`, line, 500 + i * 160, PLASTIC.sky));
       tourSfx.bonk();
       await loop(async () => {
         await wait(1500);
-        v.shake("robot");
+        for (const id of Object.keys(BODY)) v.hop(id);
       });
     },
     rule: async (take) => {
@@ -143,7 +145,7 @@ const FILM: FilmPlan<Art> = {
     },
   },
   after: {
-    arm: ({ v }) => { v.shake("robot"); void v.setNozzle(null); },
+    arm: ({ v }) => { for (const id of Object.keys(BODY)) v.hop(id); void v.setNozzle(null); },
     find: async (take) => {
       const { v, wait, show } = take;
       show({ held: null });
