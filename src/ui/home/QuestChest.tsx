@@ -24,7 +24,13 @@ export function ChestArt({ open }: { open: boolean }) {
           <circle cx="50" cy="38" r="6" fill="#fff6cf" />
         </>
       ) : (
-        <path d="M 16 50 L 16 40 Q 16 22 50 22 Q 84 22 84 40 L 84 50 Z" fill="#cf7c34" stroke={LINE} strokeWidth="5" strokeLinejoin="round" />
+        <>
+          <path d="M 22 50 L 78 50" stroke="#fff3b8" strokeWidth="9" className="qchest-light" />
+          <g className="qchest-lid">
+            <path d="M 16 50 L 16 40 Q 16 22 50 22 Q 84 22 84 40 L 84 50 Z" fill="#cf7c34" stroke={LINE} strokeWidth="5" strokeLinejoin="round" />
+            <path d="M 27 36 Q 33 30 44 29" fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth="4" strokeLinecap="round" />
+          </g>
+        </>
       )}
       <path d="M 24 76 L 24 80" stroke="rgba(255,255,255,0.5)" strokeWidth="4" strokeLinecap="round" />
     </svg>
@@ -46,7 +52,10 @@ export function QuestChest({ collected, ready, opened, daysDone, onOpen }: Quest
   const slots = Array.from({ length: QUESTS_PER_DAY }, (_, i) => i < collected || opened);
   const body = (
     <>
-      <span className="qchest-art"><ChestArt open={opened} /></span>
+      <span className="qchest-art">
+        <ChestArt open={opened} />
+        {ready && [1, 2, 3].map((i) => <span key={i} className={`qchest-spark is-${i}`} aria-hidden="true"><Icon name="dust" size={14} /></span>)}
+      </span>
       <span className="qchest-text">
         <span className="qchest-title">{text}</span>
         <span className="qchest-slots" aria-hidden="true">
