@@ -1,6 +1,6 @@
 // Pogo's moods as data: which eyes, mouth, brows, antenna and props each one
 // draws. The drawing lives in PogoArt.tsx / PogoFace.tsx / PogoProps.tsx, the
-// motion in pogo.css and pogo-moods.css.
+// motion in pogo.css, pogo-moods.css, pogo-arc.css, pogo-live.css and pogo-acts.css.
 
 export type PogoMood =
   | "idle" // breathing, blinking, antenna sway
@@ -28,7 +28,11 @@ export type PogoMood =
   | "giggle" // tapped: squeezed-shut eyes, belly laugh
   | "beckon" // the child has been still a while: a small wave down at the puzzle
   | "twirl" // combo of 5: turns all the way round
-  | "flip"; // combo of 8: a big jump with a flip
+  | "flip" // combo of 8: a big jump with a flip
+  // acting, for the adventure courses (pogo-acts.css)
+  | "dig" // bent over the sand, scooping with both mittens
+  | "sneak" // on tiptoe, paws up, eyes going sideways
+  | "hero"; // chest out, one mitten to the sky, cape in the wind
 
 export type Eyes = "open" | "arc" | "shut" | "squeeze" | "dizzy" | "star";
 export type MouthKind =
@@ -61,6 +65,10 @@ export interface Pose {
   /** A puff of breath (the "phew"). */
   puff?: boolean;
   hand?: HandKind;
+  /** A heap of sand at his feet with clods flying off it. */
+  dirt?: boolean;
+  /** A hero's cape, unless the outfit already has something on his back. */
+  cape?: boolean;
 }
 
 export const POSES: Record<PogoMood, Pose> = {
@@ -88,6 +96,9 @@ export const POSES: Record<PogoMood, Pose> = {
   beckon: { eyes: "open", mouth: "open", antenna: "curve", brows: "soft" },
   twirl: { eyes: "arc", mouth: "open", antenna: "curve", sparkles: true },
   flip: { eyes: "arc", mouth: "grin", antenna: "straight", sparkles: true, party: true },
+  dig: { eyes: "open", mouth: "tongue", antenna: "curve", brows: "firm", dirt: true },
+  sneak: { eyes: "open", mouth: "smug", antenna: "curl", brows: "ask" },
+  hero: { eyes: "open", mouth: "grin", antenna: "straight", brows: "bold", sparkles: true, cape: true },
 };
 
 /** Stalk path from the head (120,60) and where its bulb ends up. */
@@ -96,6 +107,14 @@ export const ANTENNAS: Record<AntennaKind, { d: string; x: number; y: number }> 
   straight: { d: "M120 60 L120 32", x: 120, y: 21 },
   curl: { d: "M120 60 L120 52 C120 41 138 41 138 28 C138 15 121 10 112 19", x: 108, y: 23 },
   droop: { d: "M120 60 C120 42 99 37 85 49", x: 81, y: 53 },
+};
+
+/** The same four, starting at the top of a hat (120,41) instead of the head. */
+export const HAT_ANTENNAS: Record<AntennaKind, { d: string; x: number; y: number }> = {
+  curve: { d: "M120 41 C119 32 124 24 133 18", x: 137, y: 15 },
+  straight: { d: "M120 41 L120 23", x: 120, y: 12 },
+  curl: { d: "M120 41 C120 31 137 32 137 21 C137 10 121 5 112 13", x: 108, y: 17 },
+  droop: { d: "M120 41 C120 24 95 19 79 33", x: 75, y: 38 },
 };
 
 export const INK = "#24104f";
