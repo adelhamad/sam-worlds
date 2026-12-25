@@ -13,6 +13,7 @@ import { HandLegend } from "./HandLegend";
 import { parseTime } from "./tickClock";
 import { ArrowGlyph } from "./TickGlyphs";
 import "./tick.css";
+import "./tickFx.css";
 
 const T = TICK.exercise.teach;
 

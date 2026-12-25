@@ -3,8 +3,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { buildAnswer } from "../../../engine/tour/answers";
 import type { BuildPayload } from "../../../engine/tour/types";
 import { Flag } from "../../../ui/tour/Flag";
+import { tossFrames, useDeal } from "../kit/motion";
 import { Outline } from "./Outline";
 import { reducedMotion, tourSound, useDraft, type WidgetProps } from "./shared";
+import "./widgetFx.css";
 
 /** A run of one placed tile's letters inside one word of the answer line. */
 interface Seg {
@@ -65,6 +67,7 @@ export function BuildExercise({ payload, disabled, onDraft }: WidgetProps<BuildP
   /** Indices into `tiles`, in the order they were placed (duplicates are distinct tiles). */
   const [placed, setPlaced] = useState<number[]>([]);
   const root = useRef<HTMLDivElement>(null);
+  const deal = useDeal();
   const flight = useRef<Flight | null>(null);
   useDraft(onDraft, placed.length > 0 ? buildAnswer(placed.map((i) => tiles[i])) : null);
 
@@ -79,11 +82,8 @@ export function BuildExercise({ payload, disabled, onDraft }: WidgetProps<BuildP
       const dx = move.from.left + move.from.width / 2 - (now.left + now.width / 2);
       const dy = move.from.top + move.from.height / 2 - (now.top + now.height / 2);
       el.animate(
-        [
-          { transform: `translate(${dx}px, ${dy}px) scale(1.06)`, zIndex: 3 },
-          { transform: "translate(0, 0) scale(1)", zIndex: 3 },
-        ],
-        { duration: 240, easing: "cubic-bezier(0.2, 1.25, 0.4, 1)" },
+        tossFrames(dx, dy),
+        { duration: 380 },
       );
     });
   }, [placed]);
@@ -104,7 +104,7 @@ export function BuildExercise({ payload, disabled, onDraft }: WidgetProps<BuildP
 
   const rows = pour(words, placed, tiles);
   return (
-    <div className="tx tx-build" ref={root}>
+    <div className={`tx tx-build ${deal}`} ref={root}>
       <div className="tx-hero">
         {payload.from === "flag" ? <Flag code={payload.code} size={88} /> : <Outline code={payload.code} size={120} />}
       </div>
@@ -139,6 +139,7 @@ export function BuildExercise({ payload, disabled, onDraft }: WidgetProps<BuildP
               key={i}
               type="button"
               className={`ttile tx-build-tile ${used ? "is-placed" : ""}`}
+              style={{ "--i": i } as React.CSSProperties}
               data-bank-tile={i}
               data-testid={`build-tile-${i}`}
               disabled={disabled || used}

@@ -5,6 +5,9 @@ import { pairsAnswer, pairsMiss } from "../../../engine/tour/answers";
 import { countryName } from "../../../engine/tour/countries";
 import type { PairsPayload } from "../../../engine/tour/types";
 import { Flag } from "../../../ui/tour/Flag";
+import { useDeal } from "../kit/motion";
+import { Sparks } from "../kit/Sparks";
+import { useSparks } from "../kit/useSparks";
 import { Outline } from "./Outline";
 import { tourSound, useTimers, type WidgetProps } from "./shared";
 
@@ -23,6 +26,9 @@ export function PairsExercise({ payload, disabled, onSubmit }: WidgetProps<Pairs
   const [matched, setMatched] = useState<Record<string, "right" | "done">>({});
   const [miss, setMiss] = useState<{ l: string; r: string } | null>(null);
   const later = useTimers();
+  const deal = useDeal();
+  const board = useRef<HTMLDivElement>(null);
+  const { sparks, strike } = useSparks(board);
   const submit = useRef(onSubmit);
   useEffect(() => {
     submit.current = onSubmit;
@@ -40,6 +46,7 @@ export function PairsExercise({ payload, disabled, onSubmit }: WidgetProps<Pairs
       return;
     }
     tourSound.match();
+    strike(`L-${l}`, `R-${r}`);
     const next = { ...matched, [l]: "right" as const };
     setMatched(next);
     later(() => setMatched((now) => ({ ...now, [l]: "done" })), POP_MS);
@@ -67,11 +74,13 @@ export function PairsExercise({ payload, disabled, onSubmit }: WidgetProps<Pairs
 
   const column = (side: Side, codes: string[]) => (
     <div className={`tx-pairs-col tx-pairs-${side === "L" ? "left" : "right"}`}>
-      {codes.map((code) => (
+      {codes.map((code, i) => (
         <button
           key={code}
           type="button"
           className={`ttile tx-pair-card ${stateOf(side, code)}`}
+          style={{ "--i": side === "L" ? i : i + 1.5 } as React.CSSProperties}
+          data-link={`${side}-${code}`}
           aria-pressed={sel?.side === side && sel.code === code}
           disabled={disabled || Boolean(matched[code])}
           data-testid={`pair-${side}-${code}`}
@@ -86,9 +95,10 @@ export function PairsExercise({ payload, disabled, onSubmit }: WidgetProps<Pairs
   );
 
   return (
-    <div className="tx tx-pairs" style={{ "--rows": Math.max(payload.left.length, payload.right.length) } as React.CSSProperties}>
+    <div ref={board} className={`tx tx-pairs ${deal}`} style={{ "--rows": Math.max(payload.left.length, payload.right.length) } as React.CSSProperties}>
       {column("L", payload.left)}
       {column("R", payload.right)}
+      <Sparks sparks={sparks} />
     </div>
   );
 }

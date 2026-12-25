@@ -17,6 +17,7 @@ import { timeOf } from "./tickClock";
 import { overlayFor } from "./tickOverlay";
 import { useTickDemo } from "./useTickDemo";
 import "./tick.css";
+import "./tickFx.css";
 
 const M = TICK.meet;
 

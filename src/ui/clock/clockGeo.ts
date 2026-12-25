@@ -21,6 +21,9 @@ export const FACE = {
   tickMinor: "#c4b493",
   tickMajor: "#4b4180",
   cap: "#ffd166",
+  ink: "#16123a",
+  /** Behind a number the hand has just passed. */
+  glow: "#ffd54f",
   wedge: "rgba(255, 106, 77, 0.26)",
   litTick: MINUTE_COLOR,
   font: "'Nunito Variable', Nunito, 'Trebuchet MS', system-ui, sans-serif",
@@ -80,3 +83,9 @@ export const RING_MINUTES = Array.from({ length: 11 }, (_, i) => (i + 1) * 5);
 
 /** Clocks smaller than this (px) drop the minute ticks and show 12, 3, 6, 9 only. */
 export const SMALL_CLOCK = 90;
+
+/** Minute of the day (0 = midnight) for a dial time: 7 to 11 are mornings, 12 to 6 afternoons. */
+export function daytimeOf(dialMinutes: number): number {
+  const m = mod(dialMinutes, 720);
+  return m < 420 ? m + 720 : m;
+}

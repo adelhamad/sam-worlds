@@ -14,6 +14,7 @@ import { useCompact } from "../lesson/useCompact";
 import { KitArtView } from "./KitArtView";
 import "../../../ui/tour/tour-base.css";
 import "./kitMeet.css";
+import "./kitMeetFx.css";
 
 const S = TOUR.kit;
 
@@ -21,6 +22,17 @@ export interface KitMeetProps {
   slides: KitSlide[];
   /** Called when the child taps the start button. */
   onStart: () => void;
+}
+
+/** Three drawn sparkles that twinkle around the badge. */
+function Twinkles() {
+  return (
+    <span className="kx-meet-twinkles" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <svg key={i} viewBox="-12 -12 24 24" className={`is-${i}`}><path d="M0-11 2.6-2.6 11 0 2.6 2.6 0 11-2.6 2.6-11 0-2.6-2.6Z" /></svg>
+      ))}
+    </span>
+  );
 }
 
 /** Pogo is the picture when a slide has none: a size up. */
@@ -62,6 +74,7 @@ export function KitMeet({ slides, onStart }: KitMeetProps) {
         <>
           <PogoSay mood={index === 0 ? "wave" : undefined} size={pogoSize(compact, Boolean(slide.art))} text={slide.title} />
           <div key={index} className={`kx-meet-slide ${slide.art ? "" : "is-plain"}`}>
+            {slide.art && <Twinkles />}
             {slide.art && (
               <button
                 type="button"
@@ -71,6 +84,8 @@ export function KitMeet({ slides, onStart }: KitMeetProps) {
                 data-testid="kit-meet-emoji"
               >
                 <span className="kx-meet-glow" aria-hidden="true" />
+                <span className="kx-meet-rim" aria-hidden="true" />
+                <span className="kx-meet-orbit" aria-hidden="true"><i /><i /><i /></span>
                 <span key={boing} className={`kx-meet-art ${slide.art.kind === "clock" ? "is-clock" : ""} ${boing > 0 ? "is-boing" : ""}`}>
                   <KitArtView art={slide.art} spot="badge" />
                 </span>

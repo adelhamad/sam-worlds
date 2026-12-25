@@ -5,10 +5,12 @@ import { TOUR } from "../../../strings/tour";
 import { tourSound, useDraft, type WidgetProps } from "../exercises/shared";
 import { KitCard } from "./KitCard";
 import { groupFit } from "./fit";
+import { useDeal } from "./motion";
 
 export function KitPick({ payload, disabled, onDraft }: WidgetProps<KitPickPayload>) {
   const [picked, setPicked] = useState<string | null>(null);
   useDraft(onDraft, picked);
+  const deal = useDeal();
   const list = payload.layout === "list";
   const fit = groupFit(payload.options.map((item) => item.label));
 
@@ -19,7 +21,7 @@ export function KitPick({ payload, disabled, onDraft }: WidgetProps<KitPickPaylo
   };
 
   return (
-    <div className={`tx kx kx-pick ${list ? "is-list" : "is-grid"}`}>
+    <div className={`tx kx kx-pick ${list ? "is-list" : "is-grid"} ${deal}`}>
       {payload.hero && <KitCard item={payload.hero} shape="hero" className="kx-hero" />}
       <p className="kx-help">{TOUR.kit.pickHelp}</p>
       <div className={list ? "kx-pick-list" : "kx-pick-grid"}>

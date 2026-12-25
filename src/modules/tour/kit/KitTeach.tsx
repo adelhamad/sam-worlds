@@ -14,6 +14,7 @@ import { KitCard } from "./KitCard";
 import { KitItems } from "./KitItems";
 import { byId, parseMiss, parseOrder, parseSort } from "./parse";
 import "./kit.css";
+import "./kitFx.css";
 import "./kitTeach.css";
 
 const S = TOUR.kit;

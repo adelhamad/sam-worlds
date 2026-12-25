@@ -3,17 +3,23 @@
 // RUNNING TOTAL of minutes (see tickClock.ts) and gets every snapped change.
 // The root carries `data-time` (timeKey of what it shows); in DEV a bot can set
 // it without a drag: `el.dispatchEvent(new CustomEvent("tick-set", { detail: { hour, minute } }))`.
-import { useEffect, useRef, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { timeKey } from "../../../engine/tick/clock";
 import type { TickStep } from "../../../engine/tick/types";
 import { TICK } from "../../../strings/tick";
 import { ClockArt, type ClockOverlay, type HandName } from "../../../ui/clock/ClockArt";
+import { daytimeOf } from "../../../ui/clock/clockGeo";
+import { ClockSky } from "../../../ui/clock/ClockSky";
 import { PlusMinusGlyph } from "./TickGlyphs";
 import { crossSound, handDegs, nearestTotal, timeOf } from "./tickClock";
 import { useClockDrag } from "./useClockDrag";
+import { useHandSpring } from "./useHandSpring";
 import { useHold } from "./useHold";
 
 const S = TICK.exercise;
+
+/** The hands are quick, but still heavy, under a finger. */
+const DRAG_GLIDE = 130;
 
 export type MoveHow = "drag" | "button" | "dev";
 
@@ -100,10 +106,15 @@ export function HandClock(props: HandClockProps) {
 
   const time = timeOf(total);
   const key = timeKey(time);
-  const deg = handDegs(total, spin);
   const grip: HandName = step === 60 ? "hour" : "minute";
+  const svg = useRef<SVGSVGElement>(null);
+  const deg = useHandSpring(svg, { target: handDegs(total, spin), glide: drag.dragging ? DRAG_GLIDE : glide, leader: grip });
+  // Whole turns carry on through the day, from wherever the clock started.
+  const [dayShift] = useState(() => daytimeOf(total) - total);
   return (
     <div ref={root} className={`tk-hand ${disabled ? "is-disabled" : ""} ${className}`} data-testid={testId} data-time={key}>
+      <div className="tk-stage">
+      <ClockSky minute={total + dayShift} />
       <div
         className={`tk-hand-face ${drag.dragging ? "is-dragging" : ""}`} onPointerDown={drag.onPointerDown} onKeyDown={onKey}
         tabIndex={disabled ? -1 : 0} role="slider" aria-label={S.clockSet(key)} aria-valuetext={key}
@@ -111,8 +122,9 @@ export function HandClock(props: HandClockProps) {
       >
         <ClockArt
           hourDeg={deg.hour} minuteDeg={deg.minute} numbers="all" small={false} overlay={overlay} pulse={pulse}
-          grip={disabled ? null : grip} glide={drag.dragging ? 0 : glide} label={S.clock(key)}
+          grip={disabled ? null : grip} label={S.clock(key)} svgRef={svg}
         />
+      </div>
       </div>
       {digital && <output className="tk-digital" data-testid="tick-digital">{key}</output>}
       {buttons && (
