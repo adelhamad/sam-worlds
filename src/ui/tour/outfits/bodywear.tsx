@@ -4,21 +4,22 @@
 import { Pivot } from "../PogoFace";
 import type { PogoPaint } from "../PogoProps";
 
-/** The raised coat collar of a secret agent. */
+/** The raised collar of a secret agent's coat: two stiff wings standing up past
+    his cheeks, over a buttoned coat. */
 export function CoatAndCollar({ paint }: { paint: PogoPaint }) {
   return (
     <g className="pgo-coat">
       <g clipPath={paint.bodyClip}>
-        <path d="M40 158 Q80 182 120 184 Q160 182 200 158 V216 H40 Z" fill="#d9ae72" />
-        <path d="M120 184 V214" stroke="#94672f" strokeWidth={2.6} />
-        <path d="M46 203 Q120 218 194 203" fill="none" stroke="#7c5223" strokeWidth={6} />
-        <circle cx={108} cy={199} r={3} fill="#7c5223" /><circle cx={132} cy={199} r={3} fill="#7c5223" />
+        <path d="M40 152 Q80 178 120 190 Q160 178 200 152 V216 H40 Z" fill="#c4935a" />
+        <path d="M120 190 V214" stroke="#7c5223" strokeWidth={2.6} />
+        <circle cx={110} cy={203} r={3} fill="#5f3c17" /><circle cx={130} cy={203} r={3} fill="#5f3c17" />
       </g>
-      <g fill="#ecc78e" stroke="#94672f" strokeWidth={2.4} strokeLinejoin="round">
-        <path d="M42 138 Q56 154 78 163 Q100 172 119 184 L98 202 Q62 190 45 170 Z" />
-        <path d="M198 138 Q184 154 162 163 Q140 172 121 184 L142 202 Q178 190 195 170 Z" />
-      </g>
-      <path d="M50 152 Q60 164 84 173 M190 152 Q180 164 156 173" fill="none" stroke="#fff0d2" strokeWidth={3} strokeLinecap="round" opacity={0.75} />
+      {[1, -1].map((side) => (
+        <g key={side} transform={side === 1 ? undefined : "translate(240 0) scale(-1 1)"} strokeLinejoin="round">
+          <path d="M37 125 Q50 126 63 134 Q67 152 86 165 Q103 175 118 188 L101 200 L93 189 Q62 182 46 168 Q37 148 37 125 Z" fill="#efcf9a" stroke="#7c5223" strokeWidth={2.6} />
+          <path d="M43 131 Q52 132 58 137 M72 164 Q86 174 100 183" fill="none" stroke="#fff3da" strokeWidth={3} strokeLinecap="round" opacity={0.8} />
+        </g>
+      ))}
     </g>
   );
 }

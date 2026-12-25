@@ -59,12 +59,12 @@ export function Fedora() {
 export function SmallCrown() {
   return (
     <g className="pgo-hat" strokeLinejoin="round">
-      <path d="M91 61 L87 37 L104 48 L120 31 L136 48 L153 37 L149 61 Q120 71 91 61 Z" fill="#ffcb3f" stroke="#a8640c" strokeWidth={2.4} />
+      <path d="M91 61 L87 37 L104 49 L120 39 L136 49 L153 37 L149 61 Q120 71 91 61 Z" fill="#ffcb3f" stroke="#a8640c" strokeWidth={2.4} />
       <path d="M91 54 Q120 64 149 54 L148.6 61 Q120 71 91.4 61 Z" fill="#f59f1e" />
       <path d="M95 50 L93 43" stroke="#fff3c4" strokeWidth={3} strokeLinecap="round" />
       <g stroke="#a8640c" strokeWidth={1.6}>
         <circle cx={87} cy={36} r={4} fill="#ffe28a" />
-        <circle cx={120} cy={31} r={4.4} fill="#ffe28a" />
+        <circle cx={120} cy={39} r={4} fill="#ffe28a" />
         <circle cx={153} cy={36} r={4} fill="#ffe28a" />
       </g>
       <circle cx={102} cy={60.5} r={2.8} fill="#ff6b8b" />
@@ -100,18 +100,18 @@ export function Goggles({ mood }: { mood: PogoMood }) {
 export function DarkGlasses({ mood }: { mood: PogoMood }) {
   const spot = shadesSpot(mood);
   // See-through over the eyes; properly dark once they rest on the hat.
-  const tint = spot === "on" || spot === "down" ? 0.46 : 0.92;
+  const tint = spot === "on" || spot === "down" ? 0.58 : 0.94;
   return (
     <Pivot x={120} y={110} className={`pgo-shades pgo-at-${spot}`}>
-      <path d="M66 103 L52 99 M174 103 L188 99" stroke="#17123a" strokeWidth={5} strokeLinecap="round" />
-      <path d="M113 103 Q120 98 127 103" fill="none" stroke="#17123a" strokeWidth={5.5} strokeLinecap="round" />
+      <path d="M70 101 L55 98 M170 101 L185 98" stroke="#17123a" strokeWidth={5} strokeLinecap="round" />
+      <path d="M113 100 Q120 95 127 100" fill="none" stroke="#17123a" strokeWidth={5.5} strokeLinecap="round" />
       {LENS_XS.map((x) => (
         <g key={x}>
           <path
-            d={`M${x - 25} 95 Q${x} 89 ${x + 25} 95 Q${x + 26} 129 ${x} 130 Q${x - 26} 129 ${x - 25} 95 Z`}
+            d={`M${x - 21.5} 94 Q${x} 88 ${x + 21.5} 94 Q${x + 23} 128 ${x} 129 Q${x - 23} 128 ${x - 21.5} 94 Z`}
             fill="#1b1446" fillOpacity={tint} stroke="#17123a" strokeWidth={5} strokeLinejoin="round"
           />
-          <path d={`M${x - 17} 100 L${x - 5} 98 L${x - 15} 112 Z`} fill="#fff" opacity={0.5} />
+          <path d={`M${x - 15} 99 L${x - 4} 97 L${x - 13} 111 Z`} fill="#fff" opacity={0.5} />
         </g>
       ))}
     </Pivot>

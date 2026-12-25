@@ -5,7 +5,7 @@
 
 /* ---------- glasses and goggles: on, down, up, askew ---------- */
 .pgo-shades, .pgo-goggles { transition: transform 0.36s cubic-bezier(0.2, 1.5, 0.45, 1); }
-.pgo-shades.pgo-at-down { transform: translateY(27px); }
+.pgo-shades.pgo-at-down { transform: translateY(24px); }
 .pgo-shades.pgo-at-up { transform: translate(-7px, -61px) rotate(-8deg) scale(0.68); }
 .pgo-shades.pgo-at-askew { transform: translate(-7px, -60px) rotate(-24deg) scale(0.68); }
 .pgo-goggles.pgo-at-up { transform: translateY(-60px) scale(0.72); }
