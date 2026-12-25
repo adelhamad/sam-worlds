@@ -3,7 +3,8 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 interface Grip {
-  angle: number;
+  /** null until the finger is far enough from the middle to have one. */
+  angle: number | null;
   x: number;
   y: number;
   /** Turned since the last digit, in degrees. */
@@ -33,7 +34,7 @@ export function useDial(size: number, disabled: boolean, onTurn: (by: number) =>
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (disabled) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    grip.current = { angle: angleAt(event) ?? 0, x: event.clientX, y: event.clientY, lean: 0, moved: false };
+    grip.current = { angle: angleAt(event), x: event.clientX, y: event.clientY, lean: 0, moved: false };
   };
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     const held = grip.current;
@@ -42,7 +43,7 @@ export function useDial(size: number, disabled: boolean, onTurn: (by: number) =>
     held.moved = true;
     const angle = angleAt(event);
     if (angle === null) return;
-    held.lean += shortWay(angle - held.angle);
+    if (held.angle !== null) held.lean += shortWay(angle - held.angle);
     held.angle = angle;
     // Turning the ring clockwise brings the digit before it under the marker.
     const passed = Math.round(held.lean / step);

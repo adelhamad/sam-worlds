@@ -55,11 +55,13 @@ function BlockBrowserNav() {
   return null;
 }
 import { STR } from "./strings/en";
-import { unlockAudio } from "./engine/feedback/audio";
+import { audioCtx, unlockAudio } from "./engine/feedback/audio";
 import { loadClipIndex, primeClips } from "./engine/feedback/clips";
 import { startMusic } from "./engine/feedback/music";
 import { keepScreenAwake } from "./engine/wakeLock";
 import { armReminders } from "./engine/notify/reminders";
+
+const TAP_EVENTS = ["pointerdown", "pointerup", "click"] as const;
 
 export default function App() {
   const loaded = useGame((s) => s.loaded);
@@ -92,15 +94,18 @@ export default function App() {
     return () => window.removeEventListener("click", onClick, true);
   }, []);
 
-  // First tap anywhere unlocks audio and starts the background loop.
+  // First tap anywhere unlocks audio and starts the background loop. A finger
+  // only counts as a tap when it lifts, so keep listening until it has worked.
   useEffect(() => {
-    const onFirstTap = () => {
+    const stop = () => TAP_EVENTS.forEach((name) => window.removeEventListener(name, onTap));
+    const onTap = () => {
       unlockAudio();
+      if (!audioCtx()) return;
       if (useGame.getState().musicOn) startMusic();
-      window.removeEventListener("pointerdown", onFirstTap);
+      stop();
     };
-    window.addEventListener("pointerdown", onFirstTap);
-    return () => window.removeEventListener("pointerdown", onFirstTap);
+    TAP_EVENTS.forEach((name) => window.addEventListener(name, onTap));
+    return stop;
   }, []);
 
   if (!loaded) {

@@ -318,7 +318,8 @@ function LessonPlay({ theme, course, stage, session, flow, meter }: LessonBodyPr
       {opening && <OpeningView opening={opening} onStart={() => setIntroDone(true)} />}
       {!opening && question && (
         <QuestionView
-          question={question} locked={held !== null || quitOpen} reaction={reaction.mood} reactionKey={sheet?.id}
+          // Locked means "answered" to a puzzle (it plays its ending), so the leave sheet does not lock: its scrim covers the screen.
+          question={question} locked={held !== null} reaction={reaction.mood} reactionKey={sheet?.id}
           aside={reaction.line} state={paneState(sheet, finale !== null)} retry={session.attemptMissed}
           onSubmit={flow.submit}
         />

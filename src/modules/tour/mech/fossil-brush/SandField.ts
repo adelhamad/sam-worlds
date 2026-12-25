@@ -76,6 +76,7 @@ export class SandField {
   destroy(): void {
     this.watcher.disconnect();
     cancelAnimationFrame(this.raf);
+    this.sweeps.waiting = 0;
     this.state = "clean";
   }
 
@@ -228,7 +229,8 @@ export class SandField {
     if (this.state === "gust") this.gustFrame(now);
     const ctx = this.parts.grains.getContext("2d");
     if (ctx) this.grains.frame(ctx, seconds, GRAIN_PAD, this.dpr);
-    if (this.grains.busy || this.sweeps.waiting > 0 || this.state === "gust") this.raf = requestAnimationFrame(this.frame);
+    // A sweep may already have asked for the next frame: never run two loops.
+    if (!this.raf && (this.grains.busy || this.sweeps.waiting > 0 || this.state === "gust")) this.raf = requestAnimationFrame(this.frame);
   };
 
   private sweepFrame(now: number): void {

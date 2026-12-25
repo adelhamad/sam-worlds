@@ -83,7 +83,7 @@ function buildBus(ctx: BaseAudioContext): Bus {
   dry.connect(comp);
   wet.connect(comp);
   comp.connect(trim).connect(ceiling).connect(soft).connect(master).connect(ctx.destination);
-  if (ctx instanceof AudioContext) {
+  if ("resume" in ctx && !(ctx instanceof OfflineAudioContext)) {
     onMuteChange((m) => master.gain.setTargetAtTime(m ? 0 : 1, ctx.currentTime, 0.02));
   }
   return { dry, wet, strips: [], voices: [], lastAt: new Map() };

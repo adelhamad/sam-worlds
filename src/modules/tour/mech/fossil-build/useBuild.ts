@@ -23,7 +23,7 @@ export interface BuildSetup {
   tray: LooseBone[];
 }
 
-interface Press { index: number; x: number; y: number; moved: boolean }
+interface Press { index: number; pointer: number; x: number; y: number; moved: boolean }
 
 /** A finger covers the bone: it hangs a little above it. */
 const LIFT = { touch: 26, pen: 10, mouse: 0 } as Record<string, number>;
@@ -111,7 +111,7 @@ export function useBuild({ species, spots }: BuildSetup, locked: boolean, onTouc
   const onDown = (index: number) => (event: PointerEvent<HTMLElement>) => {
     if (locked || press.current || event.button > 0) return;
     justDragged.current = false;
-    press.current = { index, x: event.clientX, y: event.clientY, moved: false };
+    press.current = { index, pointer: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
@@ -119,7 +119,7 @@ export function useBuild({ species, spots }: BuildSetup, locked: boolean, onTouc
 
   const onMove = (event: PointerEvent<HTMLElement>) => {
     const now = press.current;
-    if (!now || locked) return;
+    if (!now || now.pointer !== event.pointerId || locked) return;
     if (!now.moved) {
       if (Math.hypot(event.clientX - now.x, event.clientY - now.y) < START) return;
       now.moved = true;
@@ -137,8 +137,9 @@ export function useBuild({ species, spots }: BuildSetup, locked: boolean, onTouc
 
   const endPress = (event: PointerEvent<HTMLElement>, dropped: boolean) => {
     const now = press.current;
+    if (now?.pointer !== event.pointerId) return; // a second finger
     press.current = null;
-    if (!now?.moved) return;
+    if (!now.moved) return;
     justDragged.current = true;
     window.setTimeout(() => { justDragged.current = false; }, 60);
     setDragging(null);

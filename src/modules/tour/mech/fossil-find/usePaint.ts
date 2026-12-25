@@ -23,7 +23,6 @@ export interface PaintOptions {
 
 export function usePaint({ n, disabled, read, locked, onMark }: PaintOptions) {
   const stroke = useRef<Stroke | null>(null);
-  const pressed = useRef(false);
 
   const cellAt = (field: HTMLElement, x: number, y: number): number => {
     const box = field.getBoundingClientRect();
@@ -34,7 +33,6 @@ export function usePaint({ n, disabled, read, locked, onMark }: PaintOptions) {
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     if (disabled || stroke.current || event.button > 0) return;
-    pressed.current = true;
     const cell = cellAt(event.currentTarget, event.clientX, event.clientY);
     if (cell < 0 || locked(cell)) return;
     const from = read(cell);
@@ -59,12 +57,10 @@ export function usePaint({ n, disabled, read, locked, onMark }: PaintOptions) {
 
   const onPointerEnd = (event: PointerEvent<HTMLElement>) => {
     if (stroke.current?.pointer === event.pointerId) stroke.current = null;
-    // The click of this same press comes right after: let it pass.
-    window.setTimeout(() => { pressed.current = false; }, 0);
   };
 
   const onClick = (event: MouseEvent<HTMLElement>) => {
-    if (disabled || pressed.current) return;
+    if (disabled || event.detail > 0) return; // a finger or mouse was already counted on the way down
     const cell = Number((event.target as HTMLElement).closest<HTMLElement>("[data-cell]")?.dataset.cell ?? -1);
     if (cell >= 0 && !locked(cell)) onMark(cell, nextMark(read(cell)));
   };
