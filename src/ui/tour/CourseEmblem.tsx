@@ -6,7 +6,9 @@ import type { CSSProperties, ReactElement } from "react";
 import type { Course } from "../../content/courseTypes";
 import { Glyph } from "../icons/Icon";
 import "@fontsource-variable/noto-sans-arabic";
-import { ArabicArt, BlocksArt, ChessArt, FrenchArt, GlobeArt, RobotArt } from "./EmblemArt";
+import {
+  ArabicArt, BlocksArt, CheckersArt, ChessArt, FossilArt, FrenchArt, GlobeArt, RobotArt, SpyArt, TickArt,
+} from "./EmblemArt";
 import "./course-emblem.css";
 
 export interface CourseEmblemProps {
@@ -19,7 +21,11 @@ export interface CourseEmblemProps {
 const ART: Record<string, () => ReactElement> = {
   tour: GlobeArt,
   chess: ChessArt,
+  checkers: CheckersArt,
   code: BlocksArt,
+  tick: TickArt,
+  fossil: FossilArt,
+  spy: SpyArt,
   ai: RobotArt,
   arabic: ArabicArt,
   french: FrenchArt,
