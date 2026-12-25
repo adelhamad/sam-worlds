@@ -3,11 +3,14 @@
 // when the gift was triggered — this screen is only the unwrapping.
 import { useEffect, useState } from "react";
 import { unlockAudio } from "../../../engine/feedback/audio";
+import type { ConfettiShape } from "../../../ui/tour/Confetti";
 import { Confetti, Pogo } from "../../../ui/tour/Pogo";
 import { TOUR } from "../../../strings/tour";
 import { Icon } from "../../../ui/icons/Icon";
+import { FxGlyph } from "./FxGlyph";
 import { lessonSound } from "./lessonSound";
 import { useCompact } from "./useCompact";
+import { useCountUp } from "./useCountUp";
 
 /** Once opened, the lesson moves on by itself after this long. */
 const AUTO_CONTINUE_MS = 1700;
@@ -20,7 +23,6 @@ const STARS = Array.from({ length: 9 }, (_, i) => {
     x: (Math.cos(angle) * reach).toFixed(3),
     y: (Math.sin(angle) * reach).toFixed(3),
     delay: `${(i % 3) * 60}ms`,
-    glyph: i % 3 === 0 ? "★" : "✦",
   };
 });
 
@@ -50,16 +52,24 @@ function GiftBox() {
   );
 }
 
+/** The prize ticks up as the dust pours out. */
+function Prize({ dust }: { dust: number }) {
+  const shown = useCountUp(dust, 120, 520);
+  return <span className="tl-gift-prize">{TOUR.lesson.dustToken(shown)} <Icon name="dust" size="1em" /></span>;
+}
+
 interface GiftBreakProps {
   id: number;
   /** Star Dust inside. */
   dust: number;
+  /** The course's pieces, for the stars and the confetti. */
+  shapes: readonly ConfettiShape[];
   /** The box was tapped: the meter collects the dust. */
   onOpen: () => void;
   onDone: (id: number) => void;
 }
 
-export function GiftBreak({ id, dust, onOpen, onDone }: GiftBreakProps) {
+export function GiftBreak({ id, dust, shapes, onOpen, onDone }: GiftBreakProps) {
   const compact = useCompact();
   const [open, setOpen] = useState(false);
 
@@ -80,19 +90,21 @@ export function GiftBreak({ id, dust, onOpen, onDone }: GiftBreakProps) {
   return (
     <>
       <main className={`tl-break tl-gift ${open ? "is-open" : ""}`}>
-        <Confetti burstKey={open ? id : 0} count={44} />
+        <Confetti burstKey={open ? id : 0} count={36} shapes={shapes} />
         <h2 className="tl-gift-title">{TOUR.lesson.giftTitle}</h2>
         <div className="tl-gift-stage" style={{ "--tl-gift-size": `${compact ? 150 : 232}px` } as React.CSSProperties}>
+          <span className="lfx-rays is-gold" aria-hidden="true" />
           <span className="tl-gift-glow" aria-hidden="true" />
           <Pogo mood={open ? "cheer" : "wow"} size={compact ? 150 : 232} className="tl-gift-pogo" />
           <button className="tl-gift-box" disabled={open} aria-label={TOUR.lesson.giftOpen} onClick={openBox}>
             <GiftBox />
           </button>
+          {open && <span className="lfx-shock" aria-hidden="true"><i /><i /></span>}
           {open && (
             <span className="tl-gift-stars" aria-hidden="true">
               {STARS.map((star, i) => (
                 <i key={i} style={{ "--tl-sx": star.x, "--tl-sy": star.y, animationDelay: star.delay } as React.CSSProperties}>
-                  {star.glyph}
+                  <FxGlyph shapes={shapes} i={i} />
                 </i>
               ))}
             </span>
@@ -100,7 +112,7 @@ export function GiftBreak({ id, dust, onOpen, onDone }: GiftBreakProps) {
         </div>
         <p className="tl-gift-note" role="status">
           {open
-            ? <span className="tl-gift-prize">{TOUR.lesson.dustToken(dust)} <Icon name="dust" size="1em" /></span>
+            ? <Prize dust={dust} />
             : <span className="tl-gift-hint">{TOUR.lesson.giftTap}</span>}
         </p>
       </main>

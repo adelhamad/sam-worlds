@@ -38,20 +38,25 @@ import { SpeakBreak } from "./lang/SpeakBreak";
 import { speakOfferOf } from "./lang/speakOffer";
 import { MechMeet } from "./mech/MechMeet";
 import { TickMeet } from "./tick/TickMeet";
+import { AnswerFx, type FxLevel } from "./lesson/AnswerFx";
 import { CheerBreak } from "./lesson/CheerBreak";
 import { DustToken } from "./lesson/DustMeter";
 import { FeedbackSheet } from "./lesson/FeedbackSheet";
 import { GiftBreak } from "./lesson/GiftBreak";
+import { LessonBackdrop } from "./lesson/LessonBackdrop";
 import { LessonComplete } from "./lesson/LessonComplete";
 import { LessonTopBar, QuitSheet } from "./lesson/LessonTopBar";
 import { MeetIntro } from "./lesson/MeetIntro";
+import type { PaneState } from "./lesson/PuzzlePane";
 import { QuestionView } from "./lesson/QuestionView";
+import { lessonTheme, type LessonTheme } from "./lesson/fxThemes";
 import { lessonSound } from "./lesson/lessonSound";
 import { useDustMeter, type DustMeterState } from "./lesson/useDustMeter";
-import { useLessonFlow, type LessonFlow, type LessonSheet } from "./lesson/useLessonFlow";
+import { COMBO_MILESTONES, useLessonFlow, type LessonFlow, type LessonSheet } from "./lesson/useLessonFlow";
 import "../../ui/tour/tour-base.css";
 import "./lesson.css";
 import "./lesson/rewards.css";
+import "./lesson/lesson-fx.css";
 
 const MEET_MAX = 4;
 const DEFAULT_PATH = COURSES[0].path;
@@ -225,16 +230,16 @@ function useDevHandle(flow: LessonFlow): void {
 }
 
 /** The gift / the cheer / the speaking break, shown in place of the next question. */
-function InterludeView({ flow }: { flow: LessonFlow }) {
+function InterludeView({ flow, theme }: { flow: LessonFlow; theme: LessonTheme }) {
   const { interlude } = flow;
   if (!interlude) return null;
   if (interlude.kind === "gift") {
-    return <GiftBreak key={interlude.id} id={interlude.id} dust={interlude.dust} onOpen={flow.collectGift} onDone={flow.endInterlude} />;
+    return <GiftBreak key={interlude.id} id={interlude.id} dust={interlude.dust} shapes={theme.shapes} onOpen={flow.collectGift} onDone={flow.endInterlude} />;
   }
   if (interlude.kind === "speak") {
     return <SpeakBreak key={interlude.id} id={interlude.id} lang={interlude.lang} card={interlude.card} onDone={flow.endInterlude} />;
   }
-  return <CheerBreak key={interlude.id} id={interlude.id} left={interlude.left} onDone={flow.endInterlude} />;
+  return <CheerBreak key={interlude.id} id={interlude.id} left={interlude.left} shapes={theme.shapes} onDone={flow.endInterlude} />;
 }
 
 function OpeningView({ opening, onStart }: { opening: NonNullable<Opening>; onStart: () => void }) {
@@ -249,7 +254,21 @@ function OpeningView({ opening, onStart }: { opening: NonNullable<Opening>; onSt
   return <ChessMeet intro={opening.intro} onStart={start} />;
 }
 
+/** How the question on screen stands: being worked on, solved, or missed. */
+function paneState(sheet: LessonSheet | null, finale: boolean): PaneState {
+  if (sheet?.kind === "almost") return "missed";
+  return sheet || finale ? "solved" : "open";
+}
+
+/** The burst for a right answer (a miss gets none), sized by the combo. */
+function burstOf(sheet: LessonSheet | null, finale: Session["questions"][number] | null, combo: number): { burst: string | null; level: FxLevel } {
+  if (finale) return { burst: `end-${finale.id}`, level: Math.max(1, COMBO_MILESTONES.indexOf(combo) + 1) as FxLevel };
+  if (!sheet || sheet.kind === "almost") return { burst: null, level: 0 };
+  return { burst: `sheet-${sheet.id}`, level: (COMBO_MILESTONES.indexOf(sheet.comboCount ?? 0) + 1) as FxLevel };
+}
+
 interface LessonBodyProps {
+  theme: LessonTheme;
   course: Course;
   stage: StageDef;
   session: Session;
@@ -266,7 +285,7 @@ function useSessionMeter(stage: StageDef, session: Session, flow: LessonFlow): D
 }
 
 /** Top bar · opening demo / question / interlude · feedback sheet. */
-function LessonPlay({ course, stage, session, flow, meter }: LessonBodyProps & { flow: LessonFlow; meter: DustMeterState }) {
+function LessonPlay({ theme, course, stage, session, flow, meter }: LessonBodyProps & { flow: LessonFlow; meter: DustMeterState }) {
   const navigate = useNavigate();
   const [introDone, setIntroDone] = useState(false);
   const [quitOpen, setQuitOpen] = useState(false);
@@ -287,6 +306,8 @@ function LessonPlay({ course, stage, session, flow, meter }: LessonBodyProps & {
 
   return (
     <>
+      {/* first in line, so the new puzzle always lies over the one that leaves */}
+      <div className="lfx-ghosts" aria-hidden="true" />
       <LessonTopBar
         done={finished ? total : session.index} total={total} combo={flow.combo}
         dust={meter.shown} dustBumps={meter.bumps} cheering={between && interlude.kind === "cheer"}
@@ -296,11 +317,12 @@ function LessonPlay({ course, stage, session, flow, meter }: LessonBodyProps & {
       {!opening && question && (
         <QuestionView
           question={question} locked={held !== null || quitOpen} reaction={reaction.mood} reactionKey={sheet?.id}
-          aside={reaction.line} dimmed={sheet?.kind === "almost"} retry={session.attemptMissed}
+          aside={reaction.line} state={paneState(sheet, finale !== null)} retry={session.attemptMissed}
           onSubmit={flow.submit}
         />
       )}
-      {between && <InterludeView flow={flow} />}
+      {between && <InterludeView flow={flow} theme={theme} />}
+      <AnswerFx theme={theme} {...burstOf(sheet, finale, flow.combo)} />
       {sheet && <FeedbackSheet key={sheet.id} sheet={sheet} onContinue={flow.dismiss} onSkip={flow.skip} />}
       {meter.tokens.map((token) => <DustToken key={token.id} token={token} onLand={meter.land} />)}
       {quitOpen && (
@@ -313,7 +335,7 @@ function LessonPlay({ course, stage, session, flow, meter }: LessonBodyProps & {
   );
 }
 
-function LessonBody({ course, stage, session }: LessonBodyProps) {
+function LessonBody({ theme, course, stage, session }: LessonBodyProps) {
   const navigate = useNavigate();
   const clearSession = useGame((s) => s.clearSession);
   const speakOffer = useMemo(() => speakOfferOf(stage), [stage]);
@@ -322,10 +344,10 @@ function LessonBody({ course, stage, session }: LessonBodyProps) {
   useDevHandle(flow);
 
   const { result } = session;
-  if (!result || flow.sheet || flow.finale) return <LessonPlay course={course} stage={stage} session={session} flow={flow} meter={meter} />;
+  if (!result || flow.sheet || flow.finale) return <LessonPlay theme={theme} course={course} stage={stage} session={session} flow={flow} meter={meter} />;
   return (
     <LessonComplete
-      course={course} stage={stage} seed={session.seed} result={result}
+      theme={theme} course={course} stage={stage} seed={session.seed} result={result}
       total={session.questions.length} misses={session.firstTryMisses}
       focus={course.id === "tour" ? tourParams(stage).focus : null}
       newStamps={flow.newStamps} dayNumber={flow.dayNumber} giftDust={flow.giftCollected}
@@ -358,13 +380,16 @@ export function TourLesson() {
     if (!s || s.stageId !== stageId || s.result) startStage(stageId);
   }, [ready, stageId, startStage]);
 
-  if (!course || !stage) return <UnknownLesson />;
+  const theme = useMemo(() => (course ? lessonTheme(course.id, course.hue) : null), [course]);
+
+  if (!course || !stage || !theme) return <UnknownLesson />;
   if (!worldEnabled) return <LockedScreen />;
   if (!playable) return <Navigate to={course.path} replace />;
 
   return (
     <div className="screen tour tour-lesson">
-      {session && <LessonBody key={session.seed} course={course} stage={stage} session={session} />}
+      <LessonBackdrop kind={theme.backdrop} hue={course.hue} />
+      {session && <LessonBody key={session.seed} theme={theme} course={course} stage={stage} session={session} />}
     </div>
   );
 }

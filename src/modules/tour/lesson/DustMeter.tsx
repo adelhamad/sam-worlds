@@ -2,16 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import { TOUR } from "../../../strings/tour";
 import { Icon } from "../../../ui/icons/Icon";
+import { reducedMotion } from "./fxMotion";
 import type { DustTokenSpec } from "./useDustMeter";
 
 /** A slot's token waits for the feedback sheet to land before it takes off. */
 const SLOT_DELAY_MS = 260;
 /** Pop, a short hold, then the flight (matches `tl-token-*` in rewards.css). */
 const FLIGHT_MS = 900;
-
-function reducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
 
 /** Counts from the old number to `target`; jumps there for reduced motion. */
 function useTicker(target: number, ms = 380): number {
@@ -42,6 +39,8 @@ export function DustMeter({ value, bumps }: { value: number; bumps: number }) {
     <div className="tl-dust" data-dust-chip="" role="img" aria-label={TOUR.lesson.dustMeter(value)}>
       {/* keyed: every landing replays the bump and the ring */}
       <span key={bumps} className={`tl-dust-body ${bumps > 0 ? "is-bump" : ""}`}>
+        {/* the dust inside the chip: it slops about when more lands in it */}
+        <span className="lfx-liquid" aria-hidden="true"><i /><i /></span>
         <Icon name="dust" size="1.15em" className="tl-dust-icon" />
         <span className="tl-dust-num">{shown}</span>
         {bumps > 0 && <span className="tl-dust-ring" aria-hidden="true" />}

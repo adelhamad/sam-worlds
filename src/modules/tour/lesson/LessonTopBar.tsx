@@ -5,6 +5,7 @@ import { PogoHead } from "../../../ui/tour/PogoHead";
 import { TOUR } from "../../../strings/tour";
 import { Icon } from "../../../ui/icons/Icon";
 import { DustMeter } from "./DustMeter";
+import { COMBO_MILESTONES } from "./useLessonFlow";
 
 interface TopBarProps {
   /** Slots finished so far. */
@@ -35,6 +36,7 @@ export function LessonTopBar({ done, total, combo, dust, dustBumps, cheering, on
         <div className="tl-bar-fill" style={{ width: `${Math.max(7, percent)}%` }}>
           <span className="tl-bar-shine" />
           {done > 0 && <span key={done} className="tl-bar-bump" />}
+          {done > 0 && <span key={`surge-${done}`} className="lfx-surge" aria-hidden="true"><i /><i /><i /><i /></span>}
           {/* Pogo rides the leading edge and hops each time it moves on */}
           <span key={`rider-${done}`} className={`tl-rider ${done > 0 ? "is-hopping" : ""}`} aria-hidden="true">
             <PogoHead />
@@ -42,7 +44,7 @@ export function LessonTopBar({ done, total, combo, dust, dustBumps, cheering, on
         </div>
       </div>
       {combo >= 2 && (
-        <div key={combo} className="tl-combo" aria-label={TOUR.lesson.comboChip(combo)}>
+        <div key={combo} className={`tl-combo lfx-heat-${COMBO_MILESTONES.filter((step) => combo >= step).length}`} aria-label={TOUR.lesson.comboChip(combo)}>
           <Icon name="flame" size="1.1em" className="tl-combo-flame" />
           {combo}
         </div>

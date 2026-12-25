@@ -17,30 +17,16 @@ import { Confetti, Pogo } from "../../../ui/tour/Pogo";
 import { TOUR } from "../../../strings/tour";
 import { FinishEntrance } from "./FinishEntrance";
 import { entranceAct, entranceOff } from "./finishActs";
+import type { LessonTheme } from "./fxThemes";
 import { lessonSound } from "./lessonSound";
 import { LangMission } from "../lang/LangMission";
 import { QuestRow } from "./QuestRow";
+import { StarImpacts } from "./StarImpacts";
+import { starDelay } from "./starTiming";
 import { useCompact } from "./useCompact";
+import { useCountUp } from "./useCountUp";
 
 const STAMP_ROW_MAX = 4;
-
-/** Counts from 0 to `target` (eased); jumps straight there for reduced motion. */
-function useCountUp(target: number, delay: number, ms = 900): number {
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const start = performance.now() + (reduced ? 0 : delay);
-    let frame = 0;
-    const tick = (now: number) => {
-      const t = reduced ? 1 : Math.min(1, Math.max(0, (now - start) / ms));
-      setValue(Math.round(target * (1 - (1 - t) ** 3)));
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [target, delay, ms]);
-  return value;
-}
 
 function StatCard({ tone, label, delay, children }: { tone: "dust" | "aim" | "stars"; label: string; delay: number; children: React.ReactNode }) {
   return (
@@ -51,6 +37,11 @@ function StatCard({ tone, label, delay, children }: { tone: "dust" | "aim" | "st
   );
 }
 
+/** A number counting up; it gives a little jump when it gets there. */
+function Tally({ value, full, prefix = "", suffix = "" }: { value: number; full: number; prefix?: string; suffix?: string }) {
+  return <span className={`lfx-tally ${value === full && full > 0 ? "is-full" : ""}`}>{prefix}{value}{suffix}</span>;
+}
+
 function Stats({ result, total, misses }: { result: SessionResult; total: number; misses: number }) {
   const accuracy = total > 0 ? Math.round(((total - misses) / total) * 100) : 0;
   const dust = useCountUp(result.payout, 500);
@@ -58,17 +49,17 @@ function Stats({ result, total, misses }: { result: SessionResult; total: number
   return (
     <div className="tl-stats">
       <StatCard tone="dust" label={TOUR.lesson.statDust} delay={300}>
-        <Icon name="dust" size="0.9em" className="tl-stat-icon" />+{dust}
+        <Icon name="dust" size="0.9em" className="tl-stat-icon" /><Tally value={dust} full={result.payout} prefix="+" />
       </StatCard>
       <StatCard tone="aim" label={TOUR.lesson.statFirstTry} delay={480}>
-        <Icon name="target" size="0.9em" className="tl-stat-icon" />{percent}%
+        <Icon name="target" size="0.9em" className="tl-stat-icon" /><Tally value={percent} full={accuracy} suffix="%" />
       </StatCard>
       <StatCard tone="stars" label={TOUR.lesson.statStars} delay={660}>
-        <span className="tl-stars" role="img" aria-label={`${result.stars} / 3`}>
+        <span className="tl-stars" role="img" style={{ "--lfx-lit": result.stars } as React.CSSProperties} aria-label={`${result.stars} / 3`}>
           {[1, 2, 3].map((star) => (
             <span
               key={star} className={`tl-star ${star <= result.stars ? "is-lit" : ""}`}
-              style={{ animationDelay: `${900 + star * 220}ms` }}
+              style={{ animationDelay: `${starDelay(star - 1)}ms` }}
             >
               <Icon name="star" size="1em" mono={star > result.stars} />
             </span>
@@ -82,14 +73,16 @@ function Stats({ result, total, misses }: { result: SessionResult; total: number
 /** What came on top of the meter: the Perfect Run bonus (part of the Star Dust
     stat) and the gift opened on the way (paid when it appeared). */
 function Bonuses({ perfect, gift }: { perfect: number; gift: number }) {
+  const perfectShown = useCountUp(perfect, 1500, 700);
+  const giftShown = useCountUp(gift, 1700, 700);
   if (perfect <= 0 && gift <= 0) return null;
   return (
     <div className="tl-bonus">
       {perfect > 0 && (
-        <span className="tl-bonus-line"><Icon name="star" size="1.1em" /> {TOUR.lesson.perfectBonus(perfect)} <Icon name="dust" size="1em" /></span>
+        <span className="tl-bonus-line"><Icon name="star" size="1.1em" /> {TOUR.lesson.perfectBonus(perfectShown)} <Icon name="dust" size="1em" /></span>
       )}
       {gift > 0 && (
-        <span className="tl-bonus-line is-gift"><Icon name="gift" size="1.1em" /> {TOUR.lesson.giftLine(gift)} <Icon name="dust" size="1em" /></span>
+        <span className="tl-bonus-line is-gift"><Icon name="gift" size="1.1em" /> {TOUR.lesson.giftLine(giftShown)} <Icon name="dust" size="1em" /></span>
       )}
     </div>
   );
@@ -208,6 +201,7 @@ function Extras({ result, dayNumber, dayNote, chestWaiting }: ExtrasProps) {
 }
 
 interface LessonCompleteProps {
+  theme: LessonTheme;
   course: Course;
   stage: StageDef;
   seed: number;
@@ -238,7 +232,7 @@ function useEntrance(result: SessionResult): [boolean, () => void] {
 }
 
 export function LessonComplete(props: LessonCompleteProps) {
-  const { course, stage, seed, result, total, misses, focus, newStamps, dayNumber, giftDust, onContinue } = props;
+  const { theme, course, stage, seed, result, total, misses, focus, newStamps, dayNumber, giftDust, onContinue } = props;
   const compact = useCompact();
   const unit = courseUnitOfStage(stage.id);
   const chestWaiting = useGame((s) => Boolean(unit && unitComplete(unit, s.progress) && !s.tourChests.includes(unit.id)));
@@ -254,9 +248,11 @@ export function LessonComplete(props: LessonCompleteProps) {
   }
   return (
     <div className="tl-done" data-testid="lesson-complete">
-      <Confetti burstKey={seed} />
+      <Confetti burstKey={seed} shapes={theme.shapes} />
+      {!result.noQuestions && <StarImpacts theme={theme} stars={result.stars} />}
       <div className="tl-done-scroll">
         <div className="tl-done-hero">
+          {!result.noQuestions && <span className={`lfx-rays ${result.perfect ? "is-gold" : ""}`} aria-hidden="true" />}
           <span className="tl-done-glow" aria-hidden="true" />
           <span className="tl-done-pogo"><Pogo mood={result.perfect ? "starry" : "cheer"} size={compact ? 104 : 168} /></span>
         </div>

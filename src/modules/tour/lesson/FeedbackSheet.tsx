@@ -9,7 +9,7 @@ import { Flag } from "../../../ui/tour/Flag";
 import { Icon } from "../../../ui/icons/Icon";
 import { TourTeach } from "../exercises/TourExercise";
 import { TOUR } from "../../../strings/tour";
-import type { LessonSheet } from "./useLessonFlow";
+import { COMBO_MILESTONES, type LessonSheet } from "./useLessonFlow";
 
 /** True once `ms` have passed since sheet `id` opened (at once when ms = 0). */
 function useUnlocked(id: number, ms: number): boolean {
@@ -67,7 +67,7 @@ export function FeedbackSheet({ sheet, onContinue, onSkip }: FeedbackSheetProps)
   return (
     <section className={`tl-sheet tl-sheet-${sheet.kind}`} role="status" aria-live="polite">
       {sheet.comboCount !== null && (
-        <div className="tl-combo-banner">
+        <div className={`tl-combo-banner lfx-banner-${COMBO_MILESTONES.indexOf(sheet.comboCount) + 1}`}>
           <Icon name="flame" size={22} className="tl-combo-banner-flame" />
           {TOUR.lesson.comboBanner(sheet.comboCount)}
         </div>
