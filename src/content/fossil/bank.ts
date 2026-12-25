@@ -189,7 +189,7 @@ const BANK = {
       { words: ["Fossils", "are", "found", "in", "rock"], decoys: ["soup", "sing"] },
       { words: ["Dinosaurs", "laid", "eggs"], decoys: ["drove", "cars"] },
       { words: ["Footprints", "can", "turn", "to", "stone"], decoys: ["cheese", "jump"] },
-      { words: ["Diggers", "brush", "bones", "gently"], decoys: ["loudly", "soup"] },
+      { words: ["Diggers", "use", "soft", "brushes"], decoys: ["loudly", "soup"] },
       { words: ["Mud", "can", "cover", "old", "bones"], decoys: ["sing", "cheese"] },
     ],
   },
@@ -197,7 +197,7 @@ const BANK = {
     kind: "build", id: "fossil-bodies", prompt: "Build a true dinosaur sentence",
     explain: "Each dinosaur had its own special body.",
     sentences: [
-      { words: ["Triceratops", "had", "three", "horns"], decoys: ["swim", "blue"] },
+      { words: ["Triceratops", "had", "three", "horns"], decoys: ["swim", "wheels"] },
       { words: ["Stegosaurus", "had", "plates", "on", "its", "back"], decoys: ["wheels", "sing"] },
       { words: ["Brachiosaurus", "had", "a", "long", "neck"], decoys: ["wheel", "swim"] },
       { words: ["Ankylosaurus", "had", "a", "tail", "club"], decoys: ["wing", "sing"] },

@@ -56,20 +56,23 @@
   .tour .fossil-measure-key { min-height: 68px; font-size: 32px; }
   .tour .fossil-measure-teach, .tour .fossil-measure-teach.is-demo { max-width: 480px; }
 }
-/* a phone on its side: the pad beside the mat */
+/* a phone on its side: Pogo stands beside the puzzle, so it has the full height (about 320 px) */
 @media (max-height: 520px) and (min-width: 600px) {
-  .tour .fossil-measure-play { max-width: 640px; gap: 4px 14px; grid-template: "mat entry" 48px "mat pad" 48px "move pad" 48px / minmax(0, 1fr) 270px; }
-  /* the lesson leaves about 155 px here: use its padding too */
-  .tour .tl-exercise > .fossil-measure-play { margin-block: -8px; }
-  .tour .fossil-measure-play.is-stuck { grid-template: "mat entry" 48px "mat pad" 100px / minmax(0, 1fr) 270px; }
-  .tour .fossil-measure-play.is-stuck .fossil-measure-move { display: none; }
-  .tour .fossil-measure-move, .tour .fossil-measure-entry { margin-top: 0; }
-  .tour .fossil-measure-arrow { flex: 1 1 0; min-height: 48px; }
-  .tour .fossil-measure-display { height: 48px; line-height: 42px; max-width: none; }
-  .tour .fossil-measure-pad { gap: 4px 6px; }
-  .tour .fossil-measure-erase, .tour .fossil-measure-key { min-height: 48px; }
+  .tour .fossil-measure-play { max-width: 640px; gap: 6px 8px; }
+  .tour .fossil-measure-play > .fossil-measure-mat { width: min(100%, calc((100dvh - 240px) * 3.47)); justify-self: center; }
+  .tour .fossil-measure-arrow { min-width: 72px; min-height: 50px; }
+  .tour .fossil-measure-note { max-width: 200px; }
+  .tour .fossil-measure-display { height: 50px; line-height: 44px; }
+  .tour .fossil-measure-erase { min-height: 50px; }
+  .tour .fossil-measure-pad { gap: 4px; }
+  .tour .fossil-measure-key { min-height: 48px; }
   .tour .fossil-measure-teach { max-width: 300px; }
   .tour .fossil-measure-teach.is-demo { max-width: 240px; gap: 4px; }
+}
+/* wide enough for ten 48 px keys: one row of them, and a taller mat */
+@media (max-height: 520px) and (min-width: 836px) {
+  .tour .fossil-measure-play > .fossil-measure-mat { width: min(100%, calc((100dvh - 190px) * 2.64)); }
+  .tour .fossil-measure-pad { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .tour .fossil-measure-ruler { transition: none; }
