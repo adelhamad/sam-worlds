@@ -1,4 +1,4 @@
-# Pogo's courses — World Tour, Chess Camp, Checkers Club, Code Lab, Tick Tock, Yalla Arabic, Bonjour French
+# Pogo's courses — World Tour, Chess Camp, Checkers Club, Code Lab, Tick Tock, Yalla Arabic, Bonjour French, Fossil Hunters, Spy School
 
 Duolingo-style lesson paths that sit next to the existing worlds (nothing was removed).
 **Pogo**, a small alien from Sam's base, is the mascot of all of them:
@@ -14,6 +14,11 @@ Duolingo-style lesson paths that sit next to the existing worlds (nothing was re
   if-then rules, patterns).
 - **Tick Tock** (`/tick`) — telling the time on a real clock face: whole hours to any
   minute, parts of the day, "how much later"; plus Course Kit cards with clock pictures.
+- **Fossil Hunters** (`/fossil`) — digging for dinosaurs: map squares, bones hidden behind
+  number clues, building skeletons, measuring, footprint patterns, brushing sand away.
+- **Spy School** (`/spy`) — secret codes, a memory desk, lasers and mirrors, "who is it?",
+  cracking safes by logic, sneaking past the lamps. Both are made of hands-on puzzles
+  called mechanics: `docs/MECHANICS.md`.
 
 Entry point: the home screen (`src/ui/home/`) — Pogo's card says what to do next, daily
 quests sit under it and every course is on the course shelf. Lessons play at
@@ -244,6 +249,23 @@ Shared by every course — a new course gets all of it for free.
 - **The lesson screen can never scroll** (`overflow: clip` on its root, the document
   locked while it shows), so the top bar cannot slide out of view. `bun run bot` checks
   the bar after every answer.
+
+## Each course looks and sounds like itself
+
+- **Path scenery**: `src/modules/tour/path/scenery/scenes/` has one scene per course (sky,
+  parallax land strips, slow movers, a landmark per unit), listed in its `index.ts`. A course
+  without a scene gets World Tour's.
+- **Pogo's outfit**: `<PogoWardrobe course={id}>` (home card, path and lesson) dresses every
+  Pogo inside it. Extra moods for the hands-on courses: dig, sneak, hero.
+- **Lesson effects**: backdrop, answer burst and star landings are themed in
+  `lesson/fxThemes.ts`. `lesson/landscape.css` is the one layout for a phone held sideways
+  (Pogo and CHECK left, puzzle right); a widget should not write its own.
+- **Sound bed**: `lesson/useAmbience.ts`, only while music is on. Every sound can be played in
+  `/#/tour/lab/sound`.
+- **Development is silent** (`src/engine/feedback/devQuiet.ts`): no music, effects or voice on
+  a dev server unless the address has `?sound=1` before the `#`.
+- **Reduced motion**: `src/index.css` sets `animation: none`, so an element's resting style must
+  be its final state; never rely on an animation's last frame.
 
 ## Extending it
 
