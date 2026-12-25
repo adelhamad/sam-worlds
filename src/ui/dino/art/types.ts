@@ -1,10 +1,9 @@
 // Shape of the dinosaur drawings. Points are "x,y x,y! …" in the 320×200 picture
 // (feet on y = 184, facing right); "!" = sharp corner, a leading "M" = raw path.
+import type { BoneId } from "../parts";
 import type { BonePrim } from "./shape";
 
-/** Parts a skeleton is taken apart into. `crest` = what stands on the back (plates, sail). */
-export const BONE_IDS = ["skull", "neck", "ribs", "hips", "arm", "leg", "tail", "crest"] as const;
-export type BoneId = (typeof BONE_IDS)[number];
+export type { BoneId } from "../parts";
 
 export interface Palette {
   main: string;
