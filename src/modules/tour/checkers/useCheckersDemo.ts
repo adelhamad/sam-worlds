@@ -56,7 +56,7 @@ function apply(intro: CheckersIntro, demo: Demo, move: Step, step: number): Demo
   const id = demo.gen * 100 + demo.bursts.length;
   const bursts = [...demo.bursts];
   if (victim && gone !== null) bursts.push({ id, sq: gone, kind: "puff", piece: { kind: victim.kind, side: victim.side } });
-  else if (crowned) bursts.push({ id, sq: move.to, kind: "crown" });
+  if (crowned) bursts.push({ id: id + bursts.length - demo.bursts.length, sq: move.to, kind: "crown" });
   const next: Demo = { ...demo, board, keys: moveKeys(demo.keys, move, size), step, from: move.from, chain: null, bursts };
   const more = gone !== null && !crowned && demoDestinations(intro, { board, chain: move.to }, move.to).length > 0;
   return more ? { ...next, chain: move.to } : next;

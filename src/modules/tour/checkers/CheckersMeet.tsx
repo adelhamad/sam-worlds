@@ -8,6 +8,7 @@ import { CHECKERS } from "../../../strings/checkers";
 import { CheckersBoard } from "../../../ui/checkers/CheckersBoard";
 import { PogoSay } from "../../../ui/tour/Pogo";
 import { useCompact } from "../lesson/useCompact";
+import { hasRivals } from "./missionLook";
 import { useCheckersDemo } from "./useCheckersDemo";
 import "../../../ui/tour/tour-base.css";
 import "./checkers.css";
@@ -36,7 +37,7 @@ function DemoBoard({ intro, onPlay }: { intro: CheckersIntroKey; onPlay: () => v
       <CheckersBoard
         board={demo.board} pieceKeys={demo.keys} dots={demo.dots} tints={demo.tints} bursts={demo.bursts}
         selected={demo.selected} onSquare={tap} draggable={demo.movable} onGrab={demo.grab} onDrop={drop}
-        className="ckr-meet-board"
+        tray={hasRivals(CHECKERS_INTROS[intro].board)} className="ckr-meet-board"
       />
       <p className={`ckr-try ${demo.played ? "is-done" : ""}`}>
         <span className="ckr-try-dot" aria-hidden="true" />

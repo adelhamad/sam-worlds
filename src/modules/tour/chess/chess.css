@@ -109,18 +109,31 @@
 .tour .cx-mission.is-out .cx-help { color: var(--t-almost); }
 .tour .cx-mission.is-out .cx-pips { animation: t-shake 0.4s ease 0.3s; }
 .tour .cx-mission.is-out .cb { opacity: 0.88; transition-delay: 0.35s; }
-.tour .cx-fly {
-  position: absolute;
-  z-index: 10;
-  pointer-events: none;
-  animation: cx-fly 0.6s cubic-bezier(0.5, -0.25, 0.7, 1) 0.3s both;
+/* a collected star pops up, spins and is sucked into the counter; two small
+   ones chase it. X, Y and size ease apart, so the path curves. */
+.tour .cx-fly { position: absolute; z-index: 13; pointer-events: none; animation: cx-fly-x 0.6s cubic-bezier(0.7, 0, 0.9, 0.7) 0.3s both; }
+.tour .cx-fly > span { position: absolute; inset: 0; animation: cx-fly-y 0.6s cubic-bezier(0.5, -0.45, 0.7, 1) 0.3s both; }
+.tour .cx-fly > span:nth-child(n + 2) { inset: 28%; opacity: 0; animation-name: cx-fly-tail; animation-delay: 0.38s; }
+.tour .cx-fly > span:nth-child(3) { inset: 34%; animation-delay: 0.44s; }
+.tour .cx-fly .cg { width: 100%; height: 100%; animation: cx-fly-spin 0.6s cubic-bezier(0.5, 0, 0.8, 0.6) 0.3s both; }
+@keyframes cx-fly-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--dx)); }
 }
-.tour .cx-fly .cg { width: 100%; height: 100%; }
-@keyframes cx-fly {
-  0% { transform: translate(0, 0) scale(1); opacity: 1; }
-  15% { transform: translate(0, -8%) scale(1.25); opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translate(var(--dx), var(--dy)) scale(0.45); opacity: 0; }
+@keyframes cx-fly-y {
+  0% { transform: translateY(0); opacity: 1; }
+  92% { opacity: 1; }
+  100% { transform: translateY(var(--dy)); opacity: 0; }
+}
+@keyframes cx-fly-tail {
+  0% { transform: translateY(0); opacity: 0; }
+  30%, 85% { opacity: 0.9; }
+  100% { transform: translateY(var(--dy)); opacity: 0; }
+}
+@keyframes cx-fly-spin {
+  0% { transform: scale(1) rotate(0); }
+  30% { transform: scale(1.36) rotate(-24deg); }
+  100% { transform: scale(0.38) rotate(330deg); }
 }
 
 /* ---------- count ---------- */
@@ -180,19 +193,19 @@
 
 /* ---------- place: White's back row ---------- */
 .tour .cx-home {
-  --cb-light: #eef1ff;
-  --cb-dark: #8e9bef;
+  --cb-light: #f1f3ff;
+  --cb-dark: #8390ea;
   box-sizing: border-box;
   width: 100%;
   max-width: 540px;
   padding: 5px;
-  border-radius: 20px;
-  background: #4a56b9;
-  border-bottom: 7px solid #283080;
-  box-shadow: 0 10px 22px rgba(2, 6, 18, 0.35);
+  border-radius: 18px;
+  background: linear-gradient(155deg, #7b86ee, #4d58c4 38%, #3b45a6);
+  border-bottom: 7px solid #262d78;
+  box-shadow: 0 0 0 4px #5a66d6, 0 -1px 0 5px #a3adff, 0 3px 0 6px #16123a, 0 9px 0 3px #1b2060, 0 20px 26px 4px rgba(2, 4, 20, 0.5);
 }
 /* no overflow clipping here: a carried piece must be able to leave its square */
-.tour .cx-home { --home-r: 15px; }
+.tour .cx-home { --home-r: 13px; }
 .tour .cx-home-pawns,
 .tour .cx-home-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
 .tour .cx-home-sq {
@@ -204,11 +217,15 @@
   border-radius: 0;
   display: grid;
   place-items: center;
-  background: var(--cb-light);
+  background: linear-gradient(160deg, #fff, var(--cb-light) 45%, #dfe4ff);
+  box-shadow: inset 1.5px 1.5px 0 #fff, inset -1.5px -2.5px 0 rgba(96, 108, 196, 0.36);
   font: inherit;
   touch-action: manipulation;
 }
-.tour .cx-home-sq.is-dark { background: var(--cb-dark); }
+.tour .cx-home-sq.is-dark {
+  background: linear-gradient(160deg, #98a4f5, var(--cb-dark) 45%, #7480dc);
+  box-shadow: inset 1.5px 1.5px 0 rgba(200, 208, 255, 0.75), inset -1.5px -2.5px 0 rgba(48, 54, 158, 0.42);
+}
 .tour .cx-home-pawns .cx-home-sq:first-child { border-top-left-radius: var(--home-r); }
 .tour .cx-home-pawns .cx-home-sq:last-child { border-top-right-radius: var(--home-r); }
 .tour .cx-home-row .cx-home-sq:first-child { border-bottom-left-radius: var(--home-r); }
@@ -230,7 +247,7 @@
 .tour .cx-home-piece[data-dragging] {
   position: relative;
   z-index: 20;
-  transform: translate(var(--dx), var(--dy)) scale(1.18);
+  transform: translate(var(--dx), var(--dy)) rotate(var(--tilt, 0deg)) scale(1.18);
   filter: drop-shadow(0 12px 7px rgba(4, 8, 30, 0.5));
 }
 .tour .cx-home-sq.is-fixed .cx-home-piece { opacity: 0.58; animation: none; }
@@ -293,7 +310,7 @@
 .tour .cx-tray .cx-tray-piece[data-dragging]:not(:disabled) {
   position: relative;
   z-index: 20;
-  transform: translate(var(--dx), var(--dy)) scale(1.18);
+  transform: translate(var(--dx), var(--dy)) rotate(var(--tilt, 0deg)) scale(1.18);
   background: transparent;
   border-color: transparent;
   box-shadow: none;
@@ -349,4 +366,12 @@
 .tour .cx-promo-btn:focus-visible { outline: 3px solid var(--t-go); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .tour .cx-promo { animation: none; }
+}
+
+/* a phone held sideways: the goal and the moves stand beside the board, not above it */
+@media (max-height: 480px) and (min-width: 600px) {
+  .tour .cx-mission, .tour .cx-spot { flex-direction: row; justify-content: center; gap: 26px; }
+  .tour .cx-mission .cx-bar, .tour .cx-spot .cx-bar { width: 170px; flex: none; flex-direction: column; gap: 14px; }
+  .tour .cx-mission .cx-help, .tour .cx-spot .cx-help { flex: none; text-align: center; }
+  .tour .cx-mission .cb, .tour .cx-spot .cb { margin: 0; flex: 0 0 var(--cb-max); width: var(--cb-max); }
 }

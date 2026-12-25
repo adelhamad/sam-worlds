@@ -101,6 +101,7 @@ export function PieceArt({ type, clip }: { type: PieceType; clip: string }) {
         <clipPath id={clip}><path d={shape.body} /></clipPath>
       </defs>
       <ellipse className="pc-ground" cx="50" cy="93.5" rx="36" ry="5" />
+      <path className="pc-thick" d={shape.body} transform="translate(0 3.5)" />
       <g className="pc-rim">
         <path d={shape.body} />
         {shape.balls?.map(([cx, cy, r]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />)}
@@ -108,6 +109,7 @@ export function PieceArt({ type, clip }: { type: PieceType; clip: string }) {
       <g clipPath={`url(#${clip})`}>
         <path className="pc-shade" d={shape.body} />
         <path className="pc-fill" d={shape.body} transform="translate(-7 -3)" />
+        <path className="pc-glow" d={shape.body} transform="translate(-31 -8)" />
         {shape.shine?.map((d) => <path key={d} className="pc-shine" d={d} />)}
       </g>
       <path className="pc-line" d={shape.body} />

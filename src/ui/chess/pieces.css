@@ -8,6 +8,8 @@
   --pc-line: #6a4420;
   --pc-shine: #ffffff;
   --pc-rim: transparent;
+  --pc-thick: #4a2c10;
+  --pc-glow: #ffffff;
   display: block;
   flex: none;
   overflow: visible;
@@ -18,12 +20,17 @@
   --pc-line: #cfc8ff;
   --pc-shine: #8d85e6;
   --pc-rim: #17123f;
+  --pc-thick: #100c30;
+  --pc-glow: #6a62c4;
 }
 .chess-piece-fit { width: 100%; height: 100%; }
 
 .chess-piece .pc-ground { fill: rgba(6, 10, 38, 0.22); }
 /* a dark hairline outside the pale outline keeps Black crisp on light squares */
 .chess-piece .pc-rim { fill: none; stroke: var(--pc-rim); stroke-width: 8; stroke-linejoin: round; }
+/* the side of a thick toy piece, seen under its outline */
+.chess-piece .pc-thick { fill: var(--pc-thick); stroke: var(--pc-thick); stroke-width: 5; stroke-linejoin: round; }
+.chess-piece .pc-glow { fill: var(--pc-glow); opacity: 0.62; }
 .chess-piece .pc-shade { fill: var(--pc-shade); }
 .chess-piece .pc-fill { fill: var(--pc-fill); }
 .chess-piece .pc-shine {
