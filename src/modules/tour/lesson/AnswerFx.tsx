@@ -13,14 +13,14 @@ export type FxLevel = 0 | 1 | 2 | 3;
 function burstsFor(level: FxLevel, x: number, y: number, w: number, h: number): BurstSpec[] {
   const reach = Math.min(w, h) * 0.42;
   if (level === 0) return [{ x, y, count: 18, power: 520, ring: reach * 0.8 }];
-  if (level === 1) return [{ x, y, count: 26, power: 640, ring: reach, size: 19 }];
+  if (level === 1) return [{ x, y, count: 26, power: 640, ring: reach, size: 25 }];
   const cannons: BurstSpec[] = [
     { x: 0, y: h * 0.62, count: 9, power: 1050, aim: -Math.PI * 0.36, fan: 0.34, wait: 160 },
     { x: w, y: h * 0.62, count: 9, power: 1050, aim: -Math.PI * 0.64, fan: 0.34, wait: 160 },
   ];
-  if (level === 2) return [{ x, y, count: 20, power: 680, ring: reach * 1.1, size: 20 }, ...cannons];
+  if (level === 2) return [{ x, y, count: 20, power: 680, ring: reach * 1.1, size: 26 }, ...cannons];
   return [
-    { x, y, count: 14, power: 720, ring: reach * 1.2, size: 22 },
+    { x, y, count: 14, power: 720, ring: reach * 1.2, size: 28 },
     ...cannons.map((spec) => ({ ...spec, count: 6 })),
     { x: w * 0.24, y: h * 0.3, count: 7, power: 420, ring: reach * 0.55, wait: 330 },
     { x: w * 0.76, y: h * 0.24, count: 7, power: 420, ring: reach * 0.55, wait: 520 },
@@ -54,7 +54,8 @@ export function AnswerFx({ theme, burst, level }: AnswerFxProps) {
     // the sheet covers the bottom of the screen: keep the burst where it is seen
     const y = Math.min(puzzle.top - box.top + puzzle.height * 0.45, box.height * 0.58);
     const specs = burstsFor(level, puzzle.left - box.left + puzzle.width / 2, y, box.width, box.height);
-    specs.forEach((spec) => field.current?.burst(spec));
+    const zoom = Math.min(1.7, Math.max(1, Math.min(box.width, box.height) / 420)); // a tablet gets bigger pieces
+    specs.forEach((spec) => field.current?.burst({ ...spec, power: spec.power * zoom, size: (spec.size ?? 23) * zoom }));
   }, [burst, level]);
 
   return (

@@ -62,6 +62,7 @@
   margin-bottom: -75vmax;
   border-radius: 50%;
   background: conic-gradient(from -13deg, transparent 0deg, rgba(214, 229, 255, 0.13) 9deg, rgba(255, 246, 214, 0.17) 13deg, rgba(214, 229, 255, 0.13) 17deg, transparent 26deg);
+  mask-image: radial-gradient(circle closest-side, #000 35%, transparent 96%);
   transform: rotate(24deg);
   animation: lbg-search 17s ease-in-out infinite alternate;
 }
@@ -88,30 +89,34 @@
 /* ---------- Chess Camp: a board floor running off into the dark ---------- */
 .tour .lbg-floor {
   position: absolute;
-  inset: 42% -40% 0;
-  perspective: 420px;
-  perspective-origin: 50% 0;
+  inset: 46% 0 0;
+  perspective: 300px;
+  perspective-origin: 50% -20%;
   overflow: hidden;
-  mask-image: linear-gradient(180deg, transparent 4%, #000 70%);
+  mask-image: linear-gradient(180deg, transparent 2%, #000 75%);
 }
 .tour .lbg-tiles {
   position: absolute;
-  inset: -96px 0 0;
-  transform-origin: 50% 0;
-  transform: rotateX(56deg);
-  background: conic-gradient(rgba(255, 224, 154, 0.115) 25%, transparent 0 50%, rgba(255, 224, 154, 0.115) 0 75%, transparent 0) 50% 0 / 96px 96px;
-  animation: lbg-floor 26s linear infinite;
+  left: 50%;
+  bottom: -30px;
+  width: 400vmax;
+  height: 1500px;
+  margin-left: -200vmax;
+  transform-origin: 50% 100%;
+  transform: rotateX(62deg);
+  background: conic-gradient(rgba(255, 224, 154, 0.12) 25%, transparent 0 50%, rgba(255, 224, 154, 0.12) 0 75%, transparent 0) 50% 0 / 120px 120px;
+  animation: lbg-floor 30s linear infinite;
 }
 @keyframes lbg-floor {
-  from { transform: rotateX(56deg) translateY(0); }
-  to { transform: rotateX(56deg) translateY(96px); }
+  from { transform: rotateX(62deg) translateY(0); }
+  to { transform: rotateX(62deg) translateY(120px); }
 }
 
 /* ---------- Checkers Club: rows of quiet discs ---------- */
 .tour .lbg-discs {
   position: absolute;
   inset: -120px;
-  opacity: 0.1;
+  opacity: 0.07;
   background:
     radial-gradient(circle, transparent 13px, var(--lbg-hue) 14px 17px, transparent 18px 23px, var(--lbg-hue) 24px 30px, transparent 31px) 0 0 / 120px 120px,
     radial-gradient(circle, transparent 13px, #f4ead2 14px 17px, transparent 18px 23px, #f4ead2 24px 30px, transparent 31px) 60px 60px / 120px 120px;
@@ -124,9 +129,8 @@
 .tour .lbg-on-grid .lbg-motes i { width: calc(22px * var(--lbg-s)); height: calc(22px * var(--lbg-s)); border-radius: 6px; background: none; border: 3px solid var(--lbg-hue); opacity: 0.15; }
 .tour .lbg-on-grid .lbg-motes i:nth-child(3n) { border-color: #b7a3ff; }
 
-/* ---------- Tick Tock: a great dial and its cogs ---------- */
+/* ---------- Tick Tock: a great dial (no hands: it must never look like an answer) and its cogs ---------- */
 .tour .lbg-dial { position: absolute; left: 50%; top: 52%; width: max(118vmin, 460px); translate: -50% -50%; fill: none; stroke: #ffd9a0; stroke-width: 2; stroke-linecap: round; opacity: 0.11; }
-.tour .lbg-hand { stroke-width: 5; animation: lbg-turn 90s linear infinite; }
 .tour .lbg-cog { position: absolute; fill: var(--lbg-hue); opacity: 0.075; }
 .tour .lbg-cog.is-a { right: -70px; bottom: -48px; width: 230px; animation: lbg-turn 60s linear infinite; }
 .tour .lbg-cog.is-b { left: -56px; top: 12%; width: 150px; animation: lbg-turn 40s linear infinite reverse; }
@@ -136,7 +140,7 @@
   position: absolute;
   inset: 0;
   opacity: 0.13;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' fill='none' stroke='%23ffd9a0' stroke-width='2'%3E%3Cpath d='M44 12l9.4 9.4H66.6v13.2L76 44l-9.4 9.4v13.2H53.4L44 76l-9.4-9.4H21.4V53.4L12 44l9.4-9.4V21.4h13.2zM44 0v12M44 76v12M0 44h12M76 44h12M0 0l21.4 21.4M88 0L66.6 21.4M0 88l21.4-21.4M88 88L66.6 66.6'/%3E%3C/svg%3E") 50% 0 / 88px 88px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' fill='none' stroke='%23ffd9a0' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M27 27h42v42H27zM48 18.3L77.7 48 48 77.7 18.3 48zM48 0v18.3M48 77.7V96M0 48h18.3M77.7 48H96'/%3E%3Ccircle cx='48' cy='48' r='9'/%3E%3C/svg%3E") 50% 0 / 96px 96px;
   mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.4) 60%, #000 100%);
 }
 

@@ -73,7 +73,7 @@ export class FxField {
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly theme: LessonTheme) {}
 
-  burst({ x, y, count, power, aim = -Math.PI / 2, fan = Math.PI, wait = 0, ring = 0, size = 17 }: BurstSpec): void {
+  burst({ x, y, count, power, aim = -Math.PI / 2, fan = Math.PI, wait = 0, ring = 0, size = 23 }: BurstSpec): void {
     const age = -wait / 1000;
     for (let i = 0; i < count; i++) {
       const shape = this.theme.shapes[i % this.theme.shapes.length];
@@ -156,7 +156,7 @@ function drawPiece(ctx: CanvasRenderingContext2D, { age, life, x, y, turn, flip,
   ctx.translate(x, y);
   ctx.rotate(turn);
   // a slow tumble, never quite edge-on
-  ctx.scale(scale * (0.62 + 0.38 * Math.cos(age * flip)), scale);
+  ctx.scale(scale * (0.7 + 0.3 * Math.cos(age * flip)), scale);
   ctx.translate(-12, -12);
   ctx.globalAlpha = t > 0.75 ? (1 - t) * 4 : 1;
   ctx.fillStyle = color;

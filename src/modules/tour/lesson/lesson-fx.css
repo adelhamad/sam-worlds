@@ -24,8 +24,8 @@
 @keyframes lfx-leave { from { opacity: 0.32; } to { opacity: 0; } }
 @keyframes lfx-leave-solved {
   0% { opacity: 1; transform: none; }
-  25% { opacity: 1; transform: translateY(8px) scale(1.02); }
-  100% { opacity: 0; transform: translateY(-90px) scale(0.72) rotateX(38deg); }
+  20% { opacity: 1; transform: translateY(5px) scale(1.015); }
+  75%, 100% { opacity: 0; transform: translateY(-90px) scale(0.72) rotateX(38deg); }
 }
 /* The new puzzle only ever slides (never scales): widgets measure themselves the
    moment they mount, and a finger can already be on them. */
@@ -237,7 +237,7 @@
 @keyframes lfx-tally { 0% { transform: scale(1); } 40% { transform: scale(1.34) rotate(-3deg); } 100% { transform: none; } }
 .tour .tl-done-hero > .lfx-rays { position: absolute; width: 440px; }
 .tour .tl-done-scroll { overflow-x: hidden; } /* the rays reach past the column */
-.tour .tl-ribbon { position: relative; overflow: hidden; }
+.tour .tl-ribbon { position: relative; overflow: hidden; flex: 0 0 auto; }
 .tour .tl-ribbon::after {
   content: "";
   position: absolute;

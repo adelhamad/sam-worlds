@@ -67,8 +67,8 @@ const SCENES: Record<BackdropKind, () => ReactNode> = {
     <>
       <div className="lbg-grid" />
       <svg className="lbg-plan" viewBox="0 0 200 200">
-        <circle cx="100" cy="100" r="76" /><circle cx="100" cy="100" r="52" strokeDasharray="6 7" /><circle cx="100" cy="100" r="14" />
-        <path d="M100 6v44M100 150v44M6 100h44M150 100h44" />
+        <circle cx="82" cy="82" r="62" /><circle cx="82" cy="82" r="50" strokeDasharray="6 7" />
+        <path d="M54 74a30 30 0 0 1 24-22M126 126l12 12M134 142l8-8 46 46-8 8z" />
       </svg>
       <svg className="lbg-plan is-low" viewBox="0 0 200 140">
         <path d="M8 132V60h54V22h76v50h54v60zM62 60v28M62 106v26M138 72v22M138 112v20" />
@@ -97,7 +97,6 @@ const SCENES: Record<BackdropKind, () => ReactNode> = {
       <svg className="lbg-dial" viewBox="-104 -104 208 208">
         <circle r="100" /><circle r="84" strokeDasharray="1 7.8" />
         {HOURS.map((turn) => <path key={turn} d="M0-96v14" transform={`rotate(${turn})`} />)}
-        <path className="lbg-hand" d="M0 14V-66" />
       </svg>
       <Cog className="is-a" />
       <Cog className="is-b" />
