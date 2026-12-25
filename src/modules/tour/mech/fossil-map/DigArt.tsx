@@ -114,14 +114,14 @@ export function CompassRose() {
       <circle cx="60" cy="62" r="55" fill="#a8641f" stroke={INK} strokeWidth="5" />
       <circle cx="60" cy="59" r="54" fill="#fff3d6" stroke={INK} strokeWidth="5" />
       <g stroke={INK} strokeWidth="3.5" strokeLinejoin="round">
-        <path d="M60 33l8 18 18 8-18 8-8 18-8-18-18-8 18-8z" fill="#ffd166" />
-        <path d="M60 33l8 26H52z" fill="#ff5d57" />
+        <path d="M60 35l6 18 17 6-17 6-6 18-6-18-17-6 17-6z" fill="#ffd166" />
+        <path d="M60 35l7 24H53z" fill="#ff5d57" />
       </g>
-      <g fill={INK} fontSize="27" fontWeight="900" textAnchor="middle">
-        <text x="60" y="29" fill="#d22f3a">{n}</text>
-        <text x="99" y="69">{e}</text>
+      <g fill={INK} fontSize="25" fontWeight="900" textAnchor="middle">
+        <text x="60" y="30" fill="#d22f3a">{n}</text>
+        <text x="98" y="68">{e}</text>
         <text x="60" y="109">{s}</text>
-        <text x="20" y="69">{w}</text>
+        <text x="22" y="68">{w}</text>
       </g>
     </svg>
   );

@@ -188,6 +188,16 @@
 .tour .fossil-map-try.is-done { opacity: 0.35; }
 
 /* ---------- roomier screens ---------- */
+@media (max-height: 680px) {
+  .tour .fossil-map-demo { gap: 2px; }
+  .tour .fossil-map-demo .fossil-map-chip { height: 36px; }
+  .tour .fossil-map-demo .fossil-map-rose { width: 44px; height: 44px; }
+}
+@media (max-width: 379px) {
+  .tour .fossil-map-ex .fossil-map-chip { padding: 0 6px; gap: 3px; }
+  .tour .fossil-map-ex .fossil-map-chip i { font-size: 14px; }
+  .tour .fossil-map-ex .fossil-map-signs { gap: 3px; }
+}
 @media (min-width: 380px) {
   .tour .fossil-map-ex .fossil-map-signs { gap: 7px; }
 }

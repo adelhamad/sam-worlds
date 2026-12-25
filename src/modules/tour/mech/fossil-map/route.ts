@@ -3,8 +3,8 @@ import type { FossilMapPayload } from "../../../../engine/mech/fossil-map";
 import type { Leg, Square } from "../../../../engine/mech/fossil-map/grid";
 
 /** Seconds per step, and the breath before each leg. */
-export const STEP = 0.34;
-const BREATH = 0.45;
+export const STEP = 0.27;
+const BREATH = 0.36;
 
 export interface Route {
   start: Square;
