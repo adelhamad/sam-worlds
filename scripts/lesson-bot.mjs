@@ -13,6 +13,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import puppeteer from "puppeteer-core";
+import { MECH_SELF_SUBMITTING, MECH_SOLVERS } from "./bot/index.mjs";
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -299,7 +300,7 @@ async function waitForRun() {
 
 /** CONTINUE / GOT IT on the feedback sheet (never an answer card that happens to say "continue"). */
 const SHEET_BUTTON = ".tl-sheet .tl-main-btn:not(:disabled)";
-const SELF_SUBMITTING = new Set(["pairs", "kit-pairs", "chess-mission", "checkers-mission", "code-run", "code-debug", "lang-pairs", "lang-trace", "lang-give", "lang-memory"]);
+const SELF_SUBMITTING = new Set(["pairs", "kit-pairs", "chess-mission", "checkers-mission", "code-run", "code-debug", "lang-pairs", "lang-trace", "lang-give", "lang-memory", ...MECH_SELF_SUBMITTING]);
 
 /** Tap through a gift or a cheer if one is showing. */
 async function passInterludes() {
@@ -321,7 +322,7 @@ async function passOpening() {
     const s = await session();
     const widget = await page.evaluate(() => Boolean(document.querySelector(".tl-exercise")));
     if (!s || widget) return;
-    const started = (await tid("kit-meet-skip")) || (await tid("lang-meet-skip")) || (await tid("code-meet-start")) || (await tid("tick-meet-start")) || (await tid("chess-meet-start")) || (await tid("checkers-meet-start"));
+    const started = (await tid("kit-meet-skip")) || (await tid("lang-meet-skip")) || (await tid("mech-meet-start")) || (await tid("code-meet-start")) || (await tid("tick-meet-start")) || (await tid("chess-meet-start")) || (await tid("checkers-meet-start"));
     if (!started) await tapText("let's go");
     await sleep(700);
   }
@@ -451,9 +452,9 @@ try {
       answers += 1;
       continue;
     }
-    const solve = SOLVERS[kind];
+    const solve = SOLVERS[kind] ?? MECH_SOLVERS[kind];
     if (!solve) { unsolved.push(`no solver for ${kind}`); break; }
-    await solve(s.question, s.question.payload);
+    await solve(s.question, s.question.payload, { page, tid, tap, sleep });
     await sleep(350);
     if (firstOfKind) await shot(`q-${kind}`);
     if (!SELF_SUBMITTING.has(kind) && !(await tap(".tl-check:not(:disabled)"))) unsolved.push(`CHECK not ready for ${kind} (#${answers})`);

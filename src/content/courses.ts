@@ -6,8 +6,10 @@ import { CHESS_UNITS, CHESS_WORLD, CHESS_WORLD_ID } from "./chess/units";
 import { CODE_COURSE } from "./code/units";
 import { TICK_COURSE } from "./tick/units";
 import type { Course, CourseUnit } from "./courseTypes";
+import { FOSSIL_COURSE } from "./fossil/units";
 import { iconRef } from "./iconNames";
 import { LANG_COURSES } from "./langCourses";
+import { SPY_COURSE } from "./spy/units";
 import { TOUR_UNITS, TOUR_WORLD, TOUR_WORLD_ID } from "./tour/units";
 
 export type { Course, CourseUnit };
@@ -28,6 +30,8 @@ export const COURSES: Course[] = [
   CHECKERS_COURSE,
   CODE_COURSE,
   TICK_COURSE,
+  FOSSIL_COURSE,
+  SPY_COURSE,
   ...LANG_COURSES,
 ];
 

@@ -22,7 +22,7 @@ interface GlideOpts {
 }
 
 /** A single voice sliding from `f0` to `f1` — blips, boings, thunks, soft hums. */
-function glide(f0: number, f1: number, at: number, dur: number, { gain = 0.08, type = "sine", attack = 0.012 }: GlideOpts = {}): void {
+export function glide(f0: number, f1: number, at: number, dur: number, { gain = 0.08, type = "sine", attack = 0.012 }: GlideOpts = {}): void {
   const ctx = live();
   if (!ctx) return;
   const t0 = ctx.currentTime + at;
@@ -50,7 +50,7 @@ function noiseBuffer(ctx: AudioContext): AudioBuffer {
 }
 
 /** Band-passed noise sweeping from `f0` to `f1` — air, paper, a soft thud. */
-function swish(at: number, dur: number, gain: number, f0: number, f1: number, q = 0.9): void {
+export function swish(at: number, dur: number, gain: number, f0: number, f1: number, q = 0.9): void {
   const ctx = live();
   if (!ctx) return;
   const t0 = ctx.currentTime + at;

@@ -37,6 +37,8 @@ export const ICON_NAMES = [
   // colours (paint blobs) and numbers (dot cards)
   "blob-red", "blob-blue", "blob-green", "blob-yellow", "blob-white", "blob-black",
   "dots-1", "dots-2", "dots-3", "dots-4", "dots-5", "dots-6", "dots-7", "dots-8", "dots-9", "dots-10",
+  // Fossil Hunters and Spy School
+  "bone", "fossil", "brush", "spyhat", "laser", "safe", "fingerprint", "mask", "leaf", "meat",
   // shapes and arrows
   "circle", "square", "triangle", "diamond", "arrow-up", "arrow-right", "arrow-down", "arrow-left",
 ] as const;

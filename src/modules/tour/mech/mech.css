@@ -1,0 +1,11 @@
+/* Shared by every mechanic: the opening demo and the teach card. Each mechanic
+   scopes its own classes under its prefix (.fossil-map-…, .spy-laser-…). */
+.tour .mech-meet { justify-content: safe center; }
+.tour .mech-stage { width: 100%; flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.tour .mech-lines {
+  flex: none; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  text-align: center; font-size: clamp(17px, 4.7vw, 22px); font-weight: 800; line-height: 1.2;
+}
+.tour .mech-lines li { animation: t-fade-up 0.45s ease both; animation-delay: calc(0.35s + var(--i) * 0.25s); }
+.tour .mech-teach { width: 100%; max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tour .mech-teach-hint { margin: 0; text-align: center; font-size: clamp(16px, 4.4vw, 20px); font-weight: 900; line-height: 1.2; text-wrap: balance; }
