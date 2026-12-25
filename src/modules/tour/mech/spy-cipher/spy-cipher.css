@@ -216,6 +216,18 @@
   .tour .spy-cipher.is-demo.is-wheel .spy-cipher-case { --sc-disc: 180px; }
 }
 
+/* the shared sideways lesson (lesson/landscape.css): about 325 px high, so bigger keys and print */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 640px) {
+  /* the wheel leaves room for five letters and the A = E tag */
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-case { --sc-disc: clamp(166px, 66vw - 351px, 220px); }
+  .tour .spy-cipher.is-wheel:not(.is-demo) .spy-cipher-case { --sc-cell: clamp(40px, (66vw - 278px) / 5, 48px); }
+  .tour .spy-cipher:not(.is-demo) button.spy-cipher-key { min-height: min(60px, (100dvh - 200px) / 3); font-size: 28px; }
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-card li { min-height: 46px; }
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-strip li { min-height: min(58px, (100dvh - 170px) / 3); }
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-strip i { font-size: 15px; }
+  .tour .spy-cipher:not(.is-demo) .spy-cipher-strip b { font-size: 24px; }
+}
+
 @keyframes spy-cipher-land { from { opacity: 0; transform: translateY(16px) scale(0.97); } }
 @keyframes spy-cipher-pop { from { opacity: 0; transform: scale(0.6); } }
 @keyframes spy-cipher-flip { 0% { opacity: 0; transform: rotateX(-95deg); } 60% { opacity: 1; transform: rotateX(18deg); } 100% { opacity: 1; transform: rotateX(0); } }

@@ -146,16 +146,17 @@
   .tour .spy-recall-play .spy-recall-again { padding-inline: 11px; font-size: 15px; }
 }
 
-/* ---------- a phone on its side: desk left, everything else right; about 135 px high,
-   so twelve places lie in two rows of six ---------- */
-@media (max-height: 480px) and (min-width: 600px) {
-  .tour .spy-recall-play, .tour .spy-recall-play:has(.spy-recall-place:nth-child(9)) { --sr-row: 49px; max-width: 680px; flex-direction: row; align-items: center; gap: 12px; }
-  .tour .spy-recall-play .spy-recall-desk { flex: 0 0 56%; padding: 9px 7px 6px; margin-top: 8px; box-shadow: 0 3px 0 #16123a; }
-  .tour .spy-recall-play .spy-recall-grid { gap: 4px; }
+/* ---------- the shared sideways lesson (lesson/landscape.css), about 325 px high:
+   the desk in two rows, the tray under it ---------- */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  .tour .spy-recall-play, .tour .spy-recall-play:has(.spy-recall-place:nth-child(9)) { --sr-row: clamp(48px, calc((100dvh - 262px) / 2), 84px); --sr-tile: 54px; max-width: 600px; gap: 8px; }
+  .tour .spy-recall-play .spy-recall-desk { padding: 12px 8px 9px; margin-top: 12px; }
+  .tour .spy-recall-play .spy-recall-grid { gap: 5px; }
   .tour .spy-recall-play .spy-recall-grid:has(.spy-recall-place:nth-child(9)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .tour .spy-recall-play .spy-recall-side { flex: 1 1 0; min-width: 0; min-height: 0; margin: 0; gap: 6px; }
-  .tour .spy-recall-lamp { width: 50px; margin-left: -25px; top: -13px; }
-  .tour .spy-recall-play .spy-recall-tray { gap: 3px; padding-inline: 4px; }
-  .tour .spy-recall-tile { --sr-art: 38px; }
-  .tour .spy-recall-demo { --sr-row: 60px; flex-direction: row; max-width: 600px; }
+  .tour .spy-recall-play .spy-recall-side { min-height: 122px; margin: 0; gap: 6px; }
+  .tour .spy-recall-lamp { width: 56px; margin-left: -28px; top: -14px; }
+  .tour .spy-recall-play .spy-recall-tray { padding: 5px 8px 7px; }
+  .tour .spy-recall-tile { --sr-art: 42px; }
+  .tour .spy-recall-desk.is-mini { --sr-row: min(48px, (100dvh - 256px) / 3); }
+  .tour .spy-recall-demo { --sr-row: clamp(62px, 24dvh, 100px); max-width: 400px; }
 }
