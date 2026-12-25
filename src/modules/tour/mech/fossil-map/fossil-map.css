@@ -3,7 +3,8 @@
    Loops and entrances move transform/opacity only. */
 .tour .fossil-map-ex,
 .tour .fossil-map-demo {
-  --cell: max(48px, min((min(100vw, 640px) - 40px) / 6, (100dvh - 330px) / 6, 86px));
+  /* --n (squares per side) comes from the widget; --wide / --tall = what is not map */
+  --cell: max(48px, min((min(100vw, 640px) - var(--wide, 46px)) / var(--n), (100dvh - var(--tall, 340px)) / var(--n), 92px));
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -14,9 +15,8 @@
   -webkit-tap-highlight-color: transparent;
 }
 /* level 1: edge labels, but no row of signs */
-.tour .fossil-map-ex.is-plain { --cell: max(48px, min((min(100vw, 640px) - 66px) / 6, (100dvh - 310px) / 6, 86px)); }
-.tour .fossil-map-ex.is-plain:has([style*="--n: 5"]) { --cell: max(48px, min((min(100vw, 640px) - 66px) / 5, (100dvh - 310px) / 5, 96px)); }
-.tour .fossil-map-demo { --cell: clamp(48px, (100dvh - 420px) / 5, 72px); }
+.tour .fossil-map-ex.is-plain { --wide: 68px; --tall: 316px; }
+.tour .fossil-map-demo { --wide: 68px; --tall: 450px; }
 .tour .fossil-map-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- the tray ---------- */
@@ -82,7 +82,7 @@
   border-radius: 10px;
   border: 4px solid var(--t-go);
   box-shadow: 0 0 0 2px #16123a, inset 0 0 0 2px #16123a;
-  background: rgba(34, 211, 238, 0.24);
+  background: rgba(255, 255, 255, 0.45);
   opacity: 0;
   transform: scale(0.7);
   transition: transform 0.22s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.12s ease;
@@ -97,6 +97,7 @@
   transform: translate(calc(var(--col) * 100%), calc(var(--up) * 100%));
 }
 .tour .fossil-map-at svg { position: absolute; inset: 5%; width: 90%; height: 90%; overflow: visible; }
+.tour .fossil-map-at.is-flag svg { inset: -8% 0 0; width: 100%; height: 100%; }
 .tour .fossil-map-landmark { transform-origin: 50% 88%; animation: fossil-map-stand 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) both; }
 @keyframes fossil-map-stand {
   from { transform: scale(0.4); opacity: 0; }
@@ -141,17 +142,17 @@
 @keyframes fossil-map-step { from { opacity: 0; transform: scale(0.2); } }
 
 /* ---------- the directions ---------- */
-.tour .fossil-map-signs { flex: none; display: flex; align-items: center; justify-content: center; gap: 5px; }
-.tour .fossil-map-rose { flex: none; width: 56px; height: 56px; margin: -4px 0; }
+.tour .fossil-map-signs { flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; }
+.tour .fossil-map-rose { flex: none; width: 52px; height: 52px; margin: -4px 0; }
 .tour .fossil-map-chip {
   position: relative;
   box-sizing: border-box;
   height: 42px;
-  padding: 0 9px;
+  padding: 0 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   border-radius: 13px;
   border: 2.5px solid #16123a;
   background: var(--leg, #f6d08a);
@@ -162,8 +163,8 @@
 }
 .tour .fossil-map-chip b { font-size: 23px; font-weight: 900; }
 .tour .fossil-map-chip i { font-style: normal; font-size: 15px; font-weight: 900; }
-.tour .fossil-map-chip.is-start { width: 44px; padding: 0; }
-.tour .fossil-map-chip .fossil-map-landmark { width: 34px; height: 34px; overflow: visible; }
+.tour .fossil-map-chip.is-start { width: 40px; padding: 0; }
+.tour .fossil-map-chip .fossil-map-landmark { width: 32px; height: 34px; overflow: visible; }
 .tour .fossil-map-arrow { width: 24px; height: 24px; }
 .tour .fossil-map-chip.is-leg.is-timed { animation: fossil-map-nod 0.5s var(--d) ease-out both; }
 @keyframes fossil-map-nod {

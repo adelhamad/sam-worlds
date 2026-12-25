@@ -55,14 +55,16 @@ interface Shape {
   forward: boolean;
   /** The goal must be at least this far from the start. */
   apart: number;
+  /** At least this many steps in all, so counting matters. */
+  steps: number;
 }
 
 function shapeOf({ level, difficulty, easier }: BuildEnv): Shape {
   if (level <= 2) {
     const gentle = easier || difficulty < 0.35;
-    return { size: gentle ? 5 : 6, legs: 2, longest: easier ? 3 : 4, forward: gentle, apart: 2 };
+    return { size: gentle ? 5 : 6, legs: 2, longest: easier ? 3 : 4, forward: gentle, apart: 2, steps: gentle ? 3 : 4 };
   }
-  return { size: 6, legs: easier ? 2 : 3, longest: easier || difficulty < 0.4 ? 3 : 4, forward: false, apart: easier ? 1 : 2 };
+  return { size: 6, legs: easier ? 2 : 3, longest: easier || difficulty < 0.4 ? 3 : 4, forward: false, apart: 2, steps: easier ? 3 : 5 };
 }
 
 function randomLegs(rng: RNG, shape: Shape): Leg[] {
@@ -79,7 +81,7 @@ function randomWalk(rng: RNG, shape: Shape): { start: Square; legs: Leg[] } {
     const start = { col: randInt(rng, 0, shape.size - 1), row: randInt(rng, 0, shape.size - 1) };
     const legs = randomLegs(rng, shape);
     const steps = walk(start, legs);
-    if (steps.every((step) => inside(step, shape.size)) && distance(start, steps[steps.length - 1]) >= shape.apart) return { start, legs };
+    if (steps.length >= shape.steps && steps.every((step) => inside(step, shape.size)) && distance(start, steps[steps.length - 1]) >= shape.apart) return { start, legs };
   }
   return { start: { col: 0, row: 0 }, legs: [{ dir: "e", n: 3 }, { dir: "n", n: 2 }] };
 }

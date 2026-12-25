@@ -14,6 +14,8 @@ import { DigMap } from "./DigMap";
 import { legDelay, routeOf } from "./route";
 import "./fossil-map.css";
 
+const sizeVar = (size: number) => ({ "--n": size }) as CSSProperties;
+
 interface SignProps {
   level: number;
   from?: LandmarkKind;
@@ -57,7 +59,7 @@ export function FossilMapExercise({ payload, disabled, onDraft }: MechExercisePr
     setPlants((n) => n + 1);
   };
   return (
-    <div className={`fossil-map-ex ${payload.square ? "is-plain" : ""}`}>
+    <div className={`fossil-map-ex ${payload.square ? "is-plain" : ""}`} style={sizeVar(payload.size)}>
       {!payload.square && <Signs level={payload.level} from={payload.from} legs={payload.legs ?? []} />}
       <DigMap
         size={payload.size} labels={Boolean(payload.square)} landmarks={payload.landmarks}
@@ -119,11 +121,11 @@ export function FossilMapDemo({ level, onPlay }: MechDemoProps) {
     onPlay();
   };
   return (
-    <div className="fossil-map-demo">
+    <div className="fossil-map-demo" style={sizeVar(base.size)}>
       <Signs key={round} level={level} from={base.from} legs={route.legs} square={payload.square} timed />
       <DigMap
         size={base.size} labels={route.labels} landmarks={base.landmarks} route={route}
-        flag={goal} flagKey={round} flagDelay={tapped ? 0 : walkMs / 1000} onSquare={tap}
+        flag={goal} flagKey={round} flagDelay={tapped ? 0 : walkMs / 1000} ring={tapped !== null} onSquare={tap}
       />
       <p className={`fossil-map-try ${tapped ? "is-done" : ""}`}>{FOSSILMAP.tryIt}</p>
     </div>

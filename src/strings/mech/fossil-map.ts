@@ -6,9 +6,9 @@ export const FOSSILMAP = {
   },
   hint: {
     coordinate: "Go across to the letter. Then go up to the number.",
-    steps: "Step 1 is the square next to the tent.",
+    steps: "Step\u00a01 is the square next to the tent.",
     compass: "North is up, south is down. East is right, west is left.",
-    landmark: (from: string) => `Start at the ${from}. Step 1 is the next square.`,
+    landmark: (from: string) => `Start at the ${from}. Step\u00a01 is the next square.`,
   },
   arrows: { n: "up", e: "right", s: "down", w: "left" },
   compass: { n: "north", e: "east", s: "south", w: "west" },

@@ -17,6 +17,8 @@ export interface DigMapProps {
   /** Seconds before the flag lands (after a walk). */
   flagDelay?: number;
   route?: Route;
+  /** Mark the flag's square (the child chose it). */
+  ring?: boolean;
   disabled?: boolean;
   /** Without it the map is a picture. */
   onSquare?: (square: Square) => void;
@@ -47,7 +49,7 @@ function Labels({ size, side }: { size: number; side: "letters" | "numbers" }) {
 
 const place = (sq: Square, size: number) => ({ "--col": sq.col, "--up": size - 1 - sq.row }) as CSSProperties;
 
-export function DigMap({ size, labels, landmarks, flag, flagKey, flagDelay, route, disabled, onSquare }: DigMapProps) {
+export function DigMap({ size, labels, landmarks, flag, flagKey, flagDelay, route, ring = true, disabled, onSquare }: DigMapProps) {
   const squares = useMemo(
     () => Array.from({ length: size * size }, (_, i): Square => ({ col: i % size, row: size - 1 - Math.floor(i / size) })),
     [size],
@@ -63,9 +65,9 @@ export function DigMap({ size, labels, landmarks, flag, flagKey, flagDelay, rout
         <div className="fossil-map-grid">
           {squares.map((sq) => {
             const picked = flag?.col === sq.col && flag.row === sq.row;
-            const className = `fossil-map-sq ${(sq.col + sq.row) % 2 ? "is-light" : ""} ${picked && onSquare ? "is-picked" : ""}`;
+            const className = `fossil-map-sq ${(sq.col + sq.row) % 2 ? "is-light" : ""} ${picked && ring && onSquare ? "is-picked" : ""}`;
             return onSquare
-              ? <Cell key={squareName(sq)} type="button" className={className} data-testid={`fossil-map-${squareName(sq)}`} aria-label={nameOf(sq)} aria-pressed={picked} disabled={disabled} onClick={() => onSquare(sq)} />
+              ? <Cell key={squareName(sq)} type="button" className={className} data-testid={`fossil-map-${squareName(sq)}`} aria-label={nameOf(sq)} aria-pressed={picked && ring} disabled={disabled} onClick={() => onSquare(sq)} />
               : <Cell key={squareName(sq)} className={className} />;
           })}
         </div>
