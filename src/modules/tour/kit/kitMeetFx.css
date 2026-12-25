@@ -75,3 +75,9 @@
 @media (prefers-reduced-motion: reduce) {
   .tour .kx-meet * { animation-delay: 0s !important; }
 }
+@media (max-height: 480px) {
+  .tour .kx-meet-badge { --badge: 80px; margin: 4px 0 24px; }
+  .tour .kx-meet-next { min-height: 50px; }
+  .tour .kx-meet,
+  .tour .kx-meet-slide { gap: 4px; }
+}
