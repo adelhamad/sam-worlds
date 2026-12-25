@@ -20,7 +20,7 @@ const KNURLS = Array.from({ length: 24 }, (_, i) => i * 15);
 
 function Arrow({ down, label, testid, pressed, disabled, onClick }: { down?: boolean; label: string; testid: string; pressed?: boolean; disabled: boolean; onClick: () => void }) {
   return (
-    <button type="button" className={`spy-safe-arrow${pressed ? " is-pressed" : ""}`} aria-label={label} data-testid={testid} disabled={disabled} onClick={onClick}>
+    <button type="button" className={`spy-safe-arrow${down ? " is-down" : ""}${pressed ? " is-pressed" : ""}`} aria-label={label} data-testid={testid} disabled={disabled} onClick={onClick}>
       <svg viewBox="0 0 40 28" aria-hidden="true"><path d={down ? "M7 8h26L20 23z" : "M7 20h26L20 5z"} /></svg>
     </button>
   );

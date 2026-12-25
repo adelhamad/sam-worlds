@@ -32,8 +32,9 @@ export function SpySafeExercise({ payload, disabled, onDraft }: MechExerciseProp
     setTouched(true);
     setTurns((now) => turned(now, dial, by));
   };
+  const looks = `${dials > 3 ? " is-wide" : ""}${payload.tries.length + payload.facts.length > 3 ? " is-long" : ""}`;
   return (
-    <div className="spy-safe-ex" style={dialVars(dials)}>
+    <div className={`spy-safe-ex${looks}`} style={dialVars(dials)}>
       <Note clues={payload} repeat={touched && repeat} />
       <Safe tried={disabled && touched && !repeat}>
         {turns.map((clicks, i) => <Dial key={i} index={i} digits={digits} turns={clicks} disabled={disabled} onTurn={turn} />)}
