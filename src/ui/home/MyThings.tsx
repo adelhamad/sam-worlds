@@ -7,11 +7,13 @@ import { HOME } from "../../strings/home";
 import { CouponWallet } from "../CouponWallet";
 import { TrophyShelf } from "../TrophyShelf";
 import { Icon } from "../icons/Icon";
+import { useLive } from "./live";
 
 const T = HOME.home;
 
 export function MyThings({ onOpen }: { onOpen: (panel: "vault" | "shop") => void }) {
   const gifts = useGame((s) => s.gifts);
+  const live = useLive<HTMLElement>();
   const vault = vaultProgress(gifts);
   const tap = (panel: "vault" | "shop") => {
     unlockAudio();
@@ -19,7 +21,7 @@ export function MyThings({ onOpen }: { onOpen: (panel: "vault" | "shop") => void
     onOpen(panel);
   };
   return (
-    <section className="home-things home-rise" style={{ "--i": 9 } as React.CSSProperties} aria-labelledby="home-things-title">
+    <section ref={live} data-anim="" className="home-things home-rise" aria-labelledby="home-things-title">
       <header className="home-sec-head">
         <h2 id="home-things-title" className="home-h2"><Icon name="backpack" size="1.1em" /> {T.things}</h2>
       </header>

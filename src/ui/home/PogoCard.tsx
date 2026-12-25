@@ -8,10 +8,11 @@ import { HOME } from "../../strings/home";
 import { pogoVoice } from "../../engine/feedback/pogoVoice";
 import { TOUR } from "../../strings/tour";
 import { CourseEmblem } from "../tour/CourseEmblem";
-import { Pogo, PogoTap } from "../tour/Pogo";
+import { Pogo, PogoTap, PogoWardrobe } from "../tour/Pogo";
 import { usePogoPoke } from "../tour/usePogoPoke";
 import { Glyph, Icon } from "../icons/Icon";
 import { useMedia } from "./hooks";
+import { useLive } from "./live";
 import { ChestArt } from "./QuestChest";
 import type { NextAction } from "./nextAction";
 
@@ -32,6 +33,17 @@ function GoArt({ action }: { action: NextAction }) {
   return <span className="home-go-glyph"><Icon name="planet" size="1em" /></span>;
 }
 
+/** The night behind Pogo: twinkles, a small ringed planet, a shooting star. */
+function HeroSky() {
+  return (
+    <span className="hero-sky" aria-hidden="true">
+      {[1, 2, 3, 4].map((i) => <span key={i} className={`hero-twinkle is-${i}`}><Icon name="dust" size={i % 2 ? 13 : 9} /></span>)}
+      <span className="hero-planet"><Icon name="planet" size={32} /></span>
+      <span className="hero-comet" />
+    </span>
+  );
+}
+
 export interface PogoCardProps {
   action: NextAction;
   line: MotivatorLine;
@@ -47,6 +59,7 @@ const giggle = () => {
 
 export function PogoCard({ action, line, celebrate }: PogoCardProps) {
   const navigate = useNavigate();
+  const live = useLive<HTMLElement>();
   const wide = useMedia("(min-width: 700px)");
   // Pogo "talks" while the line pops in, then holds the line's mood.
   const [spoken, setSpoken] = useState<string | null>(null);
@@ -69,11 +82,14 @@ export function PogoCard({ action, line, celebrate }: PogoCardProps) {
   return (
     // Pogo + bubble + button share one grid (pogo-say-right gives the bubble its tail):
     // phone — the button spans the card under them; wider — it sits under the bubble.
-    <section className="home-card home-hero pogo-say-right home-rise" style={{ "--i": 1 } as React.CSSProperties}>
+    <section ref={live} data-anim="" className="home-card home-hero pogo-say-right home-rise" style={{ "--i": 1 } as React.CSSProperties}>
       <span className="home-hero-glow" aria-hidden="true" />
-      <PogoTap className="home-hero-pogo" poke={poke} label={TOUR.tapPogo}>
-        <Pogo mood={poke.mood ?? mood ?? "talk"} size={wide ? 172 : 124} replayKey={celebrate || undefined} />
-      </PogoTap>
+      <HeroSky />
+      <PogoWardrobe course={action.course?.id}>
+        <PogoTap className="home-hero-pogo" poke={poke} label={TOUR.tapPogo}>
+          <Pogo mood={poke.mood ?? mood ?? "talk"} size={wide ? 172 : 124} replayKey={celebrate || undefined} />
+        </PogoTap>
+      </PogoWardrobe>
       <div key={line.text} className="pogo-bubble home-hero-bubble">
         <span className="pogo-bubble-text">{line.text}</span>
       </div>
@@ -87,6 +103,7 @@ export function PogoCard({ action, line, celebrate }: PogoCardProps) {
           navigate(action.route);
         }}
       >
+        <span className="home-go-shine" aria-hidden="true"><span /></span>
         <span className="home-go-art" aria-hidden="true"><GoArt action={action} /></span>
         <span className="home-go-text">
           <span className="home-go-main">{main}</span>

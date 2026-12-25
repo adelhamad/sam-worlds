@@ -7,6 +7,7 @@ import { Workshop } from "../Workshop";
 import { Icon } from "../icons/Icon";
 import "../tour/tour-base.css";
 import { CourseShelf } from "./CourseShelf";
+import { HomeSky } from "./HomeSky";
 import { HomeTopBar } from "./HomeTopBar";
 import { MyThings } from "./MyThings";
 import { PogoCard } from "./PogoCard";
@@ -15,6 +16,7 @@ import { UniverseDoor } from "./UniverseDoor";
 import { useDustFly, useHomeState, useNextUp, useQuestView, useShelfCourses } from "./hooks";
 import "./home.css";
 import "./home-parts.css";
+import "./home-motion.css";
 
 export function Home() {
   const state = useHomeState();
@@ -28,7 +30,8 @@ export function Home() {
   const onCelebrate = useCallback(() => setCelebrate((n) => n + 1), []);
 
   return (
-    <div className="screen tour home">
+    <div className="screen tour home has-sky">
+      <HomeSky />
       <div className="home-wrap">
         <HomeTopBar dustRef={dustRef} dustPop={landed} inFlight={flights.reduce((sum, flight) => sum + flight.amount, 0)} />
         <div className="home-top">

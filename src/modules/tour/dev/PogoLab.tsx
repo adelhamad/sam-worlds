@@ -1,9 +1,11 @@
 // DEV-only showcase for the mascot (route /tour/lab/pogo): every mood at three
-// sizes, the miss arc as one sequence, the "playing along" modifiers (ready,
+// sizes in any course costume, the miss arc as one sequence, the "playing along" modifiers (ready,
 // fidget, eyes following the pointer, tap reactions), the speech bubble on both
 // sides, confetti, the lesson-complete entrances, Pogo's voice and the tour sounds.
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { Confetti, Pogo, PogoSay, PogoTap, type PogoMood } from "../../../ui/tour/Pogo";
+import { Confetti, Pogo, PogoOutfit, PogoSay, PogoTap, type PogoMood } from "../../../ui/tour/Pogo";
+import { PogoHead } from "../../../ui/tour/PogoHead";
+import { OUTFIT_IDS, type PogoOutfitId } from "../../../ui/tour/outfits/outfitIds";
 import { usePogoPoke } from "../../../ui/tour/usePogoPoke";
 import { unlockAudio } from "../../../engine/feedback/audio";
 import { pogoVoice } from "../../../engine/feedback/pogoVoice";
@@ -16,6 +18,7 @@ import { usePogoGaze } from "../lesson/usePogoLive";
 const MOODS: PogoMood[] = [
   "idle", "happy", "cheer", "think", "wave", "talk", "wow", "sleep", "sad", "dizzy", "zoom", "splat", "starry",
   "oops", "worried", "focus", "determined", "relieved", "proud", "whoa", "giggle", "beckon", "twirl", "flip",
+  "dig", "sneak", "hero",
 ];
 const SIZES = [56, 110, 220];
 
@@ -108,6 +111,7 @@ export default function PogoLab() {
   const [burst, setBurst] = useState(0);
   const [act, setAct] = useState<EntranceAct | null>(null);
   const [modifier, setModifier] = useState("");
+  const [outfit, setOutfit] = useState<PogoOutfitId>("none");
   const stageRef = useRef<HTMLElement>(null);
   const poke = usePogoPoke(() => { unlockAudio(); pogoVoice.giggle(); });
   usePogoGaze(stageRef, true);
@@ -123,6 +127,7 @@ export default function PogoLab() {
   };
 
   return (
+    <PogoOutfit id={outfit}>
     <div className="screen tour" style={{ background: "var(--t-bg)", gap: 18 }}>
       <h1 style={{ margin: 0, fontSize: 26, fontWeight: 900 }}>Pogo Lab</h1>
 
@@ -139,6 +144,14 @@ export default function PogoLab() {
           {["", "pogo-ready", "pogo-fidget"].map((m) => (
             <button key={m || "none"} className={`tbtn ${m === modifier ? "tbtn-go" : "tbtn-ghost"}`} style={small} onClick={() => setModifier(m)}>
               {m ? m.replace("pogo-", "") : "no modifier"}
+            </button>
+          ))}
+        </div>
+        <div style={{ ...row, justifyContent: "center" }} data-testid="outfit-switch">
+          <PogoHead size={48} />
+          {OUTFIT_IDS.map((id) => (
+            <button key={id} className={`tbtn ${id === outfit ? "tbtn-go" : "tbtn-ghost"}`} style={small} data-testid={`outfit-${id}`} onClick={() => setOutfit(id)}>
+              {id}
             </button>
           ))}
         </div>
@@ -164,12 +177,27 @@ export default function PogoLab() {
           <div key={m} style={{ ...card, display: "flex", flexDirection: "column", gap: 4, paddingTop: 30 }}>
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", justifyContent: "space-around" }}>
               {SIZES.map((s) => (
-                <Pogo key={s} mood={m} size={s} />
+                <Pogo key={s} mood={m} size={s} still={still} />
               ))}
             </div>
             <div style={{ ...label, textAlign: "center" }}>{m}</div>
           </div>
         ))}
+      </section>
+
+      <section id="lab-outfits" style={{ ...card, display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={label}>Every outfit · {mood}</div>
+        <div style={{ ...row, justifyContent: "space-around", paddingTop: 20 }}>
+          {OUTFIT_IDS.map((id) => (
+            <PogoOutfit key={id} id={id}>
+              <div style={{ textAlign: "center" }}>
+                <Pogo mood={mood} size={150} still={still} />
+                <div style={{ ...row, justifyContent: "center" }}><PogoHead /><Pogo mood={mood} size={40} still={still} /></div>
+                <div style={label}>{id}</div>
+              </div>
+            </PogoOutfit>
+          ))}
+        </div>
       </section>
 
       <section id="lab-say" style={{ ...card, display: "flex", flexDirection: "column", gap: 18 }}>
@@ -217,5 +245,6 @@ export default function PogoLab() {
         </div>
       </section>
     </div>
+    </PogoOutfit>
   );
 }

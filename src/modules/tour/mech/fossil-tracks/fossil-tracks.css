@@ -1,0 +1,159 @@
+/* fossil-tracks — footprints in glossy mud. Scoped under `.tour`, prefixed
+   `fossil-tracks-` (parts of the drawing: `ft-`, only ever inside the board). */
+.tour .fossil-tracks-ex {
+  --ft-max: min(560px, 100%, max(288px, calc(100dvh - 352px)));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- the bar: prints to place, watch again ---------- */
+.tour .fossil-tracks-bar { width: 100%; max-width: var(--ft-max); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tour .fossil-tracks-tray { display: flex; gap: 6px; }
+.tour .fossil-tracks-tray span {
+  width: 40px; height: 40px; box-sizing: border-box; padding: 5px; border-radius: 13px;
+  background: var(--t-surface); border: 2px dashed var(--t-line); color: #58719f;
+  transition: transform 0.28s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.tour .fossil-tracks-tray .is-used { background: #0f3a55; border: 2px solid var(--t-go); color: var(--t-go); transform: scale(1.06); }
+.tour .fossil-tracks-foot { display: block; width: 100%; height: 100%; }
+.tour .fossil-tracks-foot path { fill: currentColor; }
+.tour .fossil-tracks-watch {
+  position: relative; font: inherit; font-weight: 900; font-size: 17px; height: 40px; padding: 0 14px 0 10px; border: 0; border-radius: 14px;
+  display: inline-flex; align-items: center; gap: 6px; color: var(--t-go-ink); background: var(--t-go);
+  box-shadow: 0 4px 0 var(--t-go-deep), inset 0 2px 0 rgba(255, 255, 255, 0.45); cursor: pointer; touch-action: manipulation;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.tour .fossil-tracks-watch::after { content: ""; position: absolute; inset: -5px -4px -7px; }
+.tour .fossil-tracks-watch:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--t-go-deep); }
+.tour .fossil-tracks-watch:disabled { filter: saturate(0.4) brightness(0.75); cursor: default; }
+.tour .fossil-tracks-watch svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- the ground ---------- */
+.tour .fossil-tracks-board { position: relative; flex: none; width: var(--ft-max); aspect-ratio: 1; }
+.tour .ft-ground {
+  position: absolute; inset: 0; border-radius: 20px; background: #7c4a2c;
+  box-shadow: 0 0 0 3px #16123a, 0 7px 0 3px #4b2a18, 0 7px 0 6px #16123a, 0 16px 22px rgba(0, 0, 0, 0.35);
+}
+.tour .ft-ground > svg { display: block; width: 100%; height: 100%; border-radius: 20px; }
+.tour .ft-tile { fill: #ffd9a8; fill-opacity: 0.16; stroke: #5a3018; stroke-opacity: 0.42; stroke-width: 2.5; }
+.tour .ft-tile.is-odd { fill-opacity: 0.05; }
+.tour .ft-wet { fill: #fff0d8; fill-opacity: 0.09; }
+.tour .ft-gloss { fill: none; stroke: #fff; stroke-opacity: 0.26; stroke-width: 5; stroke-linecap: round; }
+.tour .ft-puddle path { fill: #6fb7d6; }
+.tour .ft-puddle .ft-puddle-edge { fill: #5a3420; }
+.tour .ft-puddle .ft-puddle-ripple { fill: none; stroke: #3f88ad; stroke-width: 2.6; stroke-linecap: round; }
+.tour .ft-puddle .ft-puddle-shine { fill: none; stroke: #e9fbff; stroke-width: 3.5; stroke-linecap: round; }
+.tour .ft-groove path { fill: none; stroke: #6b3d22; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 1 12; }
+.tour .ft-groove .ft-groove-rim { stroke: #d9a577; stroke-opacity: 0.7; }
+
+.tour .ft-fern { position: absolute; z-index: 1; width: 62px; height: 38px; overflow: visible; pointer-events: none; transform-origin: 50% 85%; animation: ft-sway 4.6s ease-in-out infinite alternate; }
+.tour .ft-fern path { fill: #4fae58; stroke: #16123a; stroke-width: 2.6; stroke-linejoin: round; }
+.tour .ft-fern .is-deep { fill: #358a48; }
+.tour .ft-fern .ft-vein { fill: none; stroke: #a9e58e; stroke-width: 2; stroke-linecap: round; }
+.tour .ft-fern.is-tl { left: -22px; top: -22px; --turn: -38deg; }
+.tour .ft-fern.is-br { right: -22px; bottom: -14px; --turn: 40deg; animation-delay: -2s; }
+.tour .ft-fern.is-bl { left: -20px; bottom: -14px; --turn: -30deg; animation-delay: -3.4s; }
+@keyframes ft-sway {
+  from { transform: rotate(calc(var(--turn) - 4deg)); }
+  to { transform: rotate(calc(var(--turn) + 5deg)); }
+}
+
+.tour .ft-squares { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--n), 1fr); grid-template-rows: repeat(var(--n), 1fr); }
+.tour .ft-squares button { min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 13px; background: transparent; cursor: pointer; touch-action: manipulation; }
+.tour .ft-squares button:active:not([aria-disabled="true"]) { background: rgba(255, 236, 205, 0.28); }
+.tour .ft-squares button:focus-visible { outline: 4px solid var(--t-go); outline-offset: -5px; }
+
+/* ---------- prints ---------- */
+.tour .ft-rim { fill: #e3b385; }
+.tour .ft-hole { fill: #4a2716; }
+.tour .ft-floor { fill: #693a21; }
+.tour .ft-enter,
+.tour .ft-stamp { transform-box: fill-box; transform-origin: center; }
+.tour .ft-print.is-dim { opacity: 0.32; }
+.tour .ft-halo { fill: rgba(255, 209, 102, 0.42); stroke: var(--t-gold); stroke-width: 5; }
+.tour .ft-print.is-answer .ft-halo { fill: rgba(123, 220, 74, 0.45); stroke: var(--t-yes); }
+.tour .ft-print.is-answer .ft-stamp { animation: ft-stomp 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.tour .fossil-tracks-board.is-play .is-mud .ft-enter { animation: ft-walk-in 0.36s cubic-bezier(0.3, 1.6, 0.5, 1) both; animation-delay: calc(0.25s + var(--step) * 0.13s); }
+.tour .fossil-tracks-board.is-play .is-mud.is-lit .ft-stamp { animation: ft-hop 0.34s ease; }
+.tour .is-demo .ft-stamp { animation: ft-stomp 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.tour .ft-print.is-mine .ft-stamp { animation: ft-stomp 0.34s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
+.tour .ft-print.is-mine .ft-rim { fill: #7deaff; }
+.tour .ft-print.is-mine .ft-hole { fill: #0b4a5c; stroke: var(--t-go); stroke-width: 5; stroke-linejoin: round; paint-order: stroke; }
+.tour .ft-print.is-mine .ft-floor { fill: #14708a; }
+.tour .ft-badge circle { fill: var(--t-go); stroke: #16123a; stroke-width: 4; }
+.tour .ft-badge text { font-size: 21px; font-weight: 900; fill: var(--t-go-ink); }
+.tour .ft-badge { animation: t-fade 0.2s ease 0.18s both; }
+.tour .ft-drop { fill: #c99467; stroke: #4a2716; stroke-width: 1.5; opacity: 0; animation: ft-splash 0.46s ease-out 0.1s; }
+.tour g:nth-of-type(even) > .ft-drop { fill: #8fd0e8; }
+@keyframes ft-walk-in { from { opacity: 0; transform: scale(1.5); } to { opacity: 1; transform: scale(1); } }
+@keyframes ft-stomp { 0% { opacity: 0; transform: scale(1.9); } 55% { opacity: 1; transform: scale(0.88); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes ft-hop { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.2); } }
+@keyframes ft-splash { 0% { opacity: 1; transform: translateY(0) scale(0.6); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(1); } }
+@keyframes t-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- teach ---------- */
+.tour .fossil-tracks-teach { --ft-max: clamp(142px, 41vw, 196px); display: flex; align-items: center; justify-content: center; gap: clamp(16px, 6vw, 28px); padding: 8px 0 10px; }
+.tour .fossil-tracks-teach .ft-ground { box-shadow: 0 0 0 2px #16123a, 0 4px 0 2px #4b2a18; border-radius: 13px; }
+.tour .fossil-tracks-teach .ft-ground > svg { border-radius: 13px; }
+.tour .fossil-tracks-teach .ft-fern { width: 40px; height: 24px; }
+.tour .fossil-tracks-teach .ft-fern.is-tl { left: -14px; top: -12px; }
+.tour .fossil-tracks-teach .ft-fern.is-br { right: -14px; bottom: -8px; }
+.tour .fossil-tracks-teach .ft-fern.is-bl { left: -13px; bottom: -8px; }
+.tour .fossil-tracks-steps { display: flex; flex-direction: column; gap: 7px; }
+.tour .fossil-tracks-group { position: relative; display: flex; gap: 4px; padding: 3px 9px; }
+.tour .fossil-tracks-group::before,
+.tour .fossil-tracks-group::after { content: ""; position: absolute; top: 0; bottom: 0; width: 6px; border: 3px solid var(--t-almost); }
+.tour .fossil-tracks-group::before { left: 0; border-right: 0; border-radius: 7px 0 0 7px; }
+.tour .fossil-tracks-group::after { right: 0; border-left: 0; border-radius: 0 7px 7px 0; }
+.tour .fossil-tracks-chip {
+  width: 30px; height: 30px; box-sizing: border-box; padding: 3px; border-radius: 9px; background: var(--t-surface-2); color: var(--t-ink-dim);
+  box-shadow: inset 0 -3px 0 var(--t-line-deep); transition: transform 0.24s cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.tour .fossil-tracks-chip svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.tour .fossil-tracks-chip.is-on { background: var(--t-gold); color: #3b2503; box-shadow: inset 0 -3px 0 var(--t-gold-deep); }
+.tour .fossil-tracks-chip.is-on.is-answer { background: var(--t-yes); color: var(--t-yes-ink); box-shadow: inset 0 -3px 0 var(--t-yes-deep); }
+.tour .fossil-tracks-chip.is-now { transform: scale(1.18); }
+
+/* ---------- demo ---------- */
+.tour .fossil-tracks-demo { --ft-max: clamp(240px, 38dvh, 400px); display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 8px; }
+.tour .ft-dino {
+  position: absolute; left: 0; top: 0; width: calc(100% / 5); height: calc(100% / 5); pointer-events: none;
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%)); transition: transform 0.36s ease-in-out;
+}
+.tour .ft-dino svg { position: absolute; left: -12%; bottom: 22%; width: 124%; height: 124%; overflow: visible; transform-origin: 50% 90%; animation: ft-dino-hop 0.4s ease-out; }
+.tour .ft-dino path, .tour .ft-dino circle { fill: #16123a; }
+.tour .ft-dino path:first-child { opacity: 0.86; }
+.tour .ft-dino .ft-dino-eye { fill: #fff; }
+.tour .ft-dino .ft-dino-smile { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; }
+@keyframes ft-dino-hop { 0% { transform: scale(1.06, 0.92); } 45% { transform: translateY(-16%) scale(0.96, 1.05); } 85% { transform: scale(1.07, 0.92); } 100% { transform: scale(1); } }
+.tour .ft-glow {
+  position: absolute; left: 0; top: 0; width: calc(100% / 5); height: calc(100% / 5); pointer-events: none;
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+}
+.tour .ft-glow::after { content: ""; position: absolute; inset: 7%; border-radius: 12px; border: 4px solid var(--t-go); background: rgba(34, 211, 238, 0.28); animation: ft-pulse 0.9s ease-in-out infinite alternate; }
+@keyframes ft-pulse { from { transform: scale(0.9); opacity: 0.65; } to { transform: scale(1.04); opacity: 1; } }
+.tour .fossil-tracks-try { margin: 0; font-size: 17px; font-weight: 900; color: #a5efff; transition: opacity 0.25s ease; }
+.tour .fossil-tracks-try.is-quiet { opacity: 0; }
+
+@media (min-width: 700px) and (min-height: 900px) {
+  .tour .fossil-tracks-ex { gap: 18px; }
+  .tour .fossil-tracks-tray span { width: 54px; height: 54px; padding: 7px; }
+  .tour .fossil-tracks-watch { height: 52px; font-size: 21px; padding: 0 20px 0 15px; }
+  .tour .fossil-tracks-try { font-size: 21px; }
+}
+@media (max-height: 700px) {
+  .tour .fossil-tracks-ex { gap: 7px; }
+  .tour .fossil-tracks-watch { height: 38px; }
+  .tour .fossil-tracks-tray span { width: 36px; height: 36px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  /* 48 px squares, no more: a landscape phone leaves little height */
+  .tour .fossil-tracks-ex { --ft-max: calc(var(--n) * 48px); flex-direction: row-reverse; justify-content: center; align-items: flex-start; gap: 34px; }
+  .tour .fossil-tracks-bar { width: auto; flex-direction: column; gap: 16px; }
+}

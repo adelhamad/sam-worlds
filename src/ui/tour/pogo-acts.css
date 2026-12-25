@@ -1,0 +1,128 @@
+/* Pogo, part five: acting moods for the adventure courses - dig, sneak, hero.
+   Same rules as pogo.css: a static POSE plus MOTION; `.pogo-still` and reduced
+   motion keep the pose and drop the motion. */
+
+/* ---------- dig: bent over the sand, both mittens scooping ---------- */
+.pogo-dig .pg-tilt { transform: rotate(4deg) translateY(5px); animation: pg-dig-bob 0.8s ease-in-out infinite; }
+.pogo-dig .pg-squash { transform: scale(1.03, 0.96); animation: pg-dig-squash 0.4s ease-in-out infinite alternate; }
+.pogo-dig .pg-lid { transform: scaleY(0.2); animation: pg-blink-dig 4s linear infinite; }
+.pogo-dig .pg-pupil { transform: translate(0, 8px); }
+.pogo-dig .pg-arm-l { transform: rotate(-34deg); animation: pg-scoop-l 0.8s ease-in-out infinite; }
+.pogo-dig .pg-arm-r { transform: rotate(22deg); animation: pg-scoop-r 0.8s ease-in-out infinite; }
+.pogo-dig .pg-ear-l { transform: rotate(6deg); animation: none; }
+.pogo-dig .pg-ear-r { transform: rotate(-6deg); animation: none; }
+.pogo-dig .pg-antenna { animation: pg-sway-fast 0.4s ease-in-out infinite alternate; }
+.pogo-dig .pg-clod { animation: pg-clod-l 0.8s linear infinite; }
+.pogo-dig .pg-clod-r { animation-name: pg-clod-r; animation-delay: -0.4s; }
+.pogo-dig .pg-clod-late { animation-delay: -0.16s; }
+.pogo-dig .pg-clod-r.pg-clod-late { animation-delay: -0.56s; }
+
+@keyframes pg-dig-bob {
+  0%, 100% { transform: rotate(4deg) translateY(5px); }
+  50% { transform: rotate(-4deg) translateY(5px); }
+}
+@keyframes pg-dig-squash {
+  from { transform: scale(1.05, 0.94); }
+  to { transform: scale(1, 1); }
+}
+@keyframes pg-blink-dig {
+  0%, 46%, 50%, 100% { transform: scaleY(0.2); }
+  48% { transform: scaleY(1); }
+}
+@keyframes pg-scoop-l {
+  0%, 100% { transform: rotate(-44deg); }
+  50% { transform: rotate(16deg); }
+}
+@keyframes pg-scoop-r {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(44deg); }
+}
+@keyframes pg-clod-l {
+  0% { transform: translate(34px, 34px) scale(0.4); opacity: 0; }
+  15% { opacity: 1; }
+  50% { transform: translate(0, 0) scale(1) rotate(90deg); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(-20px, 44px) scale(0.8) rotate(200deg); opacity: 0; }
+}
+@keyframes pg-clod-r {
+  0% { transform: translate(-34px, 34px) scale(0.4); opacity: 0; }
+  15% { opacity: 1; }
+  50% { transform: translate(0, 0) scale(1) rotate(-90deg); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(20px, 44px) scale(0.8) rotate(-200deg); opacity: 0; }
+}
+
+/* ---------- sneak: on tiptoe, paws up, eyes sideways ---------- */
+.pogo-sneak .pg-all { animation: pg-creep 2.4s ease-in-out infinite; }
+.pogo-sneak .pg-squash { transform: scale(0.95, 1.05); animation: pg-tiptoe 0.6s ease-in-out infinite; }
+.pogo-sneak .pg-tilt { transform: rotate(6deg); animation: pg-prowl 1.2s ease-in-out infinite; }
+.pogo-sneak .pg-lid { transform: scaleY(0.22); animation: pg-blink-focus-soft 4.4s linear infinite; }
+.pogo-sneak .pg-pupil { transform: translate(6px, 0); animation: pg-shifty 2.4s ease-in-out infinite; }
+.pogo-sneak .pg-arm-l { transform: rotate(-66deg); animation: pg-paw-l 0.6s ease-in-out infinite alternate; }
+.pogo-sneak .pg-arm-r { transform: rotate(-78deg); animation: pg-paw-r 0.6s ease-in-out infinite alternate; }
+.pogo-sneak .pg-foot-l { transform: translate(-3px, -11px) rotate(-14deg); animation: pg-step-l 1.2s ease-in-out infinite; }
+.pogo-sneak .pg-foot-r { transform: rotate(6deg); animation: pg-step-r 1.2s ease-in-out infinite; }
+.pogo-sneak .pg-ear-l { transform: rotate(-16deg); animation: none; }
+.pogo-sneak .pg-ear-r { transform: rotate(16deg); animation: none; }
+.pogo-sneak .pg-glow { transform: scale(0.75); opacity: 0.45; animation: none; }
+.pogo-sneak .pg-antenna { animation: pg-sway-small 1.2s ease-in-out infinite; }
+
+@keyframes pg-creep {
+  0%, 100% { transform: translateX(-7px); }
+  50% { transform: translateX(7px); }
+}
+@keyframes pg-tiptoe {
+  0%, 100% { transform: scale(0.97, 1.03); }
+  50% { transform: scale(0.94, 1.07); }
+}
+@keyframes pg-prowl {
+  0%, 100% { transform: rotate(3deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes pg-blink-focus-soft {
+  0%, 46%, 50%, 100% { transform: scaleY(0.22); }
+  48% { transform: scaleY(1); }
+}
+@keyframes pg-shifty {
+  0%, 40%, 100% { transform: translate(6px, 0); }
+  50%, 88% { transform: translate(-6px, 0); }
+}
+@keyframes pg-paw-l {
+  from { transform: rotate(-60deg); }
+  to { transform: rotate(-74deg); }
+}
+@keyframes pg-paw-r {
+  from { transform: rotate(-70deg); }
+  to { transform: rotate(-86deg); }
+}
+@keyframes pg-step-l {
+  0%, 50%, 100% { transform: translate(0, 0) rotate(0deg); }
+  25% { transform: translate(-3px, -13px) rotate(-16deg); }
+}
+@keyframes pg-step-r {
+  0%, 50%, 100% { transform: translate(0, 0) rotate(0deg); }
+  75% { transform: translate(3px, -13px) rotate(16deg); }
+}
+
+/* ---------- hero: chest out, one mitten to the sky, the cape in the wind ---------- */
+.pogo-hero .pg-cheeks { opacity: 0.85; }
+.pogo-hero .pg-squash { transform: scale(1.05, 1); animation: pg-proud-breathe 3s ease-in-out infinite; }
+.pogo-hero .pg-tilt { transform: rotate(-4deg); animation: none; }
+.pogo-hero .pg-pupil { transform: translate(4px, -4px); }
+.pogo-hero .pg-arm-r { transform: rotate(-158deg); animation: pg-hero-up 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.pogo-hero .pg-arm-l { transform: rotate(-20deg); }
+.pogo-hero .pg-ear-l { transform: rotate(16deg); animation: none; }
+.pogo-hero .pg-ear-r { transform: rotate(-16deg); animation: none; }
+.pogo-hero .pg-glow { transform: scale(1.5); animation: pg-glow-wow 0.8s ease-in-out infinite alternate; }
+.pogo-hero .pg-spark { animation: pg-twinkle 1.3s ease-in-out infinite; }
+.pogo-hero .pg-spark-2 { animation-delay: -0.45s; }
+.pogo-hero .pg-spark-3 { animation-delay: -0.9s; }
+.pogo-hero .pg-scarf-tail { animation: pg-scarf-flap 0.5s ease-in-out infinite alternate; }
+.pogo-hero .pgo-cape { transform: skewX(14deg) scale(1.1, 0.96); animation: pg-hero-cape 0.9s ease-in-out infinite; }
+
+@keyframes pg-hero-up {
+  from { transform: rotate(-20deg); }
+  to { transform: rotate(-158deg); }
+}
+@keyframes pg-hero-cape {
+  0%, 100% { transform: skewX(11deg) scale(1.08, 0.98); }
+  50% { transform: skewX(18deg) scale(1.13, 0.92); }
+}

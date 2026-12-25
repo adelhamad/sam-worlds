@@ -11,16 +11,16 @@ function tapped(play: () => void): void {
 
 export const checkersSound = {
   /** A checker picked up, a square marked. */
-  pick: (): void => tapped(tourSfx.pop),
+  pick: (): void => tapped(tourSfx.lift),
   /** A checker steps to a new square. */
-  slide: (): void => tapped(tourSfx.slide),
+  slide: (): void => tapped(tourSfx.disc),
   /** A jump. */
   hop: (): void => tapped(tourSfx.hop),
   capture: (): void => tapped(tourSfx.capture),
   /** The nth star collected. */
   star: (nth: number): void => tapped(() => tourSfx.star(nth)),
   /** Crowned a king. */
-  crown: (): void => tapped(tourSfx.crown),
+  crown: (): void => tapped(tourSfx.crownKing),
   /** The mission's goal is reached. */
   win: (): void => tapped(tourSfx.match),
 };

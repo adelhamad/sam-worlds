@@ -62,7 +62,7 @@ export function ChestNode({ item, amp, focus, onOpen, onNudge }: ChestNodeProps)
   }
 
   return (
-    <div className={`tp-anchor tp-chest is-${state}`} style={style} data-focus={focus || undefined}>
+    <div className={`tp-anchor tp-chest is-${state}`} style={style} data-focus={focus || undefined} data-live="">
       {state === "ready" && (
         <>
           <span className="tp-chest-glow" aria-hidden="true" />
