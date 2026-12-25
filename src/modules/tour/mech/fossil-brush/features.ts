@@ -7,13 +7,15 @@ export interface Ring {
   cy: number;
   rx: number;
   ry: number;
+  /** Degrees, for a slanting feature. */
+  turn?: number;
 }
 
 export const FEATURE_RING: Record<SpeciesId, Ring> = {
   trex: { cx: 250, cy: 66, rx: 56, ry: 50 },
-  triceratops: { cx: 248, cy: 92, rx: 62, ry: 58 },
+  triceratops: { cx: 248, cy: 82, rx: 64, ry: 68 },
   stegosaurus: { cx: 146, cy: 66, rx: 94, ry: 46 },
-  brachiosaurus: { cx: 216, cy: 66, rx: 54, ry: 58 },
+  brachiosaurus: { cx: 220, cy: 56, rx: 68, ry: 36, turn: -38 },
   ankylosaurus: { cx: 42, cy: 122, rx: 38, ry: 36 },
   velociraptor: { cx: 214, cy: 122, rx: 46, ry: 40 },
   parasaurolophus: { cx: 214, cy: 48, rx: 66, ry: 42 },

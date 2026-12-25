@@ -113,13 +113,14 @@ export function FossilBrushExercise({ payload, disabled, onDraft }: MechExercise
 }
 
 function RingedDino({ species, look }: { species: SpeciesId; look: "bones" | "alive" }) {
-  const ring = FEATURE_RING[species];
+  const { turn = 0, ...ring } = FEATURE_RING[species];
+  const transform = `rotate(${turn} ${ring.cx} ${ring.cy})`;
   return (
     <div className="fossil-brush-ringed" data-look={look}>
       <DinoArt species={species} look={look} />
       <svg viewBox="0 0 320 200" className="fossil-brush-ring" aria-hidden="true">
-        <ellipse {...ring} pathLength={100} className="is-under" />
-        <ellipse {...ring} pathLength={100} />
+        <ellipse {...ring} transform={transform} pathLength={100} className="is-under" />
+        <ellipse {...ring} transform={transform} pathLength={100} />
       </svg>
     </div>
   );
