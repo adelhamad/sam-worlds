@@ -7,17 +7,18 @@ import { FIT_GAP, holeOutline, MAGIC_TOPS, magicBody, magicTop, pegOutline, shou
 import { modelBounds } from "./mesh";
 import type { Pt } from "./outline";
 import { oneOf, STUDIO_COLORS, within, type Range, type StudioColor } from "./tidy";
+import { BOATS, CARS, CATS, CROWNS, FUN_SHAPES, HOUSES, LIGHTHOUSES, PENGUINS, SEA, TREES, TROPHIES, type FunStyle } from "./toyFun";
 import { CASTLES, castleToy, DINOS, dinoToy, POTS, potToy, ROBOTS, robotToy, ROCKETS, rocketToy, SNOWMEN, snowmanToy, type ToySize } from "./toyShapes";
 import type { Solid } from "./types";
 
 /** Ids are saved: only append. */
-export const TOYS = ["magic", "top", "rocket", "snowman", "pot", "robot", "dino", "castle"] as const;
+export const TOYS = ["magic", "top", "rocket", "snowman", "pot", "robot", "dino", "castle", "car", "boat", "house", "lighthouse", "penguin", "sea", "cat", "crown", "trophy", "tree"] as const;
 export type ToyId = (typeof TOYS)[number];
 
 export const TOPS = ["smooth", "steps", "gear"] as const;
 export type ToyStyle =
   | MagicTop | (typeof TOPS)[number] | (typeof ROCKETS)[number] | (typeof SNOWMEN)[number] | (typeof POTS)[number] | (typeof ROBOTS)[number]
-  | (typeof DINOS)[number] | (typeof CASTLES)[number];
+  | (typeof DINOS)[number] | (typeof CASTLES)[number] | FunStyle;
 
 export interface ToyDesign {
   toy: ToyId;
@@ -50,6 +51,16 @@ export const TOY_SPECS: Record<ToyId, ToySpec> = {
   robot: { tall: [40, 56, 80], wide: [28, 38, 50], styles: ROBOTS, color: "mint" },
   dino: { tall: [26, 40, 56], wide: [14, 18, 26], styles: DINOS, color: "mint" },
   castle: { tall: [30, 46, 64], wide: [36, 48, 60], styles: CASTLES, color: "coral" },
+  car: { tall: [20, 28, 40], wide: [46, 60, 80], styles: CARS, color: "coral" },
+  boat: { tall: [36, 50, 70], wide: [44, 58, 76], styles: BOATS, color: "sky" },
+  house: { tall: [34, 46, 64], wide: [30, 42, 56], styles: HOUSES, color: "gold" },
+  lighthouse: { tall: [50, 72, 100], wide: [28, 36, 48], styles: LIGHTHOUSES, color: "white" },
+  penguin: { tall: [36, 50, 70], wide: [28, 34, 44], styles: PENGUINS, color: "night" },
+  sea: { tall: [22, 32, 46], wide: [14, 20, 28], styles: SEA, color: "sky" },
+  cat: { tall: [36, 48, 66], wide: [26, 32, 42], styles: CATS, color: "gold" },
+  crown: { tall: [18, 28, 42], wide: [40, 54, 70], styles: CROWNS, color: "gold" },
+  trophy: { tall: [44, 62, 88], wide: [28, 36, 48], styles: TROPHIES, color: "gold" },
+  tree: { tall: [36, 54, 80], wide: [28, 38, 50], styles: TREES, color: "mint" },
 };
 
 const rangeOf = ([min, , max]: [number, number, number]): Range => ({ min, max, step: 1 });
@@ -174,7 +185,7 @@ function spinner({ tall, wide, style, fit, color, color2 }: ToyDesign): MadeToy 
 }
 
 type OneToy = Exclude<ToyId, "magic" | "top">;
-const SHAPES: Record<OneToy, (size: ToySize, style: never) => Solid[]> = { rocket: rocketToy, snowman: snowmanToy, pot: potToy, robot: robotToy, dino: dinoToy, castle: castleToy };
+const SHAPES: Record<OneToy, (size: ToySize, style: never) => Solid[]> = { rocket: rocketToy, snowman: snowmanToy, pot: potToy, robot: robotToy, dino: dinoToy, castle: castleToy, ...FUN_SHAPES };
 
 export function makeToy(design: ToyDesign): MadeToy {
   if (design.toy === "magic") return magic(design);

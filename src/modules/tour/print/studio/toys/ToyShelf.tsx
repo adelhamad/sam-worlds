@@ -42,14 +42,17 @@ function Place({ item, onOpen, onLocked }: { item: ShelfToy; onOpen: (toy: ToyId
   );
 }
 
+const PER_BOARD = 4;
+
 export function ToyShelf({ onOpen, onSay }: { onOpen: (toy: ToyId) => void; onSay: (text: string) => void }) {
   const shelf = useToyShelf();
   const fresh = shelf.filter((item) => item.open && !item.mine && TOY_UNIT[item.toy] !== null).pop();
+  const boards = Array.from({ length: Math.ceil(shelf.length / PER_BOARD) }, (_, i) => shelf.slice(i * PER_BOARD, (i + 1) * PER_BOARD));
   return (
     <div className="pl-st-home">
       <div className="pl-st-hello"><PogoSay size={92} text={fresh ? S.fresh(fresh.toy) : S.hello} /></div>
       <div className="pl-ty-boards">
-        {[shelf.slice(0, 4), shelf.slice(4)].map((board) => (
+        {boards.map((board) => (
           <div key={board[0].toy} className="pl-st-board pl-ty-board">
             {board.map((item) => <Place key={item.toy} item={item} onOpen={onOpen} onLocked={onSay} />)}
           </div>

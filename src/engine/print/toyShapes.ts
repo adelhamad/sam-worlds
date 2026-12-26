@@ -42,7 +42,7 @@ export function rocketToy({ tall, wide }: ToySize, style: (typeof ROCKETS)[numbe
 
 export const SNOWMEN = ["tophat", "bobble", "bucket"] as const;
 
-function hatOf(style: (typeof SNOWMEN)[number], r: number, z: number, tall: number): Pt[] {
+export function hatOf(style: (typeof SNOWMEN)[number], r: number, z: number, tall: number): Pt[] {
   const high = tall - z;
   if (style === "bobble") {
     const ball = high * 0.3;
@@ -188,10 +188,13 @@ export function castleToy({ tall, wide }: ToySize, style: (typeof CASTLES)[numbe
 // --------------------------------------------------------------------- dino
 
 export const DINOS = ["longneck", "trex", "spiky"] as const;
-type Mark = [number, number, boolean?];
+export type Mark = [number, number, boolean?];
+
+/** An animal seen from the side: its thin outline, the thicker body in it, and what sticks out. */
+export interface SideView { skin: Mark[]; body: Mark[]; eye: Pt; more: Pt[][]; moreThick: number }
 
 // Side views, looking left to right; 1 = the height of the animal. Bellies are pointed arches, chins rise at 45 degrees.
-const DINO: Record<(typeof DINOS)[number], { skin: Mark[]; body: Mark[]; eye: Pt; more: Pt[][] }> = {
+const DINO: Record<(typeof DINOS)[number], SideView> = {
   longneck: {
     skin: [
       [-1.15, 0, true], [0.5, 0, true], [0.52, 0.16], [0.56, 0.34], [0.62, 0.52], [0.68, 0.68], [0.8, 0.82], [0.9, 0.93], [0.84, 0.99], [0.68, 1], [0.53, 0.94], [0.46, 0.8],
@@ -200,14 +203,14 @@ const DINO: Record<(typeof DINOS)[number], { skin: Mark[]; body: Mark[]; eye: Pt
     body: [
       [-0.5, 0, true], [-0.2, 0, true], [-0.18, 0.1, true], [0.02, 0.32, true], [0.22, 0.1, true], [0.24, 0, true], [0.52, 0, true], [0.52, 0.28], [0.4, 0.44], [0.2, 0.52], [0, 0.55], [-0.24, 0.51], [-0.44, 0.36], [-0.5, 0.2],
     ],
-    eye: [0.72, 0.91], more: [],
+    eye: [0.72, 0.91], more: [], moreThick: 0,
   },
   trex: {
     skin: [
       [-0.95, 0, true], [0.3, 0, true], [0.32, 0.2], [0.34, 0.38], [0.36, 0.5], [0.49, 0.66], [0.64, 0.83], [0.68, 0.92], [0.58, 0.985], [0.36, 1], [0.14, 0.95], [0.04, 0.8], [-0.04, 0.6], [-0.22, 0.4], [-0.5, 0.2], [-0.93, 0.05],
     ],
     body: [[-0.28, 0, true], [0.32, 0, true], [0.3, 0.08], [0.26, 0.2], [0.33, 0.38], [0.24, 0.52], [0.06, 0.55], [-0.12, 0.44], [-0.24, 0.24]],
-    eye: [0.34, 0.88], more: [[[0.28, 0.3], [0.5, 0.52], [0.5, 0.6], [0.44, 0.6], [0.28, 0.46]]],
+    eye: [0.34, 0.88], more: [[[0.28, 0.3], [0.5, 0.52], [0.5, 0.6], [0.44, 0.6], [0.28, 0.46]]], moreThick: 0.8,
   },
   spiky: {
     skin: [
@@ -216,15 +219,16 @@ const DINO: Record<(typeof DINOS)[number], { skin: Mark[]; body: Mark[]; eye: Pt
     body: [
       [-0.56, 0, true], [-0.24, 0, true], [-0.22, 0.08, true], [0.02, 0.33, true], [0.26, 0.08, true], [0.28, 0, true], [0.6, 0, true], [0.62, 0.24], [0.46, 0.5], [0.05, 0.68], [-0.32, 0.6], [-0.54, 0.36],
     ],
-    eye: [0.84, 0.41],
+    eye: [0.84, 0.41], moreThick: 0.24,
     more: [[-0.62, 0.36, 0.62, 0.13], [-0.34, 0.6, 0.86, 0.15], [0.02, 0.68, 1, 0.17], [0.36, 0.58, 0.88, 0.14]].map(([x, from, to, w]) => [[x - w, from], [x + w, from], [x + w * 0.9, from + (to - from) * 0.5], [x, to], [x - w * 0.9, from + (to - from) * 0.5]]),
   },
 };
 
+export const dinoToy = (size: ToySize, style: (typeof DINOS)[number]): Solid[] => sideAnimal(size, DINO[style]);
+
 /** `wide` is how thick it is from side to side. */
-export function dinoToy({ tall, wide }: ToySize, style: (typeof DINOS)[number]): Solid[] {
-  const { body, eye, more } = DINO[style];
-  const skin = smoothLoop(DINO[style].skin);
+export function sideAnimal({ tall, wide }: ToySize, { skin: marks, body, eye, more, moreThick }: SideView): Solid[] {
+  const skin = smoothLoop(marks);
   // The smooth line swings a hair past its marks: measure it, so that he is exactly as tall as asked.
   const high = tall / Math.max(...skin.map(([, z]) => z), ...more.flat().map(([, z]) => z));
   // Its middle stands in the middle.
@@ -236,7 +240,7 @@ export function dinoToy({ tall, wide }: ToySize, style: (typeof DINOS)[number]):
   const [ex, ez] = put(eye);
   return [
     slab(skin, thin), slab(smoothLoop(body), wide),
-    ...more.map((outline) => slab(outline, wide * (style === "trex" ? 0.8 : 0.24))),
+    ...more.map((outline) => slab(outline, wide * moreThick)),
     ...BOTH.map((side): Solid => ({ kind: "ball", at: [ex, side * (thin / 2 - tall * 0.006), ez], r: tall * 0.034 })),
   ];
 }

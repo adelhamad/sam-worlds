@@ -19,7 +19,7 @@ function sizeProblems(design: ToyDesign): string[] {
   if (toy === "magic" || toy === "top") return [];
   const made = sizeOf(makeToy(design).whole);
   const out = near(made.tall, tall) ? [] : [`${made.tall.toFixed(2)} mm tall`];
-  if (toy !== "dino" && !near(made.wide, wide)) out.push(`${made.wide.toFixed(2)} mm wide`);
+  if (toy !== "dino" && toy !== "sea" && !near(made.wide, wide)) out.push(`${made.wide.toFixed(2)} mm wide`);
   return out;
 }
 
