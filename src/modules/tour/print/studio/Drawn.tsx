@@ -60,7 +60,7 @@ const facesUs = (solid: Solid) => solid.kind !== "arc" || Math.sin((((solid.from
 function inkOf(solid: Solid, next: Solid | undefined): "edge" | "eye" | null {
   if (solid.kind === "ball" && solid.at[1] >= 0) return null;
   // A small ball is an eye or a button, a bigger one a window or a pearl.
-  if (solid.kind === "ball") return solid.r < 2 ? "eye" : "edge";
+  if (solid.kind === "ball") return solid.r < 2.4 ? "eye" : "edge";
   // A soft slab is three outlines, each a little smaller: only the last one gets a line.
   return solid.kind === "slab" && !solid.across && !(next?.kind === "slab" && next.thick > solid.thick) ? "edge" : null;
 }

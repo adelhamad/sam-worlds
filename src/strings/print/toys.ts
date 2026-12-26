@@ -8,6 +8,7 @@ import { STUDIO } from "./studio";
 
 const TOY: Record<ToyId, string> = {
   magic: "Magic Piece", top: "Spinner", rocket: "Rocket", snowman: "Snowman", pot: "Pot", robot: "Robot", dino: "Dinosaur", castle: "Castle",
+  car: "Car", boat: "Boat", house: "House", lighthouse: "Lighthouse", penguin: "Penguin", sea: "Sea Animal", cat: "Cat", crown: "Crown", trophy: "Trophy", tree: "Tree",
 };
 
 const FUN: Record<FunTop, string> = { star: "Star", cat: "Cat", ghost: "Ghost", robot: "Robot", rocket: "Rocket", tree: "Tree", mushroom: "Mushroom", snowman: "Snowman" };
@@ -25,6 +26,16 @@ const STYLE: Record<Exclude<ToyId, "magic">, Partial<Record<ToyStyle, string>>> 
   robot: { square: "Square", round: "Round", screen: "Big screen" },
   dino: { longneck: "Long neck", trex: "T. rex", spiky: "Spiky" },
   castle: { roofs: "Roofs", walls: "Walls", mixed: "Both" },
+  car: { city: "City car", racer: "Racer", truck: "Truck" },
+  boat: { sail: "Sail boat", steam: "Steamer", pirate: "Pirates" },
+  house: { cottage: "Cottage", town: "Town house", mushroom: "Mushroom" },
+  lighthouse: { rings: "Rings", rocks: "Rocks", dome: "Dome" },
+  penguin: { plain: "Plain", tophat: "Top hat", bobble: "Bobble hat" },
+  sea: { whale: "Whale", fish: "Fish", turtle: "Turtle" },
+  cat: { sitting: "Sitting", collar: "Collar", crowned: "King cat" },
+  crown: { points: "Points", pearls: "Pearls", wall: "Castle" },
+  trophy: { cup: "Cup", star: "Star", ball: "Ball" },
+  tree: { fir: "Fir", round: "Round", star: "With a star" },
 };
 
 export const styleName = (toy: ToyId, style: ToyStyle): string => (toy === "magic" ? TOPS[style as MagicTop] : STYLE[toy][style]) ?? style;
@@ -35,7 +46,7 @@ export const TOY_WORDS = {
   hello: "Not just chess! What will you print?",
   fresh: (toy: ToyId) => `New: the ${TOY[toy]} is ready!`,
   lockedLine: (toy: ToyId, unit: number) => `Finish unit ${unit} to open the ${TOY[toy]}.`,
-  door: { magic: "One body, every top!", toys: "Rockets, robots, a dino…" },
+  door: { magic: "One body, every top!", toys: "Cars, robots, a dino…" },
 
   tools: { style: "Shape", top: "Top", size: "Height", wide: "Width", fit: "Fit", color: "Colour" },
   help: {

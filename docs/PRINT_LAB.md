@@ -26,8 +26,9 @@ that takes STL files and has a slicer program.
 pieces, fancy ones, and fun ones (cat, ghost, rocket…). Print the body once, then any tops; "Save all 6 chess tops"
 gives a whole family. Fit depends on the printer: print ONE body and ONE top first. Too tight → choose Fit "Easy"
 (0.3 mm of air; Normal 0.2, Snug 0.1) and print the tops again, the body stays. **Toy Box**: spinner, rocket,
-snowman, pot, robot, dinosaur, castle. All are shaped to print without supports. The Magic Piece and the spinner are
-open from the start; units 1–6 open the others.
+snowman, pot, robot, dinosaur, castle, and ten just for fun: car, boat, house, lighthouse, penguin, sea animal, cat,
+crown, trophy, tree. All are shaped to print without supports. Units 1–6 open the rocket,
+snowman, pot, robot, dinosaur and castle; everything else is open from the start.
 
 "Ask an AI" (after unit 8) writes a precise request for his piece. The game never contacts an AI:
 the text is only copied, to be used by a grown-up together with him.
@@ -44,7 +45,7 @@ studio, see which shows he watched or skipped, and allow plain skipping.
 | Generators, lesson planner | `src/engine/print/` |
 | Solids → triangles; chess pieces | `src/engine/print/{mesh,pieces,outline}.ts` |
 | Studio: design, check, STL | `src/engine/print/{design,designHeads,designCheck,stl}.ts`, state `src/state/print.ts` |
-| Magic Piece and Toy Box: shapes, save, check | `src/engine/print/{toys,magic,funTops,toyShapes}.ts`; screens `src/modules/tour/print/studio/toys/` (`/print/studio?v=toys`, `?t=magic`); words `src/strings/print/toys.ts`; audit `bun run audit:toys` |
+| Magic Piece and Toy Box: shapes, save, check | `src/engine/print/{toys,magic,funTops,toyShapes,toyFun}.ts`; screens `src/modules/tour/print/studio/toys/` (`/print/studio?v=toys`, `?t=magic`); words `src/strings/print/toys.ts`; audit `bun run audit:toys` |
 | 3D viewer (three.js, own lazy chunk) | `src/modules/tour/print/three/` — contract `api.ts`, component `PrintCanvas` |
 | Puzzle widgets | `src/modules/tour/print/widgets/<Task>Widget.tsx`, dispatcher `PrintExercise.tsx` |
 | Shows | `src/modules/tour/print/shows/{early,late}/` (units 1–4, 5–9) |
@@ -73,5 +74,5 @@ printers can also bridge short gaps), `cube` is drawn centred, each sick print h
 - A new show = a key in `PrintIntroKey`, a script in `shows.ts`, a stage in `shows/late/`.
 - A new puzzle = a payload in `types.ts`, a verdict in `judge.ts`, a generator, a widget, an audit rule, a bot solver.
 - A new Magic top = an id at the end of `FUN_TOPS`, a shape in `funTops.ts`, a word in `strings/print/toys.ts`. It gets its hole, files and audit by itself.
-- A new toy = an id at the end of `TOYS`, a line in `TOY_SPECS`, a shape in `toyShapes.ts`, words, and its unit in `TOY_UNIT` (`src/state/print.ts`). The shelf, the check, the files and the Parent Section list it by themselves. Never rename ids: saves hold them.
+- A new toy = an id at the end of `TOYS`, a line in `TOY_SPECS`, a shape in `toyFun.ts`, words, and its unit in `TOY_UNIT` (`src/state/print.ts`). The shelf, the check, the files and the Parent Section list it by themselves. Never rename ids: saves hold them.
 - Benches (`bun run dev`): `/#/tour/lab/print?task=spin&seed=3&d=0.5`, `/#/tour/lab/print3d`, `/#/tour/lab/films?show=machine&beat=2`.

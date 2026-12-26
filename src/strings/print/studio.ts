@@ -217,7 +217,7 @@ function ringWords(rings: number): string {
 /** Parent Section. */
 export const STUDIO_PARENT = {
   heading: "Print Lab: My Chess Set",
-  about: `In the studio he designs his own chess pieces and saves STL files (mm, ready to slice) for a real printer. The pawn is open from the start; units 1–5 of Print Lab each open one more piece. ${guide}'s “We printed it!” pays Star Dust once per piece. The Magic Piece (one body, push-on tops) and the Toy Box work the same way; the Magic Piece and the spinning top are open from the start, units 1–6 each open one more toy.`,
+  about: `In the studio he designs his own chess pieces and saves STL files (mm, ready to slice) for a real printer. The pawn is open from the start; units 1–5 of Print Lab each open one more piece. ${guide}'s “We printed it!” pays Star Dust once per piece. The Magic Piece (one body, push-on tops) and the Toy Box work the same way; units 1–6 open the rocket, snowman, pot, robot, dinosaur and castle; everything else in the Toy Box is open from the start.`,
   none: "not designed yet",
   open: "open",
   closed: "still locked",

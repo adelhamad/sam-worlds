@@ -13,8 +13,10 @@ const DROP_MS = 380;
 
 /** The biggest one just fits, so bigger really looks bigger. */
 function viewOf(toy: ToyId): ViewOptions {
+  /** Seen from the side these are long but thin. */
+  const long = ["dino", "sea", "car", "boat"].includes(toy);
   const most = sizeOf(makeToy({ ...newToy(toy), tall: toyTall(toy).max, wide: toyWide(toy).max }).whole);
-  return { frame: Math.max((most.tall + 16) / 2, most.wide * (toy === "dino" ? 0.52 : 0.78)), focus: Math.max(6, (most.tall - 3) / 2 - most.wide * (toy === "dino" ? 0 : 0.08)) };
+  return { frame: Math.max((most.tall + 16) / 2, most.wide * (long ? 0.52 : 0.78)), focus: Math.max(6, (most.tall - 3) / 2 - most.wide * (long ? 0 : 0.08)) };
 }
 
 interface PreviewProps {

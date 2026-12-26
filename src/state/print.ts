@@ -23,7 +23,11 @@ export const PIECE_UNIT: Record<PieceName, number | null> = { pawn: null, rook: 
 export const TOOL_UNIT = { own: 5, ask: 7 } as const;
 
 /** … the toys: the Magic Piece and the spinning top are presents. */
-export const TOY_UNIT: Record<ToyId, number | null> = { magic: null, top: null, rocket: 0, snowman: 1, pot: 2, robot: 3, dino: 4, castle: 5 };
+export const TOY_UNIT: Record<ToyId, number | null> = {
+  magic: null, top: null, rocket: 0, snowman: 1, pot: 2, robot: 3, dino: 4, castle: 5,
+  // Just for fun: open to everybody.
+  car: null, boat: null, house: null, lighthouse: null, penguin: null, sea: null, cat: null, crown: null, trophy: null, tree: null,
+};
 
 export interface PrintSlice {
   printStudio: StudioSave;
