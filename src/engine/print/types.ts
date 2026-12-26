@@ -67,8 +67,8 @@ export type Solid =
   | { kind: "box"; at: [number, number, number]; size: [number, number, number]; turn?: number }
   /** A piece of a round wall (castle battlements): angles in degrees. */
   | { kind: "arc"; z: number; tall: number; inner: number; outer: number; from: number; to: number }
-  /** A flat side outline ([x, z] points, counter-clockwise) `thick` mm deep, centred on y = 0. */
-  | { kind: "slab"; outline: Array<[number, number]>; thick: number }
+  /** A flat side outline ([x, z] points, counter-clockwise) `thick` mm deep, centred on y = 0; `across`: turned a quarter, so it faces sideways; `y`: moved back. */
+  | { kind: "slab"; outline: Array<[number, number]>; thick: number; across?: boolean; y?: number }
   | { kind: "ball"; at: [number, number, number]; r: number }
   /** Blocks of `cell` mm, centred on x = y = 0, standing on z = 0. */
   | { kind: "vox"; vox: Vox; cell: number };

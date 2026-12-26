@@ -24,13 +24,10 @@ export function WholeSet() {
     unlockAudio();
     const how = await saveStl(designs);
     if (how === "stopped") return;
-    if (how === "none") {
-      setNote(STUDIO.save.noFile);
-      return;
-    }
+    setNote(STUDIO.save.after[how]);
+    if (how === "none") return;
     designs.forEach((design) => studioSaved(design.piece));
     tourSfx.stamp();
-    setNote(how === "shared" ? STUDIO.save.shared : STUDIO.save.saved);
   };
 
   return (

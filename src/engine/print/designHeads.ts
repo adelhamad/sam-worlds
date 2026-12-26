@@ -39,7 +39,7 @@ interface Room {
   notches: number;
 }
 
-function lifted(solid: Solid, by: number): Solid {
+export function lifted(solid: Solid, by: number): Solid {
   switch (solid.kind) {
     case "spin": {
       const [x, y, z] = solid.at ?? [0, 0, 0];
@@ -209,7 +209,7 @@ const OURS: Partial<Record<StudioHead, (room: Room) => HeadParts>> = {
 };
 
 /** The head of a design, `zone` mm high, standing on z = `at`. */
-export function designHead(design: StudioDesign, half: number, zone: number, at: number): HeadParts {
+export function designHead(design: Pick<StudioDesign, "piece" | "neck" | "notches" | "head">, half: number, zone: number, at: number): HeadParts {
   // On a bigger horse the ears would stick out over the cheeks by more than a printer can hang in the air.
   const wide = design.piece === "knight" ? Math.min(half, 15.4) : half;
   const room: Room = { half: wide, zone, neck: Math.min(design.neck / 2, wide * 0.6), notches: design.notches };

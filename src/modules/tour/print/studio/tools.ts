@@ -1,6 +1,8 @@
 import { OWN_PIECES, type StudioDesign } from "../../../../engine/print/design";
 
 export type ToolId = "size" | "foot" | "neck" | "rings" | "head" | "notches" | "color" | "own";
+/** Every tool picture; "fit" belongs to toys of two parts. */
+export type ToolPicture = ToolId | "fit";
 
 export const STATIONS = ["design", "check", "print", "save", "ask"] as const;
 export type Station = (typeof STATIONS)[number];

@@ -2,10 +2,11 @@
 // one, with the honest numbers beside it; afterwards he can slide through the
 // layers and look inside.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { designSolids, type StudioDesign } from "../../../../engine/print/design";
-import { checkDesign, LAYER_MM, roundGuess } from "../../../../engine/print/designCheck";
+import type { StudioColor } from "../../../../engine/print/design";
+import { LAYER_MM, roundGuess, type DesignReport } from "../../../../engine/print/designCheck";
 import { sfx, unlockAudio } from "../../../../engine/feedback/audio";
 import { tourSfx } from "../../../../engine/feedback/tourSfx";
+import type { Solid } from "../../../../engine/print/types";
 import { STUDIO } from "../../../../strings/print/studio";
 import { Icon } from "../../../../ui/icons/Icon";
 import { PLASTIC, printerRoom, type PrintViewHandle, type ViewOptions } from "../three/api";
@@ -15,11 +16,22 @@ import { Rule } from "./controls";
 const S = STUDIO.print;
 const FILM_MS = 11_000;
 
-export function PrintStation({ design }: { design: StudioDesign }) {
-  const report = useMemo(() => checkDesign(design), [design]);
+/** One thing on the plate; a toy may have two, side by side. */
+export interface Printed { id: string; solids: Solid[]; color: StudioColor; at: [number, number, number] }
+
+interface PrintProps {
+  /** Must stay the same object while the design does. */
+  parts: Printed[];
+  report: DesignReport;
+  /** Side to side, all together, mm. */
+  wide: number;
+}
+
+export function PrintStation({ parts, report, wide }: PrintProps) {
+  const { tall } = report;
   const guess = roundGuess(report);
   const { layers } = report;
-  const options = useMemo((): ViewOptions => ({ set: "printer", frame: Math.max(62, (design.tall + 6) / printerRoom(1)) }), [design.tall]);
+  const options = useMemo((): ViewOptions => ({ set: "printer", frame: Math.max(62, (tall + 6) / printerRoom(1), (wide + 6) / 0.92) }), [tall, wide]);
   const [view, setView] = useState<PrintViewHandle | null>(null);
   const [phase, setPhase] = useState<"ready" | "printing" | "done">("ready");
   const [layer, setLayer] = useState(0);
@@ -29,9 +41,9 @@ export function PrintStation({ design }: { design: StudioDesign }) {
 
   useEffect(() => {
     if (!view) return;
-    view.setModel("piece", designSolids(design), { color: PLASTIC[design.color] });
+    parts.forEach(({ id, solids, color, at }) => view.setModel(id, solids, { color: PLASTIC[color], at }));
     view.setCut(0);
-  }, [view, design]);
+  }, [view, parts]);
 
   useEffect(() => () => { run.current = -1; }, []);
 
@@ -57,7 +69,7 @@ export function PrintStation({ design }: { design: StudioDesign }) {
     setFilm(0);
     view.setHeat(1);
     view.setCut(0);
-    await view.printTo(design.tall, FILM_MS);
+    await view.printTo(tall, FILM_MS);
     if (run.current !== mine) return;
     view.setCut(null);
     setLayer(layers);

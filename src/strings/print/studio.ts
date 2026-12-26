@@ -43,7 +43,7 @@ export const STUDIO = {
 
   card: {
     kicker: "Your studio",
-    line: "Design your own pieces. Then print them for real!",
+    line: "Chess pieces, a Magic Piece and toys. Print them for real!",
     go: "Open my studio",
     fresh: (piece: PieceName) => `New: you can make a ${piece} now!`,
     float: "My Chess Set",
@@ -135,9 +135,7 @@ export const STUDIO = {
     gateGo: "We are both here!",
     title: "Save for the real printer",
     file: "Save the file",
-    saved: "Saved! Now open it on the computer.",
-    shared: "Sent! Now open it on the computer.",
-    noFile: "The file could not be saved here. Try another browser.",
+    after: { saved: "Saved! Now open it on the computer.", shared: "Sent! Now open it on the computer.", none: "The file could not be saved here. Try another browser." },
     lamps: (count: number) => (count === 1 ? "1 lamp is amber. You can still save it." : `${count} lamps are amber. You can still save it.`),
     look: "Look",
     printed: "We printed it!",
@@ -219,7 +217,7 @@ function ringWords(rings: number): string {
 /** Parent Section. */
 export const STUDIO_PARENT = {
   heading: "Print Lab: My Chess Set",
-  about: `In the studio he designs his own chess pieces and saves STL files (mm, ready to slice) for a real printer. The pawn is open from the start; units 1–5 of Print Lab each open one more piece. ${guide}'s “We printed it!” pays Star Dust once per piece.`,
+  about: `In the studio he designs his own chess pieces and saves STL files (mm, ready to slice) for a real printer. The pawn is open from the start; units 1–5 of Print Lab each open one more piece. ${guide}'s “We printed it!” pays Star Dust once per piece. The Magic Piece (one body, push-on tops) and the Toy Box work the same way; the Magic Piece and the spinning top are open from the start, units 1–6 each open one more toy.`,
   none: "not designed yet",
   open: "open",
   closed: "still locked",
@@ -228,11 +226,12 @@ export const STUDIO_PARENT = {
   download: "STL",
   printed: "Printed",
   notPrinted: "Not printed",
-  unlock: "All pieces and tools open",
+  unlock: "All pieces, toys and tools open",
   unlockOn: "On — everything in the studio is open",
   unlockOff: "Off — lessons open them one by one",
   reset: "Reset the studio…",
   resetYes: "Yes, delete all his designs",
   cancel: "Cancel",
-  resetNote: "Resetting deletes every design, name and printed tick (and the once-only rewards can be earned again). Lessons and Star Dust are kept.",
+  toys: "Magic Piece and Toy Box",
+  resetNote: "Resetting deletes every design (toys too), name and printed tick (and the once-only rewards can be earned again). Lessons and Star Dust are kept.",
 } as const;
