@@ -5,6 +5,8 @@
 // honest exceptions he can choose himself: a round foot and his own outline.
 import { designHead, HEAD_STYLES, type StudioHead } from "./designHeads";
 import { holdUp, Lathe, simplify, type Pt } from "./outline";
+import { oneOf, STUDIO_COLORS, within, type Range, type StudioColor } from "./tidy";
+import { NO_TOYS, readToys, type ToySave } from "./toys";
 import type { PieceName, Solid } from "./types";
 
 export const STUDIO_PIECES: PieceName[] = ["pawn", "rook", "bishop", "knight", "queen", "king"];
@@ -12,8 +14,7 @@ export const STUDIO_PIECES: PieceName[] = ["pawn", "rook", "bishop", "knight", "
 /** How many of each one player needs. */
 export const SET_COUNT: Record<PieceName, number> = { pawn: 8, rook: 2, bishop: 2, knight: 2, queen: 1, king: 1 };
 
-export const STUDIO_COLORS = ["violet", "coral", "gold", "mint", "sky", "white", "night"] as const;
-export type StudioColor = (typeof STUDIO_COLORS)[number];
+export { STUDIO_COLORS, type Range, type StudioColor } from "./tidy";
 
 /** step = a plinth · bell = one long sweep · bowl = round underneath (it rocks!). */
 export const STUDIO_FEET = ["step", "bell", "bowl"] as const;
@@ -51,9 +52,11 @@ export interface StudioSave {
   paid: PieceName[];
   /** Parent switch: every piece and tool is open. */
   allOpen: boolean;
+  /** The Toy Box and the Magic Piece. */
+  toys: ToySave;
 }
 
-export const NO_STUDIO: StudioSave = { designs: {}, saved: [], printed: [], paid: [], allOpen: false };
+export const NO_STUDIO: StudioSave = { designs: {}, saved: [], printed: [], paid: [], allOpen: false, toys: NO_TOYS };
 
 /** Standard chess square, mm, and how much of it a foot may cover. */
 export const SQUARE_MM = 50;
@@ -63,8 +66,6 @@ export const OWN_ROWS = 12;
 export const OWN_STEPS = 20;
 export const OWN_PIECES: PieceName[] = ["pawn", "bishop"];
 export const NAME_MAX = 14;
-
-export interface Range { min: number; max: number; step: number }
 
 const TALL: Record<PieceName, [min: number, usual: number, max: number]> = {
   pawn: [30, 45, 70], rook: [34, 50, 76], bishop: [38, 58, 84], knight: [38, 55, 80], queen: [44, 66, 94], king: [46, 72, 100],
@@ -96,14 +97,6 @@ export function newDesign(piece: PieceName): StudioDesign {
 }
 
 // ------------------------------------------------------- reading a saved one
-
-function within(value: unknown, { min, max, step }: Range, fallback: number): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
-  return Math.min(max, Math.max(min, Math.round(value / step) * step));
-}
-
-const oneOf = <T extends string>(value: unknown, list: readonly T[], fallback: T): T =>
-  (list as readonly unknown[]).includes(value) ? value as T : fallback;
 
 function readRows(value: unknown): number[] | null {
   if (!Array.isArray(value) || value.length !== OWN_ROWS) return null;
@@ -142,7 +135,7 @@ export function readStudio(raw: Partial<StudioSave> | undefined): StudioSave {
     const kept = raw.designs?.[piece];
     if (kept) designs[piece] = tidyDesign(piece, kept);
   }
-  return { designs, saved: pieceList(raw.saved), printed: pieceList(raw.printed), paid: pieceList(raw.paid), allOpen: raw.allOpen === true };
+  return { designs, saved: pieceList(raw.saved), printed: pieceList(raw.printed), paid: pieceList(raw.paid), allOpen: raw.allOpen === true, toys: readToys(raw.toys) };
 }
 
 // ------------------------------------------------------------------- solids

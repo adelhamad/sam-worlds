@@ -1,8 +1,7 @@
 // The print check: a sheet of light runs up the piece, then five lamps come on
 // one by one. Amber is never a stop sign: it says what to change, and where.
-import { useEffect, useMemo, useState } from "react";
-import type { StudioDesign } from "../../../../engine/print/design";
-import { checkDesign, type CheckLamp } from "../../../../engine/print/designCheck";
+import { useEffect, useState } from "react";
+import type { CheckLamp, DesignReport } from "../../../../engine/print/designCheck";
 import { sfx, unlockAudio } from "../../../../engine/feedback/audio";
 import { tourSfx } from "../../../../engine/feedback/tourSfx";
 import { STUDIO } from "../../../../strings/print/studio";
@@ -10,29 +9,25 @@ import { Pogo } from "../../../../ui/tour/Pogo";
 import { prefersReducedMotion } from "../../path/hooks";
 import type { PrintViewHandle } from "../three/api";
 import type { Spot } from "./Preview";
-import type { ToolId } from "./tools";
 
 const S = STUDIO.check;
 const LOOK_MS = 1500;
 const LAMP_MS = 300;
 
-/** The tool that cures it. */
-function cure(lamp: CheckLamp, design: StudioDesign): ToolId {
-  if (lamp.id === "printer") return "size";
-  if (lamp.id === "square") return "foot";
-  if (design.ownOn) return "own";
-  return lamp.id === "neck" ? "neck" : "foot";
-}
-
 interface CheckProps {
-  design: StudioDesign;
+  report: DesignReport;
+  /** The models that hop when all is well. */
+  hop?: string[];
   view: PrintViewHandle | null;
   onSpot: (spot: Spot | null) => void;
-  onFix: (tool: ToolId) => void;
+  /** Off to the tool that cures it. */
+  onFix: (lamp: CheckLamp) => void;
 }
 
-export function CheckPanel({ design, view, onSpot, onFix }: CheckProps) {
-  const { lamps, tall } = useMemo(() => checkDesign(design), [design]);
+const PIECE = ["piece"];
+
+export function CheckPanel({ report, hop = PIECE, view, onSpot, onFix }: CheckProps) {
+  const { lamps, tall } = report;
   const [lit, setLit] = useState(() => (prefersReducedMotion() ? lamps.length : 0));
   const [picked, setPicked] = useState<CheckLamp["id"] | null>(null);
   const amber = lamps.filter((lamp) => !lamp.ok);
@@ -61,12 +56,12 @@ export function CheckPanel({ design, view, onSpot, onFix }: CheckProps) {
       setLit(lit + 1);
       if (lit + 1 === lamps.length && lamps.every((lamp) => lamp.ok)) {
         sfx.correct();
-        view?.hop("piece");
+        hop.forEach((id) => view?.hop(id));
         view?.celebrate();
       }
     }, lit ? LAMP_MS : LOOK_MS);
     return () => clearTimeout(timer);
-  }, [lit, done, lamps, view]);
+  }, [lit, done, lamps, view, hop]);
 
   const pick = (lamp: CheckLamp) => {
     unlockAudio();
@@ -96,7 +91,7 @@ export function CheckPanel({ design, view, onSpot, onFix }: CheckProps) {
                   {on && lamp.why && <small>{S.advice[lamp.why]}</small>}
                 </span>
               </button>
-              {on && !lamp.ok && <button type="button" className="tbtn tbtn-almost pl-st-fix" onClick={() => { tourSfx.pop(); onFix(cure(lamp, design)); }} data-testid={`fix-${lamp.id}`}>{S.fix}</button>}
+              {on && !lamp.ok && <button type="button" className="tbtn tbtn-almost pl-st-fix" onClick={() => { tourSfx.pop(); onFix(lamp); }} data-testid={`fix-${lamp.id}`}>{S.fix}</button>}
             </li>
           );
         })}

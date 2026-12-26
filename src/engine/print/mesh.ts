@@ -201,7 +201,11 @@ export function solidTriangles(solid: Solid): Float32Array {
     case "box": box(solid.at, solid.size, solid.turn ?? 0, tri); break;
     case "arc": arc(solid, tri); break;
     // The outline lies in x–z and is seen from the front (−y), so depth runs backwards.
-    case "slab": prism(solid.outline, -solid.thick / 2, solid.thick / 2, (x, z, y) => [x, -y, z], tri); break;
+    case "slab": {
+      const { outline, thick, across = false, y: back = 0 } = solid;
+      prism(outline, -thick / 2, thick / 2, (x, z, y) => (across ? [y, x + back, z] : [x, back - y, z]), tri);
+      break;
+    }
     case "ball": ball(solid.at, solid.r, tri); break;
     case "vox": blocks(solid.vox, solid.cell, tri); break;
   }

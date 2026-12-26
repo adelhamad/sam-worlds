@@ -210,7 +210,7 @@
 .tour .pl-st-own-side .tbtn { font-size: 16px; line-height: 1.1; padding: 8px 6px; color: var(--t-ink); }
 
 /* ---------- the stations ---------- */
-.pl-st-nav { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 130px)); justify-content: center; gap: 6px; padding: 8px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); background: #120e30; }
+.pl-st-nav { flex: none; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 130px)); justify-content: center; gap: 6px; padding: 8px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); background: #120e30; }
 .tour .pl-st-stop { position: relative; min-width: 0; min-height: 62px; padding: 5px 2px 4px; display: grid; justify-items: center; align-content: center; gap: 3px; border: 0; border-bottom: 5px solid #2a2058; border-radius: 16px; background: #3b2f78; color: #d9d1fa; font: inherit; font-size: 14px; font-weight: 900; line-height: 1; cursor: pointer; touch-action: manipulation; }
 .tour .pl-st-stop.is-on { background: var(--t-go); border-color: var(--t-go-deep); color: var(--t-go-ink); }
 .tour .pl-st-stop.is-locked { background: #241c50; color: #9287c4; }

@@ -14,7 +14,6 @@ import { DrawnPiece } from "./Drawn";
 import { saveStl, stlName, type SaveResult } from "./stlFile";
 
 const S = STUDIO.save;
-const AFTER: Record<Exclude<SaveResult, "stopped">, string> = { saved: S.saved, shared: S.shared, none: S.noFile };
 
 /** Asked once per visit to the studio, not for every piece. */
 let together = false;
@@ -46,18 +45,23 @@ function Hands() {
   );
 }
 
-function PrintedTick({ design }: { design: StudioDesign }) {
-  const { piece } = design;
-  const saved = useGame((s) => s.printStudio.saved.includes(piece));
-  const printed = useGame((s) => s.printStudio.printed.includes(piece));
-  const studioPrinted = useGame((s) => s.studioPrinted);
+interface TickProps {
+  id: string;
+  saved: boolean;
+  printed: boolean;
+  /** Returns the Star Dust it paid. */
+  onPrinted: () => number;
+}
+
+/** "We printed it!", once the file was saved. */
+export function PrintedTick({ id, saved, printed, onPrinted }: TickProps) {
   const [asking, setAsking] = useState(false);
   const [paid, setPaid] = useState<number | null>(null);
   if (printed) {
     return (
       <div className="pl-st-printed" role="status" data-testid="printed-done">
         <Icon name="flag" size={34} /><strong>{paid ? S.reward(paid) : S.printedDone}</strong>
-        {paid !== null && <Confetti burstKey={piece} />}
+        {paid !== null && <Confetti burstKey={id} />}
       </div>
     );
   }
@@ -67,14 +71,18 @@ function PrintedTick({ design }: { design: StudioDesign }) {
     <div className="pl-st-sure">
       <p>{S.printedSure}</p>
       <button type="button" className="tbtn tbtn-ghost" onClick={() => { tourSfx.pop(); setAsking(false); }}>{S.notYet}</button>
-      <button type="button" className="tbtn tbtn-go" onClick={() => { setPaid(studioPrinted(piece)); tourSfx.crown(); }} data-testid="printed-yes">{S.yes}</button>
+      <button type="button" className="tbtn tbtn-go" onClick={() => { setPaid(onPrinted()); tourSfx.crown(); }} data-testid="printed-yes">{S.yes}</button>
     </div>
   );
 }
 
 export function SaveStation({ design, onCheck, onSet }: { design: StudioDesign; onCheck: () => void; onSet: () => void }) {
   const report = useMemo(() => checkDesign(design), [design]);
+  const { piece } = design;
   const studioSaved = useGame((s) => s.studioSaved);
+  const saved = useGame((s) => s.printStudio.saved.includes(piece));
+  const printed = useGame((s) => s.printStudio.printed.includes(piece));
+  const studioPrinted = useGame((s) => s.studioPrinted);
   const [result, setResult] = useState<Exclude<SaveResult, "stopped"> | null>(null);
   const amber = report.lamps.filter((lamp) => !lamp.ok).length;
 
@@ -101,8 +109,8 @@ export function SaveStation({ design, onCheck, onSet }: { design: StudioDesign; 
             <button type="button" className="tbtn tbtn-go pl-st-big" onClick={() => void save()} data-testid="save-stl">
               <Icon name="cube" size={30} /><span>{S.file}<small>{stlName(design)}</small></span>
             </button>
-            {result && <p className="pl-st-result" role="status" data-testid="save-result">{AFTER[result]}</p>}
-            <PrintedTick design={design} />
+            {result && <p className="pl-st-result" role="status" data-testid="save-result">{S.after[result]}</p>}
+            <PrintedTick id={piece} saved={saved} printed={printed} onPrinted={() => studioPrinted(piece)} />
           </div>
         </div>
         <div className="pl-st-card">

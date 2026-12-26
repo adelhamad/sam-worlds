@@ -1,58 +1,43 @@
 // One piece on the workbench: design it, check it, watch it print, save it,
 // ask an AI for more. Only one 3D view lives at a time.
-import { useCallback, useDeferredValue, useEffect, useState } from "react";
-import type { StudioDesign } from "../../../../engine/print/design";
-import { checkDesign } from "../../../../engine/print/designCheck";
+import { useCallback, useMemo, useState } from "react";
+import { designSolids, type StudioDesign } from "../../../../engine/print/design";
+import { checkDesign, type CheckLamp } from "../../../../engine/print/designCheck";
 import { unlockAudio } from "../../../../engine/feedback/audio";
 import { tourSfx } from "../../../../engine/feedback/tourSfx";
 import type { PieceName } from "../../../../engine/print/types";
 import { toolOpen } from "../../../../state/print";
 import { useGame } from "../../../../state/store";
 import { STUDIO } from "../../../../strings/print/studio";
-import type { IconName } from "../../../../content/iconNames";
-import { Icon } from "../../../../ui/icons/Icon";
 import type { PrintViewHandle } from "../three/api";
 import { AskStation } from "./AskStation";
 import { CheckPanel } from "./CheckPanel";
 import { DesignPanel } from "./DesignPanel";
 import { Preview, type Beside, type Spot } from "./Preview";
-import { PrintStation } from "./PrintStation";
+import { PrintStation, type Printed } from "./PrintStation";
 import { SaveStation } from "./SaveStation";
+import { Stations } from "./Stations";
 import { STATIONS, toolsOf, type Station, type ToolId } from "./tools";
+import { useAmber, useKeepSafe } from "./useBench";
 import { useDesign } from "./useStudio";
 
-const ICON: Record<Station, IconName> = { design: "pencil", check: "lens", print: "printer", save: "cube", ask: "robot" };
 const BESIDE: Partial<Record<ToolId, Beside>> = { size: "ruler", foot: "square" };
 
-/** How many lamps would be amber, once the finger rests (the check takes a moment). */
-function useAmber(design: StudioDesign): number {
-  const [count, setCount] = useState(0);
-  const calm = useDeferredValue(design);
-  useEffect(() => {
-    const timer = setTimeout(() => setCount(checkDesign(calm).lamps.filter((lamp) => !lamp.ok).length), 260);
-    return () => clearTimeout(timer);
-  }, [calm]);
-  return count;
+/** The tool that cures an amber lamp. */
+function cure(lamp: CheckLamp, design: StudioDesign): ToolId {
+  if (lamp.id === "printer") return "size";
+  if (lamp.id === "square") return "foot";
+  if (design.ownOn) return "own";
+  return lamp.id === "neck" ? "neck" : "foot";
 }
 
-function Stations({ at, amber, askOpen, onGo }: { at: Station; amber: number; askOpen: boolean; onGo: (station: Station) => void }) {
-  return (
-    <nav className="pl-st-nav">
-      {STATIONS.map((station) => {
-        const locked = station === "ask" && !askOpen;
-        return (
-          <button
-            key={station} type="button" className={`pl-st-stop ${station === at ? "is-on" : ""} ${locked ? "is-locked" : ""}`} aria-current={station === at ? "step" : undefined}
-            onClick={() => onGo(station)} data-testid={`go-${station}`}
-          >
-            <Icon name={locked ? "lock" : ICON[station]} size={28} />
-            <span>{STUDIO.stations[station]}</span>
-            {station === "check" && amber > 0 && <i className="pl-st-dot" aria-hidden="true">{amber}</i>}
-          </button>
-        );
-      })}
-    </nav>
-  );
+function Check({ design, ...rest }: { design: StudioDesign } & Omit<Parameters<typeof CheckPanel>[0], "report">) {
+  return <CheckPanel report={useMemo(() => checkDesign(design), [design])} {...rest} />;
+}
+
+function Print({ design }: { design: StudioDesign }) {
+  const parts = useMemo((): Printed[] => [{ id: "piece", solids: designSolids(design), color: design.color, at: [0, 0, 0] }], [design]);
+  return <PrintStation parts={parts} report={useMemo(() => checkDesign(design), [design])} wide={design.foot} />;
 }
 
 interface WorkshopProps {
@@ -71,20 +56,11 @@ export function Workshop({ piece, station, onGo, onSet, onSay }: WorkshopProps) 
   const [picked, setTool] = useState<ToolId>("size");
   const [spot, setSpot] = useState<Spot | null>(null);
   const [view, setView] = useState<PrintViewHandle | null>(null);
-  const amber = useAmber(design);
+  const amber = useAmber(design, checkDesign);
   const tool = toolsOf(design).includes(picked) ? picked : "size";
   const change = useCallback((part: Partial<StudioDesign>) => studioDesign({ ...design, ...part }), [studioDesign, design]);
 
-  // Nothing he made may be lost when he leaves or the tablet goes to sleep.
-  useEffect(() => {
-    window.addEventListener("pagehide", studioFlush);
-    document.addEventListener("visibilitychange", studioFlush);
-    return () => {
-      window.removeEventListener("pagehide", studioFlush);
-      document.removeEventListener("visibilitychange", studioFlush);
-      studioFlush();
-    };
-  }, [studioFlush]);
+  useKeepSafe(studioFlush);
 
   const go = (next: Station) => {
     unlockAudio();
@@ -111,12 +87,12 @@ export function Workshop({ piece, station, onGo, onSet, onSay }: WorkshopProps) 
           </div>
         )}
         {shown === "design" && <DesignPanel design={design} tool={tool} onTool={setTool} onChange={change} onSay={onSay} />}
-        {shown === "check" && <CheckPanel design={design} view={view} onSpot={setSpot} onFix={(cure) => { setTool(cure); go("design"); }} />}
-        {shown === "print" && <PrintStation design={design} />}
+        {shown === "check" && <Check design={design} view={view} onSpot={setSpot} onFix={(lamp) => { setTool(cure(lamp, design)); go("design"); }} />}
+        {shown === "print" && <Print design={design} />}
         {shown === "save" && <SaveStation design={design} onCheck={() => go("check")} onSet={onSet} />}
         {shown === "ask" && <AskStation design={design} />}
       </div>
-      <Stations at={shown} amber={amber} askOpen={askOpen} onGo={go} />
+      <Stations all={STATIONS} at={shown} amber={amber} locked={askOpen ? null : "ask"} onGo={go} />
     </>
   );
 }

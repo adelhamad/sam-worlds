@@ -1,6 +1,7 @@
 // The home of the set: his six pieces on two shelves, each as he designed it,
 // the ones still to earn as shadows. All stand to one scale, so a taller king
 // really is taller.
+import type { ReactNode } from "react";
 import { unlockAudio } from "../../../../engine/feedback/audio";
 import { tourSfx } from "../../../../engine/feedback/tourSfx";
 import type { PieceName } from "../../../../engine/print/types";
@@ -23,7 +24,7 @@ function greeting(shelf: ShelfPiece[]): string {
 }
 
 /** A little flag on the shelf: this one exists for real. */
-function Flag() {
+export function Flag() {
   return (
     <svg className="pl-st-flag" viewBox="0 0 34 46" width="34" height="46" aria-hidden="true">
       <path d="M7 44V4" stroke="#070d24" strokeWidth="7" strokeLinecap="round" /><path d="M7 44V4" stroke="#f1eee6" strokeWidth="3.500" strokeLinecap="round" />
@@ -61,7 +62,15 @@ function Place({ item, tall, onOpen, onLocked }: { item: ShelfPiece; tall: numbe
   );
 }
 
-export function Shelf({ onOpen, onSet, onSay }: { onOpen: (piece: PieceName) => void; onSet: () => void; onSay: (text: string) => void }) {
+interface ShelfProps {
+  onOpen: (piece: PieceName) => void;
+  onSet: () => void;
+  onSay: (text: string) => void;
+  /** The doors to the Magic Piece and the Toy Box. */
+  children?: ReactNode;
+}
+
+export function Shelf({ onOpen, onSet, onSay, children }: ShelfProps) {
   const shelf = useShelf();
   const printed = shelf.filter((item) => item.printed).length;
   const boards = [shelf.slice(0, 3), shelf.slice(3)];
@@ -84,6 +93,7 @@ export function Shelf({ onOpen, onSet, onSay }: { onOpen: (piece: PieceName) => 
       <button type="button" className="tbtn pl-st-setbtn" onClick={() => { unlockAudio(); tourSfx.whoosh(); onSet(); }} data-testid="open-set">
         <Icon name="crown" size={28} />{S.set}<span className="pl-st-count">{S.printed(printed)}</span>
       </button>
+      {children}
     </div>
   );
 }

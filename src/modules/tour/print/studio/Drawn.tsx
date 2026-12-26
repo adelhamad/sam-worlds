@@ -2,7 +2,9 @@
 // with an ink line round the whole and fine printed layers. Cheap enough for a
 // shelf full of pieces (the 3D view is kept for the one he works on).
 import { useId, useMemo, type ReactNode } from "react";
-import { designSolids, type StudioDesign } from "../../../../engine/print/design";
+import { designSolids, type StudioColor, type StudioDesign } from "../../../../engine/print/design";
+import { makeToy, sizeOf, type ToyDesign, type ToyPart } from "../../../../engine/print/toys";
+import { lifted } from "../../../../engine/print/designHeads";
 import type { Solid } from "../../../../engine/print/types";
 import { PLASTIC } from "../three/api";
 
@@ -12,13 +14,26 @@ const n = (v: number) => Math.round(v * 100) / 100;
 const spot = ([x, z]: Pt) => `${n(x)} ${n(-z)}`;
 const path = (points: Pt[]) => `M${points.map(spot).join("L")}Z`;
 
+/** Only the outer line, foot to rim: what is hollowed out inside does not show from outside. */
+function outer(profile: Pt[]): Pt[] {
+  const zs = profile.map(([, z]) => z);
+  const [low, high] = [Math.min(...zs), Math.max(...zs)];
+  return profile.slice(zs.indexOf(low), zs.indexOf(high) + 1);
+}
+
 function shape(solid: Solid): string {
   switch (solid.kind) {
     case "spin": {
       const [x, , z] = solid.at ?? [0, 0, 0];
-      return path([...solid.profile.map(([r, h]): Pt => [x + r, z + h]), ...solid.profile.map(([r, h]): Pt => [x - r, z + h]).reverse()]);
+      const line = outer(solid.profile);
+      return path([...line.map(([r, h]): Pt => [x + r, z + h]), ...line.map(([r, h]): Pt => [x - r, z + h]).reverse()]);
     }
-    case "slab": return path(solid.outline);
+    case "slab": {
+      if (!solid.across) return path(solid.outline);
+      const [half, zs] = [solid.thick / 2, solid.outline.map(([, z]) => z)];
+      const [low, high] = [Math.min(...zs), Math.max(...zs)];
+      return path([[-half, low], [half, low], [half, high], [-half, high]]);
+    }
     case "ball": {
       const [x, , z] = solid.at;
       return path(Array.from({ length: 24 }, (_, i): Pt => [x + solid.r * Math.cos((i / 24) * Math.PI * 2), z + solid.r * Math.sin((i / 24) * Math.PI * 2)]));
@@ -43,28 +58,46 @@ const facesUs = (solid: Solid) => solid.kind !== "arc" || Math.sin((((solid.from
 
 /** Lines drawn inside the shadow: the horse's face, neck and mane, and its eye. */
 function inkOf(solid: Solid, next: Solid | undefined): "edge" | "eye" | null {
-  if (solid.kind === "ball" && solid.r < 2) return solid.at[1] < 0 ? "eye" : null;
+  if (solid.kind === "ball" && solid.at[1] >= 0) return null;
+  // A small ball is an eye or a button, a bigger one a window or a pearl.
+  if (solid.kind === "ball") return solid.r < 2 ? "eye" : "edge";
   // A soft slab is three outlines, each a little smaller: only the last one gets a line.
-  return solid.kind === "slab" && !(next?.kind === "slab" && next.thick > solid.thick) ? "edge" : null;
+  return solid.kind === "slab" && !solid.across && !(next?.kind === "slab" && next.thick > solid.thick) ? "edge" : null;
 }
 
-interface DrawnProps {
-  design: StudioDesign;
+/** One plastic colour of the drawing, `z` mm up. */
+interface Lump { solids: Solid[]; color: StudioColor; z: number }
+
+interface FrameProps {
   /** mm shown from side to side and from bottom to top; the piece stands at the bottom in the middle. */
-  room?: [wide: number, tall: number];
+  room: [wide: number, tall: number];
   /** Still locked: only its dark shadow. */
   shadow?: boolean;
   className?: string;
   children?: ReactNode;
 }
 
-export function DrawnPiece({ design, room = [design.foot + 4, design.tall + 3], shadow = false, className = "", children }: DrawnProps) {
+/** A chess piece. */
+export function DrawnPiece({ design, room = [design.foot + 4, design.tall + 3], ...rest }: { design: StudioDesign } & Omit<FrameProps, "room"> & Partial<Pick<FrameProps, "room">>) {
+  const lumps = useMemo((): Lump[] => [{ solids: designSolids(design), color: design.color, z: 0 }], [design]);
+  return <Drawn lumps={lumps} half={design.foot / 2} room={room} {...rest} />;
+}
+
+/** A toy, put together; or just one of its parts. */
+export function DrawnToy({ design, part, room, ...rest }: { design: ToyDesign; part?: ToyPart["id"] } & Omit<FrameProps, "room"> & Partial<Pick<FrameProps, "room">>) {
+  const { lumps, size } = useMemo(() => {
+    const { whole, plate } = makeToy(design);
+    const parts = part ? plate.filter(({ id }) => id === part).map((one): ToyPart => ({ ...one, at: [0, 0, 0] })) : whole;
+    return { lumps: parts.map(({ solids, color, at }): Lump => ({ solids, color, z: at[2] })), size: sizeOf(parts) };
+  }, [design, part]);
+  return <Drawn lumps={lumps} half={size.wide / 2} room={room ?? [size.wide + 4, size.tall + 3]} {...rest} />;
+}
+
+function Drawn({ lumps, half, room, shadow = false, className = "", children }: { lumps: Lump[]; half: number } & FrameProps) {
   const id = `pls${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  const shapes = useMemo(() => designSolids(design).filter(facesUs).map((solid, i, list) => ({ d: shape(solid), line: inkOf(solid, list[i + 1]) })), [design]);
-  const color = shadow ? "#1d3468" : PLASTIC[design.color];
-  const half = design.foot / 2;
-  const all = { x: -40, y: -110, width: 80, height: 111 };
-  const dark = design.color === "night";
+  const shapes = useMemo(() => lumps.flatMap(({ solids, color, z }) => solids.filter(facesUs).map((solid, i, list) => ({ d: shape(lifted(solid, z)), line: inkOf(solid, list[i + 1]), color }))), [lumps]);
+  const all = { x: -80, y: -130, width: 160, height: 131 };
+  const dark = lumps.every(({ color }) => color === "night");
   return (
     <svg className={`pl-st-drawn ${className}`} viewBox={`${-room[0] / 2} ${-room[1]} ${room[0]} ${room[1] + 1.2}`} aria-hidden="true" focusable="false">
       <defs>
@@ -78,7 +111,7 @@ export function DrawnPiece({ design, room = [design.foot + 4, design.tall + 3], 
         <clipPath id={`${id}c`}>{shapes.map(({ d }, i) => <path key={i} d={d} />)}</clipPath>
       </defs>
       <g fill="#070d24" stroke={dark && !shadow ? "#8f9ad0" : "#070d24"} strokeWidth="1.8" strokeLinejoin="round">{shapes.map(({ d }, i) => <path key={i} d={d} />)}</g>
-      {shapes.map(({ d }, i) => <path key={i} d={d} fill={color} />)}
+      {shapes.map(({ d, color }, i) => <path key={i} d={d} fill={shadow ? "#1d3468" : PLASTIC[color]} />)}
       {!shadow && (
         <g clipPath={`url(#${id}c)`}>
           <rect {...all} fill={`url(#${id}l)`} />
